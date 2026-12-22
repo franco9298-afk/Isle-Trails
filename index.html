@@ -66,7 +66,8 @@ a{color:var(--blue);text-decoration:none}
 #stage.tilt{background:linear-gradient(var(--paper),color-mix(in srgb,var(--paper) 70%,var(--sea)) 40%)}
 #stage.tilt::after{content:'';position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(var(--paper) 22%,transparent);pointer-events:none}
 #mk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.m{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform;transform-origin:0 0}
+.m{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform;transform-origin:0 0;transition:opacity .18s ease}
+.m.cull{opacity:0;pointer-events:none}
 .m .in{position:absolute;display:flex;flex-direction:column;align-items:center}
 .m .lbl{margin-top:2px;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.35;transition:opacity .18s}
 .m .lbl small{font-weight:500;color:var(--ink2);font-size:10.5px;margin-left:3px}
@@ -609,8 +610,8 @@ var lblT=0;
 function placeLabels(){
  var acc=[],list=MK.filter(function(m){return m.on&&m.t!=='me'}),sr=stage.getBoundingClientRect();
  ['#topbar','#chips','#ctl','#attr','#scale','#compass','#zhint:not(.off)','#hud.on'].forEach(function(s){var e=$(s);if(!e||e.offsetParent===null)return;var r=e.getBoundingClientRect();if(!r.width)return;acc.push([r.left-sr.left-2,r.top-sr.top-2,r.right-sr.left+2,r.bottom-sr.top+2])});
- list.forEach(function(m){m.pr=m.pri+(m.t==='b'&&STAMPS[m.p.n]?.6:0)+((m.p&&SEL.peak===m.p.n)?50:0)});
- list.sort(function(a,b){return b.pr-a.pr});
+ list.forEach(function(m){m.pr=m.pri+(m.t==='b'&&STAMPS[m.p.n]?.6:0)+((m.p&&SEL.peak===m.p.n)?50:0)+(m.cull?0:.35)+(m.p&&m.p.e?m.p.e/1e5:0)});
+ list.sort(function(a,b){return b.pr-a.pr||(a.x-b.x)});
  var z=MAP.z,ov=function(r){for(var i=0;i<acc.length;i++){var a=acc[i];if(r[0]<a[2]&&r[2]>a[0]&&r[1]<a[3]&&r[3]>a[1])return true}return false};
  list.forEach(function(m){
   var k=m.k||1,x=m.px,y=m.py;
@@ -621,13 +622,14 @@ function placeLabels(){
    return}
   var ir=[x-ico,y-ico,x+ico,y+ico];
   var dense=(m.t==='b'&&z<11.2)||(m.t==='x'&&z<11.5)||m.t==='o';
-  if(dense&&ov(ir)&&m.pr<40){m.el.style.display='none';m.on=false;return}
+  var ic=m.cull?ir:[ir[0]+3,ir[1]+3,ir[2]-3,ir[3]-3],cull=dense&&ov(ic)&&m.pr<40;if(cull!==!!m.cull){m.cull=cull;m.el.classList.toggle('cull',cull)}if(cull)return;
   acc.push(ir);m.el.style.zIndex=Math.round(m.pr*10);if(!lbl)return;
   var want=m.t==='b'?z>=9.1:m.t==='x'?z>=10.6:z>=13;
   if(m.pr>40)want=true;
   if(!want){lbl.classList.add('off');return}
   var lw=(lbl.offsetWidth||60)*k,lh=20*k,lr=[x-lw/2,y+ico+1,x+lw/2,y+ico+1+lh];
-  if(ov(lr)&&m.pr<40){lbl.classList.add('off')}else{lbl.classList.remove('off');acc.push(lr);m.el.style.zIndex=1000+Math.round(m.pr*10)}
+  var sh=lbl.classList.contains('off')?-2:4,lt=[lr[0]+sh,lr[1]+sh,lr[2]-sh,lr[3]-sh];
+  if(ov(lt)&&m.pr<40){lbl.classList.add('off')}else{lbl.classList.remove('off');acc.push(lr);m.el.style.zIndex=1000+Math.round(m.pr*10)}
  });
 }
 // ---------- tap on map ----------
@@ -649,28 +651,39 @@ function zoomHint(){
 }
 // ---------- OSM trails ----------
 var OSM={lines:[],peaks:[],cells:{},busy:false,failed:0};
+var OVERPASS_ALT=[OVERPASS,'https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+var IN_PREVIEW=(function(){try{return window.self!==window.top}catch(e){return true}})();
 function osmMaybeLoad(){
- if(!MAP.trails||MAP.z<12||OSM.busy)return;
+ if(!MAP.trails||MAP.z<12||OSM.busy||Date.now()<(OSM.retryAt||0))return;
  var b=visibleWorldBox(),n=4096,cells=[];
  for(var x=Math.floor(b[0]*n);x<=Math.floor(b[2]*n);x++)for(var y=Math.floor(b[1]*n);y<=Math.floor(b[3]*n);y++){var k=x+'_'+y;if(!OSM.cells[k])cells.push([x,y,k])}
  if(!cells.length)return;
  cells.sort(function(a,c){return Math.hypot((a[0]+.5)/n-MAP.cx,(a[1]+.5)/n-MAP.cy)-Math.hypot((c[0]+.5)/n-MAP.cx,(c[1]+.5)/n-MAP.cy)});
- cells=cells.slice(0,6);OSM.busy=true;$('#loadbar').classList.add('on');
- (function next(){var c=cells.shift();if(!c){OSM.busy=false;$('#loadbar').classList.toggle('on',loadingTiles);rebuildOsmMarkers();req();zoomHint();return}
-  osmCell(c[0],c[1],c[2]).then(next,function(){OSM.busy=false;$('#loadbar').classList.toggle('on',loadingTiles);if(++OSM.failed<=1)toast('步道資料暫時無法載入，稍後會再試');setTimeout(function(){OSM.failed=0},60000)})})();
+ cells=cells.slice(0,9);OSM.busy=true;$('#loadbar').classList.add('on');
+ function done(){OSM.busy=false;$('#loadbar').classList.toggle('on',loadingTiles);rebuildOsmMarkers();req();zoomHint();placeLabels()}
+ Promise.all(cells.map(function(c){return idbGet('osm',c[2]).then(function(v){if(v&&Date.now()-v.ts<30*864e5){osmAdd(c[2],v);return null}return c},function(){return c})})).then(function(miss){
+  miss=miss.filter(Boolean);if(!miss.length)return;
+  if(!navigator.onLine){OSM.retryAt=Date.now()+15000;if(!OSM.told){OSM.told=1;toast('目前離線，步道會在連線後載入')}return}
+  return osmFetch(miss).then(function(){OSM.failed=0},function(err){OSM.failed++;OSM.retryAt=Date.now()+Math.min(120000,15000*OSM.failed);
+   if(OSM.failed===1)toast(err&&err.net?(IN_PREVIEW?'這個預覽頁無法連線步道資料，請用安裝到手機的版本':'連不到步道資料伺服器，稍後會自動重試'):'步道資料伺服器忙碌中，稍後會自動重試',3200)});
+ }).then(done,done);
 }
-function osmCell(x,y,k){
- return idbGet('osm',k).then(function(c){
-  if(c&&Date.now()-c.ts<30*864e5){osmAdd(k,c);return}
-  if(!navigator.onLine){OSM.cells[k]={lines:[],peaks:[]};return}
-  var n=4096,w=x2lon(x/n),e=x2lon((x+1)/n),N=y2lat(y/n),S=y2lat((y+1)/n),bb=S.toFixed(5)+','+w.toFixed(5)+','+N.toFixed(5)+','+e.toFixed(5);
-  var q='[out:json][timeout:25];(way["highway"="path"]('+bb+');way["highway"~"footway|steps|track"]["sac_scale"]('+bb+');way["route"="hiking"]('+bb+');node["natural"="peak"]["name"]('+bb+'););out tags geom qt;';
-  return fetch(OVERPASS,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
-   var lines=[],peaks=[];(j.elements||[]).forEach(function(el){
-    if(el.type==='way'&&el.geometry&&el.geometry.length>1){var p=[],bx=[9,9,-9,-9];el.geometry.forEach(function(g){var X=lon2x(g.lon),Y=lat2y(g.lat);p.push(+X.toFixed(8),+Y.toFixed(8));bx[0]=Math.min(bx[0],X);bx[1]=Math.min(bx[1],Y);bx[2]=Math.max(bx[2],X);bx[3]=Math.max(bx[3],Y)});lines.push({id:el.id,n:(el.tags&&(el.tags['name:zh']||el.tags.name))||'',sac:el.tags&&el.tags.sac_scale||'',p:p,bb:bx})}
-    else if(el.type==='node'&&el.tags){peaks.push({id:el.id,n:el.tags['name:zh']||el.tags.name,e:parseInt(el.tags.ele)||0,la:el.lat,lo:el.lon})}});
-   var c={ts:Date.now(),lines:lines,peaks:peaks};idbPut('osm',k,c);osmAdd(k,c);
-  });
+function osmQuery(bb){return '[out:json][timeout:25];(way["highway"="path"]('+bb+');way["highway"~"footway|steps|track"]["sac_scale"]('+bb+');way["route"="hiking"]('+bb+');node["natural"="peak"]["name"]('+bb+'););out tags geom qt;'}
+function osmPost(q,i){i=i||0;var url=OVERPASS_ALT[i];
+ var ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){ctl&&ctl.abort()},30000);
+ return fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl&&ctl.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw {st:r.status};return r.json()},function(){clearTimeout(t);throw {net:1}})
+  .catch(function(e){if(i+1<OVERPASS_ALT.length)return osmPost(q,i+1).catch(function(e2){throw (e.net&&e2.net)?{net:1}:e2});throw e});
+}
+function osmFetch(cells){
+ var n=4096,X0=Infinity,Y0=Infinity,X1=-1,Y1=-1;cells.forEach(function(c){X0=Math.min(X0,c[0]);Y0=Math.min(Y0,c[1]);X1=Math.max(X1,c[0]);Y1=Math.max(Y1,c[1])});
+ var bb=y2lat((Y1+1)/n).toFixed(5)+','+x2lon(X0/n).toFixed(5)+','+y2lat(Y0/n).toFixed(5)+','+x2lon((X1+1)/n).toFixed(5);
+ return osmPost(osmQuery(bb)).then(function(j){
+  var lines=[],peaks=[];(j.elements||[]).forEach(function(el){
+   if(el.type==='way'&&el.geometry&&el.geometry.length>1){var p=[],bx=[9,9,-9,-9];el.geometry.forEach(function(g){var X=lon2x(g.lon),Y=lat2y(g.lat);p.push(+X.toFixed(8),+Y.toFixed(8));bx[0]=Math.min(bx[0],X);bx[1]=Math.min(bx[1],Y);bx[2]=Math.max(bx[2],X);bx[3]=Math.max(bx[3],Y)});lines.push({id:el.id,n:(el.tags&&(el.tags['name:zh']||el.tags.name))||'',sac:el.tags&&el.tags.sac_scale||'',p:p,bb:bx})}
+   else if(el.type==='node'&&el.tags){peaks.push({id:el.id,n:el.tags['name:zh']||el.tags.name,e:parseInt(el.tags.ele)||0,la:el.lat,lo:el.lon})}});
+  var ts=Date.now();cells.forEach(function(c){var cx0=c[0]/n,cy0=c[1]/n,cx1=(c[0]+1)/n,cy1=(c[1]+1)/n;
+   var v={ts:ts,lines:lines.filter(function(l){return l.bb[0]<=cx1&&l.bb[2]>=cx0&&l.bb[1]<=cy1&&l.bb[3]>=cy0}),peaks:peaks.filter(function(p){var X=lon2x(p.lo),Y=lat2y(p.la);return X>=cx0&&X<cx1&&Y>=cy0&&Y<cy1})};
+   idbPut('osm',c[2],v);osmAdd(c[2],v)});
  });
 }
 function osmAdd(k,c){if(OSM.cells[k])return;OSM.cells[k]=c;var seen={};OSM.lines.forEach(function(l){seen[l.id]=1});c.lines.forEach(function(l){if(!seen[l.id])OSM.lines.push(l)});
