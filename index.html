@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4EDE0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1A16" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="島嶼山行">
+<meta name="description" content="走過的地方，地圖才會畫出來。台灣百岳與郊山踏查、迷霧地圖與集章。">
+<title>島嶼山行</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4EDE0;--card:#FBF7EF;--card2:#F6F0E3;--ink:#2A2723;--ink2:#625A4F;--ink3:#8A8174;--line:rgba(42,39,35,.13);--seal:#B23A2E;--sealtx:#fff;--blue:#2F5D7C;--ok:#3F7A3A;--sea:#D6DFDA;--shadow:0 6px 22px rgba(60,45,25,.14);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tab:calc(62px + var(--sab));color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#1D1A16;--card:#28241E;--card2:#221F1A;--ink:#EFE7D8;--ink2:#BDB2A2;--ink3:#8F8576;--line:rgba(239,231,216,.14);--seal:#D45A4C;--blue:#86B6D8;--ok:#7DB874;--sea:#1E2A2A;--shadow:0 6px 22px rgba(0,0,0,.45);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Noto Sans TC',-apple-system,BlinkMacSystemFont,'PingFang TC',sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overscroll-behavior:none;text-wrap:pretty}
+body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+[hidden]{display:none!important}
+.sf{font-family:'Noto Serif TC','Songti TC',serif}
+.lb{font-size:12px;color:var(--ink2)}
+.tap{transition:transform .14s ease,opacity .14s ease}.tap:active{transform:scale(.96);opacity:.85}
+.paper{background-color:var(--paper);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.ch{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:17px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:500;white-space:nowrap;flex:none}
+.pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font-size:16px;font-weight:700}
+.btn.p{background:var(--seal);color:#fff}.btn.s{background:var(--card);border:1px solid rgba(127,115,98,.35);color:var(--ink)}.btn.g{background:rgba(127,115,98,.12)}
+.ic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 2px 8px rgba(60,45,25,.08)}
+.ic.on{background:var(--ink);color:var(--paper)}
+.seg{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;padding:3px;border-radius:10px;background:rgba(127,115,98,.13)}
+.seg button{height:32px;border-radius:8px;font-size:14px;font-weight:500}.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:52px}.row:last-child{border-bottom:0}
+.chev{color:var(--ink3);flex:none}
+.sw{width:51px;height:31px;border-radius:16px;background:rgba(127,115,98,.3);position:relative;flex:none;transition:background .2s}.sw::after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}.sw.on{background:#5E8C4F}.sw.on::after{transform:translateX(20px)}
+/* views */
+#app{position:absolute;inset:0}
+.view{position:absolute;inset:0 0 var(--tab) 0;overflow:hidden;overflow:clip}
+.scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--sat) + 14px) 16px 28px}
+.h1{margin:0;font-size:31px;font-weight:900;letter-spacing:1px}
+.sec{margin:22px 4px 8px;font-size:14px;font-weight:900;color:var(--ink2)}
+/* tab bar */
+#tabs{position:absolute;left:0;right:0;bottom:0;height:var(--tab);padding-bottom:var(--sab);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:30}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--ink3)}
+#tabs button.on{color:var(--seal);font-weight:700}
+#tabs .rec{position:relative}
+#tabs .rec span{width:54px;height:54px;margin-top:-18px;border-radius:27px;background:var(--seal);box-shadow:0 4px 14px rgba(178,58,46,.4),inset 0 0 0 3px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#tabs .rec:active span{transform:scale(.92)}
+#tabs .rec.live span{animation:recpulse 1.6s ease-in-out infinite}
+@keyframes recpulse{50%{box-shadow:0 0 0 10px rgba(178,58,46,.15),inset 0 0 0 3px rgba(255,255,255,.22)}}
+/* map */
+#mapv{inset:0 0 var(--tab) 0}
+#stage{position:absolute;inset:0;overflow:hidden;overflow:clip;background:var(--sea);touch-action:none;perspective:900px;perspective-origin:50% 40%}
+#plane{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .45s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+#plane canvas{position:absolute;left:0;top:0}
+#stage.tilt{background:linear-gradient(var(--paper),color-mix(in srgb,var(--paper) 70%,var(--sea)) 40%)}
+#stage.tilt::after{content:'';position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(var(--paper) 22%,transparent);pointer-events:none}
+#mk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.m{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform;transform-origin:0 0}
+.m .in{position:absolute;display:flex;flex-direction:column;align-items:center}
+.m .lbl{margin-top:2px;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line);font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.35;transition:opacity .18s}
+.m .lbl small{font-weight:500;color:var(--ink2);font-size:10.5px;margin-left:3px}
+.m .lbl.off{opacity:0;pointer-events:none}
+.m.xb .dot{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;background:var(--card);border:2px solid #7A6A52}
+.m.xb.got .dot{background:#7A6A52}
+.m.osm .dot{width:7px;height:7px;border-radius:50%;background:#5B4630;border:1.5px solid var(--card)}
+.m.grp .in{width:0;height:0}.m.grp .gdot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--card)}.m.grp .gln{position:absolute;left:0;top:0;height:1px;background:color-mix(in srgb,var(--ink) 55%,transparent);transform-origin:0 50%}
+.m.grp .gb{position:absolute;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 10px rgba(60,45,25,.14);font-size:12.5px;font-weight:700;white-space:nowrap}
+.m.grp .gb small{font-weight:500;color:var(--ink2)}
+.m.sel .in{animation:bob .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bob{from{transform:translateY(-10px)}}
+.me{width:20px;height:20px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,93,124,.22),0 2px 6px rgba(0,0,0,.3)}
+#topbar{position:absolute;left:12px;right:12px;top:calc(var(--sat) + 10px);z-index:22;display:flex;gap:8px;align-items:center}
+#sbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 6px 0 14px;border-radius:23px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+#sbox input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink)}
+#sbox input::placeholder{color:var(--ink3)}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+#scancel{flex:none;white-space:nowrap}
+#sclr{width:34px;height:34px;border-radius:17px;color:var(--ink3);display:flex;align-items:center;justify-content:center}
+#chips{position:absolute;left:0;right:0;top:calc(var(--sat) + 64px);z-index:9;display:flex;gap:8px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#ctl{position:absolute;right:12px;bottom:34px;transition:bottom .3s;z-index:9;display:flex;flex-direction:column;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+#ctl button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+#ctl button+button{border-top:1px solid var(--line)}
+#ctl button.on{color:var(--seal)}
+#mapv:has(#hud.on) #ctl{bottom:150px}
+#ctl .t3{font-family:'Noto Serif TC',serif;font-weight:900;font-size:13px}
+#compass{position:absolute;left:14px;top:calc(var(--sat) + 108px);z-index:8;pointer-events:none;opacity:.9}
+#scale{position:absolute;left:14px;bottom:14px;z-index:8;font-size:10.5px;color:var(--ink2);display:flex;align-items:center;gap:6px;pointer-events:none}
+#scale i{display:block;height:5px;border:1.4px solid var(--ink);border-top:0}
+#attr{position:absolute;right:8px;bottom:4px;z-index:8;font-size:9.5px;color:var(--ink2);background:color-mix(in srgb,var(--paper) 75%,transparent);padding:1px 6px;border-radius:6px}
+#zhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:9;padding:7px 14px;border-radius:16px;background:color-mix(in srgb,var(--ink) 88%,transparent);color:var(--paper);font-size:13px;font-weight:500;white-space:nowrap;transition:opacity .3s,transform .3s;pointer-events:none}
+#zhint.off{opacity:0;transform:translate(-50%,8px)}
+#loadbar{position:absolute;left:0;right:0;top:0;height:2px;z-index:12;background:linear-gradient(90deg,transparent,var(--seal),transparent);background-size:40% 100%;background-repeat:no-repeat;animation:lb 1s linear infinite;opacity:0;transition:opacity .3s}
+#loadbar.on{opacity:1}@keyframes lb{from{background-position:-40% 0}to{background-position:140% 0}}
+/* search panel */
+#spanel{position:absolute;inset:0;z-index:20;background:var(--paper);padding:calc(var(--sat) + 66px) 0 0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#spanel.on{opacity:1;visibility:visible;transition:opacity .2s}
+#sres{flex:1;overflow-y:auto;padding:4px 12px calc(var(--tab) + 20px);-webkit-overflow-scrolling:touch}
+.sr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 6px;border-radius:12px;text-align:left}
+.sr:active{background:rgba(127,115,98,.12)}
+.sr .t{font-size:16px;font-weight:500}.sr .t b{color:var(--seal);font-weight:700}
+.sr .s{font-size:12.5px;color:var(--ink2);margin-top:1px}
+.shd{margin:14px 6px 4px;font-size:13px;font-weight:900;color:var(--ink2)}
+/* sheet */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(60,45,25,.18);transform:translateY(105%);transition:transform .38s cubic-bezier(.25,.9,.3,1);max-height:calc(100% - var(--sat) - 66px);display:flex;flex-direction:column;touch-action:none}
+#sheet.on{transform:translateY(0)}
+#sheet .grab{flex:none;height:26px;display:flex;align-items:center;justify-content:center;cursor:grab}
+#sheet .grab i{width:38px;height:5px;border-radius:3px;background:rgba(127,115,98,.35)}
+#sheetc{overflow-y:auto;padding:0 18px calc(var(--tab) + 18px);-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#sheetx{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:16px;background:rgba(127,115,98,.14);display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+/* record hud */
+#hud{position:absolute;left:12px;right:12px;bottom:12px;z-index:15;visibility:hidden;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);transform:translateY(140%);transition:transform .35s cubic-bezier(.25,.9,.3,1)}
+#hud.on{transform:none;visibility:visible}
+#hud .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hud .v{font-size:21px;font-weight:700;line-height:1.15}#hud .v small{font-size:11px;font-weight:500}
+.dot-rec{width:9px;height:9px;border-radius:50%;background:#E5533F;animation:blink 1s ease-in-out infinite alternate}@keyframes blink{to{opacity:.25}}
+/* stamps */
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+.sc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px}
+.sc .n{font-size:13px;font-weight:700;margin-top:4px;line-height:1.3}.sc .d{font-size:11px;color:var(--ink2)}
+.sc.no .n{font-weight:500;color:var(--ink2)}
+.bar{height:5px;border-radius:3px;background:rgba(127,115,98,.16);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+/* modal */
+#modal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(30,25,20,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;padding:20px}
+#modal.on{opacity:1;visibility:visible;transition:opacity .25s}
+#modalc{width:100%;max-width:400px;max-height:calc(100% - var(--sat) - 20px);overflow-y:auto;border-radius:22px;background:var(--card);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);transform:scale(.94);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+#modal.on #modalc{transform:none}
+.stampdrop{animation:sdrop .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes sdrop{from{transform:scale(1.9) rotate(-14deg);opacity:0}}
+#toast{position:absolute;left:50%;top:calc(var(--sat) + 70px);z-index:50;transform:translate(-50%,-20px);padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--ink) 92%,transparent);color:var(--paper);font-size:14px;font-weight:500;opacity:0;transition:opacity .25s,transform .3s;pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.av{flex:none;border-radius:28%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.avg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.avg button{aspect-ratio:1;border-radius:22px;display:flex;align-items:center;justify-content:center;border:2px solid transparent;background:var(--card2)}
+.avg button.on{border-color:var(--seal)}
+.field{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);outline:0}
+.field:focus{border-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="ink0" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="10" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.45" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+<filter id="ink1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.5" seed="24" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.35" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+<filter id="ink2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="31" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.7" seed="38" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.3 2.5" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+<filter id="ink3" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="45" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="52" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.1 2.4" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+<filter id="ink4" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="59" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.5" seed="66" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.45" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+<filter id="ink5" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="73" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" seed="80" result="m"/><feColorMatrix in="m" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.4" result="ma"/><feComposite in="d" in2="ma" operator="in"/></filter>
+</defs></svg>
+<div id="app">
+ <section class="view" id="mapv" data-v="map">
+  <div id="stage"><div id="plane"><canvas id="cvB"></canvas><canvas id="cvO"></canvas></div><div id="mk"></div></div>
+  <div id="loadbar"></div>
+  <div id="topbar">
+   <label id="sbox"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color:var(--ink2);flex:none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" placeholder="搜尋山名、步道、山群" autocomplete="off" enterkeyhint="search" aria-label="搜尋山名、步道、山群"><button id="sclr" type="button" aria-label="清除搜尋" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" opacity=".25"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></label>
+   <button id="me-av" class="ic tap" aria-label="我的" style="padding:0;overflow:hidden"></button>
+   <button id="scancel" class="tap" type="button" hidden style="font-size:16px;font-weight:500;color:var(--seal);padding:0 4px;height:46px">取消</button>
+  </div>
+  <div id="chips" role="toolbar" aria-label="篩選"></div>
+  <div id="ctl"><button id="b3d" class="t3 tap" aria-label="切換 3D 視角">3D</button><button id="bloc" class="tap" aria-label="顯示我的位置"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.6L13 21z"/></svg></button><button id="blay" class="tap" aria-label="圖層與離線"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button></div>
+  <svg id="compass" width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><circle cx="20" cy="26" r="15" fill="var(--card)" fill-opacity=".85" stroke="var(--ink)" stroke-width=".8"/><path d="M20 12 L23 26 L20 40 L17 26 Z" fill="var(--card)" stroke="var(--ink)" stroke-width=".8"/><path d="M20 12 L23 26 L17 26 Z" fill="var(--seal)"/><text x="20" y="8" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)" font-family="Noto Serif TC,serif">北</text></svg>
+  <div id="scale"><i></i><span></span></div>
+  <div id="zhint" class="off"></div>
+  <div id="attr">地形 © Mapzen・步道 © OpenStreetMap</div>
+  <div id="hud" aria-live="polite"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="dot-rec"></span><b style="font-size:14px">記錄中</b><span class="lb" id="hudsub" style="flex:1"></span><button id="hudfollow" class="pill tap" style="height:30px">跟隨</button><button id="hudstop" class="pill tap" style="height:30px;color:var(--seal);font-weight:700">結束</button></div><div class="g"><div><div class="lb">時間</div><div class="v" id="hT">0:00</div></div><div><div class="lb">距離</div><div class="v" id="hD">0<small> km</small></div></div><div><div class="lb">爬升</div><div class="v" id="hG">0<small> m</small></div></div><div><div class="lb">海拔</div><div class="v" id="hA">—<small> m</small></div></div></div></div>
+  <div id="spanel" role="dialog" aria-label="搜尋"><div id="sres"></div></div>
+ </section>
+ <section class="view paper" id="listv" data-v="list" hidden><div class="scroll" id="lists"></div></section>
+ <section class="view paper" id="stampv" data-v="stamps" hidden><div class="scroll" id="stamps"></div></section>
+ <section class="view paper" id="mev" data-v="me" hidden><div class="scroll" id="mes"></div></section>
+ <div id="sheet" role="dialog" aria-modal="false"><div class="grab"><i></i></div><button id="sheetx" aria-label="關閉"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="sheetc"></div></div>
+ <nav id="tabs" aria-label="主選單">
+  <button data-tab="map" class="on tap"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>探索</button>
+  <button data-tab="list" class="tap"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="3"/></svg>山頭</button>
+  <button data-tab="rec" class="rec" aria-label="開始記錄"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></span></button>
+  <button data-tab="stamps" class="tap"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M8.5 15l3.5-6 3.5 6z"/></svg>集章</button>
+  <button data-tab="me" class="tap"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>我的</button>
+ </nav>
+ <div id="modal" role="dialog" aria-modal="true"><div id="modalc"></div></div>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <input type="file" id="fgpx" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden multiple>
+ <input type="file" id="fbak" accept=".json,application/json" hidden>
+ <input type="file" id="fphoto" accept="image/*" hidden>
+</div>
+
+<script>
+{
+var DATA={"b":[["玉山",23.47,120.957,3952,1,"yu"],["雪山主峰",24.383,121.232,3886,2,"xue"],["玉山東峰",23.471,120.965,3869,3,"yu"],["玉山北峰",23.488,120.959,3858,4,"yu"],["玉山南峰",23.447,120.959,3844,5,"yu"],["秀姑巒山",23.497,121.057,3825,6,"xg"],["馬博拉斯山",23.52,121.067,3785,7,"xg"],["南湖大山",24.362,121.439,3742,8,"nh"],["東小南山",23.439,120.963,3711,9,"yu"],["中央尖山",24.31,121.416,3705,10,"nh"],["雪山北峰",24.415,121.24,3703,11,"xue"],["關山",23.228,120.912,3668,12,"da"],["大水窟山",23.474,121.038,3642,13,"xg"],["南湖大山東峰",24.366,121.451,3632,14,"nh"],["東郡大山",23.627,121.092,3619,15,"zd"],["奇萊北峰",24.118,121.335,3607,16,"qi"],["向陽山",23.284,120.992,3603,17,"nan2"],["大劍山",24.341,121.201,3594,18,"xue"],["雲峰",23.354,120.976,3564,19,"nan2"],["奇萊主山",24.086,121.323,3560,20,"qi"],["馬利加南山",23.522,121.117,3546,21,"xg"],["南湖北山",24.384,121.437,3536,22,"nh"],["大雪山",24.331,121.121,3530,23,"xue"],["品田山",24.428,121.267,3524,24,"xue"],["玉山西峰",23.472,120.934,3518,25,"yu"],["頭鷹山",24.36,121.141,3510,26,"xue"],["三叉山",23.297,121.029,3496,27,"nan2"],["大霸尖山",24.458,121.258,3492,28,"xue"],["南湖大山南峰",24.348,121.435,3475,29,"nh"],["東巒大山",23.649,121.082,3468,30,"zd"],["無明山",24.255,121.385,3451,31,"nh"],["巴巴山",24.342,121.438,3449,32,"nh"],["馬西山",23.484,121.174,3443,33,"xg"],["合歡山北峰",24.182,121.282,3422,34,"he"],["合歡山東峰",24.136,121.281,3421,35,"he"],["小霸尖山",24.456,121.252,3418,36,"xue"],["合歡山主峰",24.143,121.271,3417,37,"he"],["南玉山",23.429,120.925,3383,38,"yu"],["畢祿山",24.214,121.347,3371,39,"qi"],["卓社大山",23.835,121.116,3369,40,"zd"],["奇萊南峰",24.061,121.28,3358,41,"qi"],["南雙頭山",23.346,121.011,3356,42,"nan2"],["能高山南峰",23.965,121.278,3349,43,"zd"],["志佳陽大山",24.36,121.248,3345,44,"xue"],["白姑大山",24.203,121.109,3342,45,"zd"],["八通關山",23.49,121.01,3335,46,"xg"],["新康山",23.317,121.128,3331,47,"xg"],["丹大山",23.6,121.213,3325,48,"zd"],["桃山",24.433,121.305,3325,49,"xue"],["佳陽山",24.307,121.188,3314,50,"xue"],["火石山",24.382,121.175,3310,51,"xue"],["池有山",24.431,121.288,3303,52,"xue"],["伊澤山",24.47,121.244,3297,53,"xue"],["卑南主山",23.051,120.874,3295,54,"da"],["干卓萬山",23.876,121.139,3284,55,"zd"],["太魯閣大山",24.079,121.421,3283,56,"qi"],["轆轆山",23.391,120.998,3279,57,"nan2"],["喀西帕南山",23.463,121.193,3276,58,"xg"],["內嶺爾山",23.579,121.196,3275,59,"zd"],["鈴鳴山",24.244,121.352,3272,60,"qi"],["郡大山",23.577,120.963,3265,61,"yu"],["能高山",23.992,121.26,3262,62,"zd"],["萬東山西峰",23.852,121.186,3258,63,"zd"],["劍山",24.295,121.17,3253,64,"xue"],["屏風山",24.149,121.343,3250,65,"qi"],["小關山",23.152,120.876,3249,66,"da"],["義西請馬至山",23.587,121.153,3245,67,"zd"],["牧山",23.863,121.16,3241,68,"zd"],["玉山前峰",23.476,120.918,3239,69,"yu"],["石門山",24.152,121.285,3237,70,"he"],["無雙山",23.591,121.057,3231,71,"zd"],["塔關山",23.252,120.941,3222,72,"da"],["馬比杉山",24.348,121.486,3211,73,"nh"],["達芬尖山",23.433,121.013,3208,74,"nan2"],["雪山東峰",24.389,121.272,3201,75,"xue"],["南華山",24.039,121.286,3184,76,"qi"],["關山嶺山",23.271,120.959,3176,77,"da"],["海諾南山",23.186,120.911,3174,78,"da"],["中雪山",24.336,121.078,3173,79,"xue"],["閂山",24.259,121.31,3168,80,"qi"],["甘薯峰",24.29,121.39,3158,81,"nh"],["合歡山西峰",24.178,121.245,3145,82,"he"],["審馬陣山",24.38,121.417,3141,83,"nh"],["喀拉業山",24.45,121.321,3133,84,"xue"],["庫哈諾辛山",23.263,120.9,3115,85,"da"],["加利山",24.459,121.216,3112,86,"xue"],["白石山",23.907,121.275,3110,87,"zd"],["磐石山",24.105,121.388,3106,88,"qi"],["帕托魯山",24.099,121.467,3101,89,"qi"],["北大武山",22.627,120.761,3092,90,"da"],["西巒大山",23.694,120.947,3081,91,"yu"],["塔芬山",23.406,121.027,3070,92,"nan2"],["立霧主山",24.125,121.446,3069,93,"qi"],["安東軍山",23.873,121.266,3068,94,"zd"],["光頭山",23.939,121.273,3060,95,"zd"],["羊頭山",24.209,121.38,3035,96,"qi"],["布拉克桑山",23.233,121.079,3026,97,"da"],["盆駒山",23.548,121.032,3022,98,"xg"],["六順山",23.725,121.24,2999,99,"zd"],["鹿山",23.451,120.989,2981,100,"yu"]],"x":[["大屯山",1093,25.179,121.522],["七星山",1118,25.171,121.553],["大武崙山",231,25.159,121.71],["槓子寮山",162,25.143,121.776],["觀音山",611,25.136,121.427],["基隆山",586,25.119,121.849],["大師岩",142,25.134,121.51],["紅淡山",208,25.119,121.752],["大崙頭山",475,25.109,121.585],["劍潭山",153,25.084,121.529],["五分山",758,25.071,121.781],["姜子寮山",728,25.053,121.73],["瑪陵尖",231,25.109,121.699],["汐止大尖山",461,25.051,121.668],["南港山",374,25.026,121.586],["土庫岳",388,25.023,121.636],["大棟山",405,24.996,121.384],["南勢角山",304,24.969,121.496],["二格山",678,24.967,121.62],["天上山",426,24.946,121.456],["鳶山",321,24.927,121.345],["獅仔頭山",857,24.905,121.491],["金面山",665,24.866,121.335],["虎頭山",252,25.017,121.331],["東眼山",1218,24.825,121.418],["溪洲山",576,24.824,121.277],["石門山(桃園)",550,24.81,121.229],["石牛山",670,24.794,121.253],["十八尖山",130,24.793,120.985],["飛鳳山",424,24.766,121.112],["李棟山",1913,24.693,121.304],["獅頭山",490,24.644,121.007],["五指山",1061,24.641,121.096],["鵝公髻山",1578,24.61,121.076],["向天湖山",1253,24.567,121.027],["仙山",964,24.543,120.953],["加里山",2220,24.511,121.012],["火炎山",601,24.377,120.731],["關刀山",888,24.375,120.811],["馬那邦山",1406,24.367,120.914],["鐵砧山",236,24.356,120.655],["稍來山",2305,24.237,120.972],["聚興山",500,24.22,120.743],["頭嵙山",858,24.179,120.8],["南觀音山",317,24.173,120.741],["三汀山",480,24.139,120.753],["暗影山",995,24.138,120.818],["大橫屏山",1205,24.075,120.829],["八仙山",2366,24.154,121.012],["阿罩霧山",249,24.061,120.714],["九份二山",1174,23.935,120.842],["橫山",443,23.889,120.632],["貓囒山",1016,23.881,120.908],["集集大山",1386,23.855,120.838],["松柏坑山",431,23.82,120.643],["後尖山",1004,23.814,120.898],["鳳凰山",1696,23.692,120.806],["水社大山",2058,23.842,120.968],["金柑樹山",2091,23.641,120.814],["石壁山",1749,23.604,120.725],["大尖山",1300,23.59,120.623],["梨子腳山",1176,23.567,120.608],["獨立山",840,23.537,120.608],["大塔山",2663,23.536,120.809],["大凍山(嘉義)",1976,23.498,120.72],["大湖尖山",1311,23.487,120.638],["文峰山",1256,23.495,120.634],["紅毛埤山",150,23.48,120.492],["大凍山(台南)",1237,23.311,120.523],["崁頭山",840,23.266,120.505],["三腳南山",1184,23.241,120.592],["尖凍山",1073,23.478,120.612],["西阿里關山",971,23.183,120.641],["桶頭山",604,23.405,120.58],["竹子尖山",1109,23.176,120.566],["藤枝山",1563,23.062,120.738],["廍亭山",1043,23.056,120.623],["刣牛湖山",798,23.048,120.523],["烏山",729,23.056,120.53],["鳴海山",1408,22.955,120.69],["旗尾山",306,22.897,120.497],["尾寮山",1426,22.857,120.676],["東藤枝山",1804,23.075,120.765],["大崗山",284,22.86,120.348],["大社觀音山",172,22.727,120.374],["笠頂山",657,22.65,120.644],["壽山",330,22.642,120.266],["棚集山",898,22.508,120.658],["女仍山",805,22.195,120.785],["里龍山",1059,22.164,120.733],["大山母山",325,21.968,120.779],["灣坑頭山",616,24.975,121.91],["三角崙山",1028,24.859,121.73],["鵲子山",679,24.85,121.767],["三星山",2352,24.509,121.564],["萬里得山",518,22.068,120.842],["卡拉寶山",2395,24.177,121.399],["祖輪山",1599,24.221,121.508],["太巴六九山",1061,22.808,121.031],["立霧山",1276,24.178,121.642],["初音山",904,23.971,121.531],["鯉魚山",600,23.919,121.521],["火燒山",274,22.653,121.483],["月眉山",613,23.825,121.552],["八里灣山",922,23.545,121.489],["萬人山",881,23.232,121.317],["都蘭山",1190,22.895,121.188],["龜山島山",398,24.842,121.953],["太麻里山",1340,22.643,120.952],["加奈美山",779,22.432,120.91],["巴塱衛山",326,22.323,120.878],["新城山",1440,24.132,121.604],["紅頭山",548,22.053,121.535],["雲台山",248,26.15,119.923],["太武山",252,24.462,118.418],["蛇頭山",20,23.554,119.549]]};
+// ===== 印章系統 =====
+var GROUPS={
+ xue:{s:'雪山',n:'雪山群峰',p:'雪霸國家公園',c:'#B23A2E',f:'hex'},
+ he:{s:'合歡',n:'合歡群峰',p:'太魯閣國家公園',c:'#2E4A7D',f:'stars'},
+ yu:{s:'玉山',n:'玉山群峰',p:'玉山國家公園',c:'#2D6A4F',f:'oct'},
+ nan2:{s:'南二段',n:'南二段',p:'嘉明湖・向陽',c:'#1F6F78',f:'scallop'},
+ nh:{s:'南湖',n:'南湖・中央尖',p:'太魯閣國家公園',c:'#5B3C88',f:'chop'},
+ qi:{s:'奇萊',n:'奇萊・太魯閣',p:'太魯閣國家公園',c:'#3B3A36',f:'jag'},
+ xg:{s:'馬博秀姑',n:'馬博・秀姑',p:'玉山國家公園',c:'#8A5A2B',f:'ring'},
+ zd:{s:'中央中段',n:'中央山脈中段',p:'能高・丹大・干卓萬',c:'#4B6B2E',f:'shield'},
+ da:{s:'南一段',n:'南一段・大武',p:'關山・卑南・大武',c:'#C0602A',f:'arch'}
+};
+var DARKC={'#B23A2E':'#E27264','#2E4A7D':'#86A6DC','#2D6A4F':'#73B995','#1F6F78':'#63BAC3','#5B3C88':'#AD90DA','#3B3A36':'#C2BBAE','#8A5A2B':'#CF9C66','#4B6B2E':'#9CBC74','#C0602A':'#E59160','#7A4B2A':'#C98E62','#9A4B1E':'#DD8A56'};
+var LIGHTC={};
+function applyTheme(dark){Object.keys(GROUPS).forEach(function(k){var G=GROUPS[k];if(!G.c0)G.c0=G.c;G.c=dark?(DARKC[G.c0]||G.c0):G.c0});Object.keys(XREG).forEach(function(k){var R=XREG[k];if(!R.c0)R.c0=R.c;R.c=dark?(DARKC[R.c0]||R.c0):R.c0})}
+var GORDER=['xue','he','yu','nan2','nh','qi','xg','zd','da'];
+var XREG={n:{n:'北部',c:'#7A4B2A'},c:{n:'中部',c:'#4B6B2E'},s:{n:'南部',c:'#9A4B1E'},e:{n:'東部',c:'#1F6F78'},i:{n:'離島',c:'#2E4A7D'}};
+
+function _star(cx,cy,r){return 'M'+cx+' '+(cy-r)+' L'+(cx+r*.28)+' '+(cy-r*.28)+' L'+(cx+r)+' '+cy+' L'+(cx+r*.28)+' '+(cy+r*.28)+' L'+cx+' '+(cy+r)+' L'+(cx-r*.28)+' '+(cy+r*.28)+' L'+(cx-r)+' '+cy+' L'+(cx-r*.28)+' '+(cy-r*.28)+' Z';}
+function motif(m,c){
+ var S='fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"',s='fill="none" stroke="'+c+'" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"',F='fill="'+c+'"';
+ switch(m){
+ case 'cirque':return '<path '+S+' d="M19 56 L33 37 L43 29 L53 37 L67 56"/><path '+s+' d="M33 49 Q43 58 53 49"/><path '+s+' d="M38 33 L43 36 L48 33"/>';
+ case 'hut':return '<path '+S+' d="M17 52 L33 36 L41 43 L51 33 L69 52"/><path '+s+' d="M35 58 L35 51 L43 45 L51 51 L51 58 Z"/><path '+s+' d="M41 58 v-4 h4 v4"/>';
+ case 'dome':return '<path '+S+' d="M18 57 Q43 30 68 57"/><path '+F+' d="'+_star(29,35,3.2)+'"/><path '+F+' d="'+_star(57,33,2.6)+'"/><path '+F+' d="'+_star(44,28,2)+'"/>';
+ case 'grass':return '<path '+S+' d="M17 50 Q30 40 43 46 T69 44"/><path '+s+' d="M25 58 l2 -8 l2 8 M24 58 l3 -5 M37 58 l2 -9 l2 9 M49 58 l2 -8 l2 8 M58 58 l2 -6 l2 6"/>';
+ case 'gate':return '<path '+S+' d="M28 58 L30 37 L36 34 L38 58 M48 58 L49 34 L55 37 L58 58"/><path '+s+' d="M22 58 H64"/><path '+s+' d="M36 40 Q43 35 49 40"/>';
+ case 'milky':return '<path '+S+' d="M17 57 L33 45 L43 49 L56 38 L69 57"/><path fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".1 4" d="M20 36 Q43 16 66 34"/><path '+F+' d="'+_star(50,27,2.4)+'"/>';
+ case 'longridge':return '<path '+S+' d="M15 50 Q25 41 33 45 T49 40 T71 45"/><path fill="none" stroke="'+c+'" stroke-width="1.6" stroke-dasharray="2.5 3" stroke-linecap="round" d="M19 57 Q43 49 67 55"/><circle cx="66" cy="55" r="2" '+F+'/>';
+ case 'yushan':return '<path '+S+' d="M20 57 L43 26 L66 57"/><path '+s+' d="M43 26 L40 36 L46 41 L42 50"/><path '+s+' d="M60 57 V48 M56.5 52 L60 45.5 L63.5 52"/>';
+ case 'station':return '<path '+S+' d="M19 57 L38 34 L48 42 L67 57"/><path '+s+' d="M33 34 h10 v-5 h-10 z"/><path '+s+' d="M38 29 v-5 M35.5 26 h5"/>';
+ case 'sun':return '<circle cx="43" cy="37" r="6.5" '+S+'/><path '+s+' d="M43 25 v-3 M52 28 l2 -2 M34 28 l-2 -2 M56 37 h3 M27 37 h3"/><path '+S+' d="M17 57 L31 47 L43 52 L56 44 L69 57"/>';
+ case 'lake':return '<path '+S+' d="M17 49 L31 36 L43 42 L56 33 L69 49"/><ellipse cx="43" cy="54.5" rx="13" ry="4.5" '+s+'/><path '+s+' d="M36 54.5 h6 M45 56.5 h5"/>';
+ case 'crown':return '<path '+S+' d="M17 58 L43 41 L69 58"/><path '+s+' fill="'+c+'" d="M35 38 L36.6 30.5 L40.6 34.5 L43 27.5 L45.4 34.5 L49.4 30.5 L51 38 Z"/>';
+ case 'jagged':return '<path fill="'+c+'" fill-opacity=".9" stroke="'+c+'" stroke-width="1.5" stroke-linejoin="round" d="M17 58 L27 42 L31 47 L37 30 L43 41 L49 33 L57 46 L60 43 L69 58 Z"/><path fill="none" stroke="#FBF7EF" stroke-width="1.2" d="M37 30 L35 40 M49 33 L48 42"/>';
+ case 'stream':return '<path '+S+' d="M19 50 L43 27 L67 50"/><path '+s+' d="M43 50 Q37 53 43 55.5 T42 60"/><path '+s+' d="M28 56 q3 -2 6 0 M52 56 q3 -2 6 0"/>';
+ case 'cloud':return '<path '+S+' d="M23 46 L43 27 L63 46"/><path '+s+' d="M16 52 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0 q5 -5 10 0"/><path '+s+' d="M22 58 q5 -4 10 0 q5 -4 10 0 q5 -4 10 0 q5 -4 10 0"/>';
+ case 'spire':return '<path '+S+' d="M17 58 L33 47"/><path '+S+' d="M53 47 L69 58"/><path fill="'+c+'" d="M43 22 L51 58 L35 58 Z"/><path fill="none" stroke="#FBF7EF" stroke-width="1.1" d="M43 28 L40 50"/>';
+ case 'barrel':return '<path '+S+' d="M15 58 L27 50 M59 50 L71 58"/><path '+S+' d="M29 58 L31 33 Q43 27 55 33 L57 58"/><path '+s+' d="M31 40 Q43 36 55 40 M30 48 Q43 44 56 48"/>';
+ case 'twin':return '<path '+S+' d="M15 57 L29 36 L38 47 L51 30 L71 57"/><path '+s+' d="M29 36 L27 44 M51 30 L49 40"/>';
+ case 'forest':return '<path '+S+' d="M18 46 L43 26 L68 46"/><path '+s+' fill="'+c+'" d="M24 58 l4 -9 l4 9 Z M38 58 l5 -11 l5 11 Z M54 58 l4 -9 l4 9 Z"/>';
+ case 'rock':return '<path '+S+' d="M17 57 L40 28 L69 57"/><path '+s+' d="M30 44 L50 52 M35 37 L58 47 M26 51 L42 57"/>';
+ case 'ridge':return '<path '+S+' d="M14 54 L27 43 L36 47 L48 35 L58 41 L72 54"/><path '+s+' fill="'+c+'" fill-opacity=".25" d="M42 41 L48 35 L54 39 L48 42 Z"/>';
+ case 'peak':return '<path '+S+' d="M19 57 L43 30 L67 57"/><path '+s+' d="M43 30 L47 40 M47 40 L52 44 M38 44 L33 50"/><path '+s+' d="M20 57 H66"/>';
+ case 'flower':return '<path '+S+' d="M17 46 L43 28 L69 46"/><circle cx="43" cy="54" r="3" '+F+'/><path '+s+' d="M43 48 a3.5 3.5 0 1 1 0 .1 M37.5 54 a3.5 3.5 0 1 1 0 .1 M48.5 54 a3.5 3.5 0 1 1 0 .1 M43 60 a3.5 3.5 0 1 1 0 .1"/>';
+ default:return '<path '+S+' d="M19 57 L43 30 L67 57"/>';
+ }
+}
+var MOTIF_FIX={'雪山主峰':'cirque','雪山東峰':'hut','雪山北峰':'twin','大霸尖山':'barrel','小霸尖山':'spire','品田山':'rock','中央尖山':'spire','達芬尖山':'spire','玉山':'yushan','玉山北峰':'station','玉山東峰':'rock','玉山南峰':'twin','合歡山主峰':'dome','合歡山東峰':'grass','石門山':'gate','合歡山北峰':'milky','合歡山西峰':'longridge','三叉山':'lake','向陽山':'sun','南湖大山':'crown','奇萊北峰':'jagged','奇萊主山':'jagged','秀姑巒山':'stream','北大武山':'cloud','能高山南峰':'lake','能高山':'forest','池有山':'lake','卑南主山':'sun','關山':'ridge','馬博拉斯山':'ridge','南湖北山':'flower','東郡大山':'forest','丹大山':'forest','雲峰':'cloud'};
+var MPOOL=['peak','ridge','twin','forest','rock','cloud','sun','grass','flower','longridge','dome','spire'];
+
+function _poly(n,r,rot){var a=[];for(var i=0;i<n;i++){var t=rot+2*Math.PI*i/n;a.push((43+r*Math.cos(t)).toFixed(1)+','+(43+r*Math.sin(t)).toFixed(1));}return a.join(' ');}
+function frame(f,c,dashed,thin){
+ var st='fill="none" stroke="'+c+'"',da=dashed?' stroke-dasharray="3 3"':'',w=thin?1.6:3;
+ switch(f){
+ case 'hex':return '<polygon points="'+_poly(6,41,0)+'" '+st+' stroke-width="'+w+'" stroke-linejoin="round"'+da+'/>'+(thin?'':'<polygon points="'+_poly(6,35,0)+'" '+st+' stroke-width="1.1"/>');
+ case 'oct':return '<polygon points="'+_poly(8,41,Math.PI/8)+'" '+st+' stroke-width="'+w+'"'+da+'/>'+(thin?'':'<polygon points="'+_poly(8,35.5,Math.PI/8)+'" '+st+' stroke-width="1.1"/>');
+ case 'chop':return '<rect x="5" y="5" width="76" height="76" rx="12" '+st+' stroke-width="'+w+'"'+da+'/>'+(thin?'':'<rect x="10.5" y="10.5" width="65" height="65" rx="8" '+st+' stroke-width="1.1"/>');
+ case 'stars':{var d='';if(!dashed&&!thin)for(var i=0;i<24;i++){var a=i*Math.PI/12;d+='<circle cx="'+(43+38*Math.cos(a)).toFixed(1)+'" cy="'+(43+38*Math.sin(a)).toFixed(1)+'" r="1.3" fill="'+c+'"/>';}
+  return '<circle cx="43" cy="43" r="41" '+st+' stroke-width="'+(thin?1.6:2.4)+'"'+da+'/>'+d+(thin?'':'<circle cx="43" cy="43" r="34.5" '+st+' stroke-width="1.1"/>');}
+ case 'scallop':{var p='';for(var i=0;i<18;i++){var a0=2*Math.PI*i/18,a1=2*Math.PI*(i+1)/18;if(!i)p+='M'+(43+38*Math.cos(a0)).toFixed(1)+' '+(43+38*Math.sin(a0)).toFixed(1);p+=' A6.8 6.8 0 0 1 '+(43+38*Math.cos(a1)).toFixed(1)+' '+(43+38*Math.sin(a1)).toFixed(1);}
+  return '<path d="'+p+'" '+st+' stroke-width="'+(thin?1.6:2.6)+'"'+da+'/>'+(thin?'':'<circle cx="43" cy="43" r="33" '+st+' stroke-width="1.1"/>');}
+ case 'jag':{var p='';for(var i=0;i<=20;i++){var a=2*Math.PI*i/20,r=i%2?37.5:41;p+=(i?' L':'M')+(43+r*Math.cos(a)).toFixed(1)+' '+(43+r*Math.sin(a)).toFixed(1);}
+  return '<path d="'+p+'" '+st+' stroke-width="'+(thin?1.6:2.4)+'" stroke-linejoin="round"'+da+'/>'+(thin?'':'<circle cx="43" cy="43" r="33.5" '+st+' stroke-width="1.1"/>');}
+ case 'ring':{var t='';if(!dashed&&!thin)for(var i=0;i<36;i++){var a=i*Math.PI/18;t+='<path d="M'+(43+36.5*Math.cos(a)).toFixed(1)+' '+(43+36.5*Math.sin(a)).toFixed(1)+' L'+(43+40.5*Math.cos(a)).toFixed(1)+' '+(43+40.5*Math.sin(a)).toFixed(1)+'" stroke="'+c+'" stroke-width="1.3"/>';}
+  return '<circle cx="43" cy="43" r="41" '+st+' stroke-width="'+(thin?1.6:1.6)+'"'+da+'/>'+t+(thin?'':'<circle cx="43" cy="43" r="35" '+st+' stroke-width="2.4"/>');}
+ case 'arch':return '<path d="M6 81 V40 A37 37 0 0 1 80 40 V81 Z" '+st+' stroke-width="'+w+'" stroke-linejoin="round"'+da+'/>'+(thin?'':'<path d="M11.5 75.5 V41 A31.5 31.5 0 0 1 74.5 41 V75.5 Z" '+st+' stroke-width="1.1"/>');
+ case 'shield':return '<path d="M43 3 L80 13 V43 C80 63 64 76 43 84 C22 76 6 63 6 43 V13 Z" '+st+' stroke-width="'+w+'" stroke-linejoin="round"'+da+'/>'+(thin?'':'<path d="M43 9 L74.5 17.5 V43 C74.5 60 61 71 43 78 C25 71 11.5 60 11.5 43 V17.5 Z" '+st+' stroke-width="1.1"/>');
+ case 'circle':default:return '<circle cx="43" cy="43" r="41" '+st+' stroke-width="'+w+'"'+da+'/>'+(thin?'':'<circle cx="43" cy="43" r="35" '+st+' stroke-width="1.1"/>');
+ }
+}
+function frameFill(f,c){
+ switch(f){case 'hex':return '<polygon points="'+_poly(6,41,0)+'" fill="'+c+'"/>';case 'oct':return '<polygon points="'+_poly(8,41,Math.PI/8)+'" fill="'+c+'"/>';case 'chop':return '<rect x="5" y="5" width="76" height="76" rx="12" fill="'+c+'"/>';
+ case 'arch':return '<path d="M6 81 V40 A37 37 0 0 1 80 40 V81 Z" fill="'+c+'"/>';case 'shield':return '<path d="M43 3 L80 13 V43 C80 63 64 76 43 84 C22 76 6 63 6 43 V13 Z" fill="'+c+'"/>';
+ case 'scallop':case 'jag':default:return '<circle cx="43" cy="43" r="41" fill="'+c+'"/>';}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// full stamp. opts: got, rot, size, ink(0-5), text(bool), color override, frame override
+function stampSVG(name,elev,col,fr,mot,o){
+ o=o||{};var sz=o.size||86,got=o.got!==false;
+ if(!got){var cc='var(--ink3)';
+  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 86 86" role="img" aria-label="'+esc(name)+' 尚未取得" style="color:var(--ink3)"><g opacity=".85">'+frame(fr,'currentColor',true)+'</g><g opacity=".38">'+motif(mot,'currentColor')+'</g></svg>';}
+ var L=name.length,fs=L<=3?9.4:L==4?8.6:L==5?7.4:6.5,ty=fr==='shield'?66:71;
+ var txt=o.text===false?'':'<text x="43" y="'+ty+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="'+col+'" font-family="Noto Serif TC,serif" letter-spacing=".5">'+esc(name)+'</text>'+(elev?'<text x="43" y="'+(fr==='shield'?24:21.5)+'" text-anchor="middle" font-size="7" font-weight="700" fill="'+col+'" font-family="Noto Sans TC,sans-serif">'+esc(elev)+'</text>':'');
+ return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 86 86" role="img" aria-label="'+esc(name)+' 印章" style="transform:rotate('+(o.rot||0)+'deg)"><g filter="url(#ink'+((o.ink||0)%6)+')" opacity=".94">'+frame(fr,col)+motif(mot,col)+txt+'</g></svg>';
+}
+// map icon: compact frame, filled if collected
+function miniSVG(fr,col,mot,got,sz){
+ sz=sz||26;
+ if(got)return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 86 86" aria-hidden="true">'+frameFill(fr,col)+motif(mot,(typeof MAP!=='undefined'&&MAP.dark)?'#1D1A16':'#FBF7EF')+'</svg>';
+ return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 86 86" aria-hidden="true">'+frameFill(fr,'var(--card)')+frame(fr,col,false,true).replace(/stroke-width="1.6"/g,'stroke-width="5.5"')+motif(mot,col)+'</svg>';
+}
+// ===== 頭像 =====
+var ANIMALS={
+ bear:{n:'台灣黑熊',bg:'#E8DCC4',svg:'<circle cx="28" cy="30" r="11" fill="#1F1C19"/><circle cx="72" cy="30" r="11" fill="#1F1C19"/><circle cx="28" cy="30" r="5" fill="#4A403A"/><circle cx="72" cy="30" r="5" fill="#4A403A"/><ellipse cx="50" cy="54" rx="30" ry="28" fill="#1F1C19"/><ellipse cx="50" cy="64" rx="14" ry="11" fill="#B89A74"/><ellipse cx="50" cy="58" rx="5.5" ry="4" fill="#1F1C19"/><path d="M50 62 v4 M46 68 q4 3 8 0" stroke="#1F1C19" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="39" cy="47" r="3" fill="#F4EDE0"/><circle cx="61" cy="47" r="3" fill="#F4EDE0"/><path d="M30 88 L50 98 L70 88 L64 84 L50 91 L36 84 Z" fill="#F4EDE0"/>'},
+ pheasant:{n:'帝雉',bg:'#D9E1E6',svg:'<path d="M58 22 C40 18 26 32 28 52 C30 72 44 86 62 88 L74 88 C70 76 66 60 68 46 C70 34 68 26 58 22 Z" fill="#1E2A44"/><path d="M48 30 C56 26 66 30 66 40 C66 48 60 52 52 52 C46 52 44 46 44 40 Z" fill="#C8352B"/><circle cx="55" cy="40" r="3.4" fill="#F4EDE0"/><circle cx="55" cy="40" r="1.7" fill="#1F1C19"/><path d="M66 38 L80 42 L66 46 Z" fill="#D9C08A"/><path d="M34 62 q8 4 14 0 M36 72 q8 4 14 0 M40 81 q8 3 13 0" stroke="#3D5A8C" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ muntjac:{n:'山羌',bg:'#EFE2C8',svg:'<path d="M24 22 L36 40 L28 42 Z" fill="#A86B3C"/><path d="M76 22 L64 40 L72 42 Z" fill="#A86B3C"/><path d="M38 24 v-10 M38 18 l-4 -4 M62 24 v-10 M62 18 l4 -4" stroke="#5A3A20" stroke-width="2.6" stroke-linecap="round"/><path d="M50 26 C36 26 30 40 32 54 C34 68 42 84 50 88 C58 84 66 68 68 54 C70 40 64 26 50 26 Z" fill="#B87A45"/><path d="M42 28 L46 46 M58 28 L54 46" stroke="#3A2414" stroke-width="2.4" stroke-linecap="round"/><circle cx="41" cy="54" r="3.2" fill="#1F1C19"/><circle cx="59" cy="54" r="3.2" fill="#1F1C19"/><ellipse cx="50" cy="80" rx="7" ry="5" fill="#2A1C12"/><path d="M44 66 q6 4 12 0" stroke="#E9D5B5" stroke-width="2" fill="none"/>'},
+ sambar:{n:'水鹿',bg:'#E3E6D6',svg:'<path d="M36 30 L30 12 M30 20 L20 14 M32 24 L24 26 M64 30 L70 12 M70 20 L80 14 M68 24 L76 26" stroke="#6A4A2C" stroke-width="3" stroke-linecap="round"/><path d="M22 36 C26 30 34 32 38 38 L30 44 Z M78 36 C74 30 66 32 62 38 L70 44 Z" fill="#6F5036"/><path d="M50 30 C36 30 32 44 34 58 C36 72 42 86 50 90 C58 86 64 72 66 58 C68 44 64 30 50 30 Z" fill="#7C5A3C"/><ellipse cx="50" cy="82" rx="8" ry="6" fill="#2A1C12"/><circle cx="41" cy="54" r="3.2" fill="#1F1C19"/><circle cx="59" cy="54" r="3.2" fill="#1F1C19"/><path d="M42 64 q8 5 16 0" stroke="#C9AE8A" stroke-width="2" fill="none"/>'},
+ serow:{n:'長鬃山羊',bg:'#E2E0D8',svg:'<path d="M38 30 C34 22 34 14 38 10 M62 30 C66 22 66 14 62 10" stroke="#2A2723" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 38 L38 36 L32 46 Z M76 38 L62 36 L68 46 Z" fill="#4A4540"/><path d="M50 28 C36 28 32 42 34 56 C36 70 42 84 50 88 C58 84 64 70 66 56 C68 42 64 28 50 28 Z" fill="#55504A"/><path d="M50 28 L46 20 L50 24 L54 18 L54 26" fill="#2A2723"/><ellipse cx="50" cy="80" rx="9" ry="7" fill="#D8D2C6"/><circle cx="41" cy="52" r="3.2" fill="#F4EDE0"/><circle cx="59" cy="52" r="3.2" fill="#F4EDE0"/><circle cx="41" cy="52" r="1.6" fill="#1F1C19"/><circle cx="59" cy="52" r="1.6" fill="#1F1C19"/><ellipse cx="50" cy="76" rx="4" ry="2.6" fill="#2A2723"/>'},
+ marten:{n:'黃喉貂',bg:'#EFE6CF',svg:'<circle cx="30" cy="30" r="9" fill="#2A221C"/><circle cx="70" cy="30" r="9" fill="#2A221C"/><path d="M50 22 C32 22 24 38 26 52 C28 64 38 72 50 72 C62 72 72 64 74 52 C76 38 68 22 50 22 Z" fill="#2A221C"/><path d="M28 62 C36 76 44 84 50 92 C56 84 64 76 72 62 C64 70 58 72 50 72 C42 72 36 70 28 62 Z" fill="#E8B23A"/><path d="M40 48 C40 40 60 40 60 48 C60 58 54 64 50 64 C46 64 40 58 40 48 Z" fill="#6B5A48"/><circle cx="40" cy="46" r="3" fill="#F4EDE0"/><circle cx="60" cy="46" r="3" fill="#F4EDE0"/><ellipse cx="50" cy="58" rx="4" ry="3" fill="#120E0B"/>'},
+ macaque:{n:'台灣獼猴',bg:'#E9E1D2',svg:'<circle cx="22" cy="52" r="9" fill="#E0A98C"/><circle cx="78" cy="52" r="9" fill="#E0A98C"/><circle cx="50" cy="50" r="32" fill="#7C6A55"/><path d="M50 30 C34 30 28 42 30 54 C32 68 40 78 50 78 C60 78 68 68 70 54 C72 42 66 30 50 30 Z" fill="#E8B49A"/><path d="M34 44 C38 38 46 40 50 44 C54 40 62 38 66 44" stroke="#7C6A55" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="42" cy="50" r="3" fill="#1F1C19"/><circle cx="58" cy="50" r="3" fill="#1F1C19"/><path d="M47 60 h6 M44 67 q6 4 12 0" stroke="#7A4A36" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ swinhoe:{n:'藍腹鷴',bg:'#DCE3E9',svg:'<path d="M54 14 C50 20 48 26 50 32 C44 22 38 20 34 22 C40 26 42 30 44 34" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="1"/><path d="M50 30 C36 30 28 44 30 58 C32 74 44 88 60 90 L72 90 C70 78 70 62 70 52 C70 40 62 30 50 30 Z" fill="#23365E"/><path d="M42 40 C48 36 58 38 60 46 C61 54 54 58 48 58 C42 58 40 52 40 48 Z" fill="#D4382C"/><circle cx="51" cy="47" r="3.2" fill="#F4EDE0"/><circle cx="51" cy="47" r="1.6" fill="#1F1C19"/><path d="M60 46 L72 50 L60 53 Z" fill="#CBB792"/><path d="M36 70 q10 5 20 0 M40 80 q8 4 18 0" stroke="#4E7BB8" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}
+};
+function avatarSVG(a,sz){
+ sz=sz||56;a=a||{t:'seal',ch:'山',c:'#B23A2E',f:'chop'};
+ if(a.t==='animal'&&ANIMALS[a.k]){var A=ANIMALS[a.k];return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" role="img" aria-label="'+A.n+'頭像"><rect width="100" height="100" fill="'+A.bg+'"/>'+A.svg+'</svg>';}
+ if(a.t==='photo'&&a.src)return '<img src="'+a.src+'" alt="頭像" width="'+sz+'" height="'+sz+'" style="width:'+sz+'px;height:'+sz+'px;object-fit:cover">';
+ if(a.t==='stamp'&&a.p){var p=PEAK_BY[a.p];if(p){var G=GROUPS[p.g];return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" role="img" aria-label="'+esc(p.n)+'印章頭像"><rect width="100" height="100" fill="#FBF7EF"/><g transform="translate(7 7)">'+frame(G.f,G.c)+motif(p.m,G.c)+'</g></svg>';}}
+ var ch=(a.ch||'山').slice(0,2),fs=ch.length>1?28:42;
+ return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" role="img" aria-label="印章字頭像 '+esc(ch)+'"><rect width="100" height="100" fill="#FBF7EF"/><g transform="translate(7 7)" filter="url(#ink2)">'+frame(a.f||'chop',a.c||'#B23A2E')+'<text x="43" y="'+(ch.length>1?54:58)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="'+(a.c||'#B23A2E')+'" font-family="Noto Serif TC,serif">'+esc(ch)+'</text></g></svg>';
+}
+
+// ===== 地圖引擎：紙本地形 + 迷霧 + 步道 =====
+var DEM_BASE=(window.__DEM_BASE||'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/');
+var OVERPASS=(window.__OVERPASS||'https://overpass-api.de/api/interpreter');
+var MAP={cx:0,cy:0,z:7.4,w:0,h:0,dpr:1,tilt:0,PW:0,PH:0,L:0,T:0,dirty:true,anim:null,dark:false,fog:true,trails:true,filter:'all'};
+var EARTH=40075016.686;
+function lon2x(lo){return (lo+180)/360}
+function lat2y(la){var s=Math.sin(la*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)}
+function x2lon(x){return x*360-180}
+function y2lat(y){var n=Math.PI-2*Math.PI*y;return 180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))}
+function worldPx(){return 256*Math.pow(2,MAP.z)}
+function mPerPx(lat){return EARTH*Math.cos(lat*Math.PI/180)/worldPx()}
+var TH=48*Math.PI/180,PERS=900;
+function curTheta(){return MAP.tilt*TH}
+// plane <-> stage (screen) projection
+function planeToScreen(X,Y){ // X,Y rel to plane center
+ var t=curTheta();if(!t)return [MAP.L+MAP.PW/2+X,MAP.T+MAP.PH/2+Y,1];
+ var z=Y*Math.sin(t),k=PERS/(PERS-z);return [MAP.L+MAP.PW/2+X*k,MAP.T+MAP.PH/2+Y*Math.cos(t)*k,k];
+}
+function screenToPlane(sx,sy){
+ var ox=MAP.L+MAP.PW/2,oy=MAP.T+MAP.PH/2,dx=sx-ox,dy=sy-oy,t=curTheta();if(!t)return [dx,dy];
+ var Y=dy*PERS/(PERS*Math.cos(t)+dy*Math.sin(t)),z=Y*Math.sin(t);return [dx*(PERS-z)/PERS,Y];
+}
+function worldToPlane(x,y){var W=worldPx();return [(x-MAP.cx)*W,(y-MAP.cy)*W]}
+function screenToWorld(sx,sy){var p=screenToPlane(sx,sy),W=worldPx();return [MAP.cx+p[0]/W,MAP.cy+p[1]/W]}
+function worldToScreen(x,y){var p=worldToPlane(x,y);return planeToScreen(p[0],p[1])}
+function llToScreen(la,lo){return worldToScreen(lon2x(lo),lat2y(la))}
+
+// ---------- DOM ----------
+var stage,plane,cvB,cvO,ctxB,ctxO,mkLayer;
+function mapInit(){
+ stage=$('#stage');plane=$('#plane');cvB=$('#cvB');cvO=$('#cvO');mkLayer=$('#mk');
+ ctxB=cvB.getContext('2d');ctxO=cvO.getContext('2d');
+ MAP.dark=matchMedia('(prefers-color-scheme: dark)').matches;applyTheme(MAP.dark);
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){MAP.dark=e.matches;applyTheme(MAP.dark);TC.clear();fogPat=null;refreshMarkers();if(VIEW!=='map')show(VIEW);req()});
+ var s=loadKV('view');if(s&&isFinite(s.cx)){MAP.cx=s.cx;MAP.cy=s.cy;MAP.z=s.z}else{MAP.cx=lon2x(121.07);MAP.cy=lat2y(23.62);MAP.z=Math.max(7.3,Math.min(8.4,7.55+Math.log2(Math.min((stage.clientHeight||760)/760,(stage.clientWidth||390)/330))))}
+ resize();window.addEventListener('resize',function(){resize();req()});
+ bindGestures();buildMarkers();req();
+}
+function resize(){
+ var r=stage.getBoundingClientRect();MAP.w=r.width;MAP.h=r.height;
+ var t=MAP.tilt>0;MAP.dpr=Math.min(window.devicePixelRatio||1,t?1.5:3);
+ MAP.PW=t?Math.round(MAP.w*1.8):MAP.w;MAP.PH=t?Math.round(MAP.h*2.2):MAP.h;
+ MAP.L=t?-(MAP.PW-MAP.w)/2:0;MAP.T=t?MAP.h*.64-MAP.PH/2:0;
+ plane.style.left=MAP.L+'px';plane.style.top=MAP.T+'px';plane.style.width=MAP.PW+'px';plane.style.height=MAP.PH+'px';
+ stage.style.perspectiveOrigin=(MAP.w/2)+'px '+(MAP.T+MAP.PH/2)+'px';
+ [cvB,cvO].forEach(function(c){c.width=Math.round(MAP.PW*MAP.dpr);c.height=Math.round(MAP.PH*MAP.dpr);c.style.width=MAP.PW+'px';c.style.height=MAP.PH+'px'});
+ plane.style.transform=MAP.tilt?'rotateX('+(TH*180/Math.PI)+'deg)':'none';
+ MAP.dirty=true;
+}
+function setTilt(on){
+ MAP.tilt=on?1:0;resize();stage.classList.toggle('tilt',!!on);
+ document.documentElement.style.setProperty('--tiltInv',on?(-TH*180/Math.PI)+'deg':'0deg');
+ $('#b3d').classList.toggle('on',on);req();
+}
+var rafId=0;function req(){MAP.dirty=true;if(!rafId)rafId=requestAnimationFrame(tick)}
+function tick(t){
+ rafId=0;
+ if(MAP.anim){var a=MAP.anim,k=Math.min(1,(t-a.t0)/a.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  var mid=a.dip?Math.sin(k*Math.PI)*a.dip:0;MAP.z=a.z0+(a.z1-a.z0)*e-mid;MAP.cx=a.x0+(a.x1-a.x0)*e;MAP.cy=a.y0+(a.y1-a.y0)*e;
+  if(k>=1){MAP.anim=null;if(a.cb)a.cb()}MAP.dirty=true}
+ if(inert){var dt=Math.min(32,t-inert.t);inert.t=t;MAP.cx+=inert.vx*dt;MAP.cy+=inert.vy*dt;inert.vx*=Math.pow(.992,dt);inert.vy*=Math.pow(.992,dt);
+  if((Math.abs(inert.vx)+Math.abs(inert.vy))*worldPx()<.02)inert=null;MAP.dirty=true}
+ clampView();
+ if(MAP.dirty){MAP.dirty=false;draw()}
+ if(MAP.anim||inert||loadingTiles)rafId=requestAnimationFrame(tick);
+ else settleSoon();
+}
+function clampView(){MAP.z=Math.max(5.5,Math.min(16.5,MAP.z));var lo=lon2x(116),hi=lon2x(124.5),la=lat2y(26.6),lb=lat2y(20.8);MAP.cx=Math.max(lo,Math.min(hi,MAP.cx));MAP.cy=Math.max(la,Math.min(lb,MAP.cy))}
+function flyTo(lat,lon,z,cb,dur){
+ var x1=lon2x(lon),y1=lat2y(lat),W=worldPx(),dist=Math.hypot((x1-MAP.cx)*W,(y1-MAP.cy)*W);
+ z=z==null?MAP.z:z;var dip=dist>MAP.w*1.5?Math.min(3,Math.log2(dist/MAP.w)):0;
+ if(REDUCED){MAP.cx=x1;MAP.cy=y1;MAP.z=z;req();if(cb)cb();return}
+ MAP.anim={t0:performance.now(),dur:dur||(dip?1100:650),z0:MAP.z,z1:z,x0:MAP.cx,x1:x1,y0:MAP.cy,y1:y1,dip:dip,cb:cb};inert=null;req();
+}
+function zoomAt(sx,sy,dz,animate){
+ var w0=screenToWorld(sx,sy);
+ if(animate&&!REDUCED){var z1=Math.max(5.5,Math.min(16.5,MAP.z+dz));var sc=Math.pow(2,z1-MAP.z);
+  var nx=w0[0]+(MAP.cx-w0[0])/sc,ny=w0[1]+(MAP.cy-w0[1])/sc;MAP.anim={t0:performance.now(),dur:320,z0:MAP.z,z1:z1,x0:MAP.cx,x1:nx,y0:MAP.cy,y1:ny};req();return}
+ MAP.z+=dz;clampView();var w1=screenToWorld(sx,sy);MAP.cx+=w0[0]-w1[0];MAP.cy+=w0[1]-w1[1];req();
+}
+
+// ---------- gestures ----------
+var ptrs={},gs=null,inert=null,moved=false,lastTap=0,lastTapXY=null;
+function bindGestures(){
+ stage.addEventListener('pointerdown',function(e){
+  if(e.target.closest('#topbar,#chips,#ctl,#hud,#attr'))return;
+  ptrs[e.pointerId]={x:e.clientX,y:e.clientY};inert=null;MAP.anim=null;
+  if(Object.keys(ptrs).length===1){moved=false;gs={t:performance.now(),x:e.clientX,y:e.clientY,hist:[]};}
+  startGesture();
+ });
+ window.addEventListener('pointermove',function(e){
+  if(!ptrs[e.pointerId])return;ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(ptrs),r=stage.getBoundingClientRect();
+  if(ids.length===1&&gs){
+   var p=ptrs[ids[0]];if(!moved&&Math.hypot(p.x-gs.x,p.y-gs.y)<6)return;moved=true;
+   var wn=screenToWorld(p.x-r.left,p.y-r.top);MAP.cx+=gs.anchor[0]-wn[0];MAP.cy+=gs.anchor[1]-wn[1];clampView();
+   gs.hist.push({t:performance.now(),cx:MAP.cx,cy:MAP.cy});if(gs.hist.length>6)gs.hist.shift();req();
+  }else if(ids.length>=2&&gs&&gs.d0){
+   moved=true;var a=ptrs[ids[0]],b=ptrs[ids[1]],mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top,d=Math.hypot(a.x-b.x,a.y-b.y);
+   MAP.z=gs.z0+Math.log2(d/gs.d0);clampView();var wn=screenToWorld(mx,my);MAP.cx+=gs.anchor[0]-wn[0];MAP.cy+=gs.anchor[1]-wn[1];clampView();req();
+  }
+ });
+ var up=function(e){
+  if(!ptrs[e.pointerId])return;delete ptrs[e.pointerId];
+  var n=Object.keys(ptrs).length;
+  if(n===0&&gs){
+   if(moved&&gs.hist.length>2&&!REDUCED){var h=gs.hist,a=h[0],b=h[h.length-1],dt=b.t-a.t;if(dt>0&&performance.now()-b.t<70){inert={vx:(b.cx-a.cx)/dt,vy:(b.cy-a.cy)/dt,t:performance.now()};req()}}
+   if(!moved&&performance.now()-gs.t<300){
+    var r=stage.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,now=performance.now();
+    if(now-lastTap<300&&lastTapXY&&Math.hypot(sx-lastTapXY[0],sy-lastTapXY[1])<30){zoomAt(sx,sy,1,true);lastTap=0;clearTimeout(tapTimer)}
+    else{lastTap=now;lastTapXY=[sx,sy];if(!e.target.closest('.m')){tapTimer=setTimeout(function(){mapTap(sx,sy)},260)}}
+   }
+   gs=null;settleSoon();
+  }else startGesture();
+ };
+ window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+ stage.addEventListener('click',function(e){if(moved){e.stopPropagation();e.preventDefault()}},true);
+ stage.addEventListener('wheel',function(e){e.preventDefault();var r=stage.getBoundingClientRect();inert=null;MAP.anim=null;
+  var dz=-e.deltaY*(e.ctrlKey?.012:.0024);zoomAt(e.clientX-r.left,e.clientY-r.top,Math.max(-1,Math.min(1,dz)),false)},{passive:false});
+}
+var tapTimer=0;
+function startGesture(){
+ var ids=Object.keys(ptrs),r=stage.getBoundingClientRect();if(!gs)gs={t:performance.now(),hist:[]};
+ if(ids.length===1){var p=ptrs[ids[0]];gs.anchor=screenToWorld(p.x-r.left,p.y-r.top);gs.d0=0}
+ else if(ids.length>=2){var a=ptrs[ids[0]],b=ptrs[ids[1]];gs.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;gs.z0=MAP.z;gs.anchor=screenToWorld((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}
+}
+var settleT=0;function settleSoon(){clearTimeout(settleT);settleT=setTimeout(onSettle,380)}
+function onSettle(){saveKV('view',{cx:MAP.cx,cy:MAP.cy,z:MAP.z});placeLabels();osmMaybeLoad();zoomHint();updateScale()}
+
+// ---------- DEM tiles ----------
+var TC=new Map(),TQ=[],inflight=0,loadingTiles=false,tileFail=0;
+function tkey(z,x,y){return z+'/'+x+'/'+y}
+function tileGet(z,x,y){var k=tkey(z,x,y),t=TC.get(k);if(t){if(t.c){TC.delete(k);TC.set(k,t)}return t}t={st:0};TC.set(k,t);TQ.push([z,x,y]);pump();return t}
+function pump(){
+ while(inflight<6&&TQ.length){
+  var cx=MAP.cx,cy=MAP.cy;TQ.sort(function(a,b){var n=Math.pow(2,a[0]),m=Math.pow(2,b[0]);return Math.hypot((a[1]+.5)/n-cx,(a[2]+.5)/n-cy)-Math.hypot((b[1]+.5)/m-cx,(b[2]+.5)/m-cy)});
+  var j=TQ.shift(),k=tkey(j[0],j[1],j[2]),t=TC.get(k);if(!t||t.st)continue;
+  t.st=1;inflight++;loadTile(j[0],j[1],j[2],t);
+ }
+ loadingTiles=inflight>0;$('#loadbar').classList.toggle('on',loadingTiles);
+ if(TC.size>420){var n=0;for(var [k,v] of TC){if(n++>TC.size-360)break;if(v.st!==1)TC.delete(k)}}
+}
+function loadTile(z,x,y,t){
+ var im=new Image();im.crossOrigin='anonymous';
+ im.onload=function(){try{t.c=styleTile(im,z,x,y);t.st=2;tileFail=0;TC._ok=1}catch(err){t.st=3}inflight--;pump();req()};
+ im.onerror=function(){t.st=3;inflight--;tileFail++;setTimeout(function(){if(TC.get(tkey(z,x,y))===t)TC.delete(tkey(z,x,y))},15000);pump();if(tileFail===8)toast('暫時連不到線上地形圖，先顯示內建簡圖');req()};
+ im.src=DEM_BASE+z+'/'+x+'/'+y+'.png';
+}
+var tmpC=document.createElement('canvas');tmpC.width=tmpC.height=256;var tmpX=tmpC.getContext('2d',{willReadFrequently:true});
+var PAL_L=[[-1,240,234,216],[300,234,230,208],[1000,224,223,195],[2000,216,209,178],[2800,212,198,168],[3400,224,214,196],[3900,238,233,224]];
+var PAL_D=[[-1,48,44,37],[300,50,48,38],[1000,52,52,40],[2000,58,54,42],[2800,64,57,46],[3400,72,66,58],[3900,84,80,74]];
+function pal(e,P){for(var i=1;i<P.length;i++)if(e<P[i][0]){var a=P[i-1],b=P[i],k=(e-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k]}var l=P[P.length-1];return [l[1],l[2],l[3]]}
+function contourIv(z){return z>=13?50:z>=11?100:z>=10?200:z>=9?500:1000}
+function styleTile(im,z,tx,ty){
+ tmpX.clearRect(0,0,256,256);tmpX.drawImage(im,0,0);var d=tmpX.getImageData(0,0,256,256).data,E=new Float32Array(65536);
+ for(var i=0,j=0;i<65536;i++,j+=4)E[i]=d[j]*256+d[j+1]+d[j+2]/256-32768;
+ var lat=y2lat((ty+.5)/Math.pow(2,z));return styleE(E,256,256,EARTH*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),z,false);
+}
+function styleE(E,NW,NH,mpp,z,plainSea){
+ var ex=z<8?3.2:z<10?2.2:z<12?1.6:1.25,iv=contourIv(z),dark=MAP.dark,P=dark?PAL_D:PAL_L,c0=document.createElement('canvas');c0.width=NW;c0.height=NH;var cx0=c0.getContext('2d'),out=cx0.createImageData(NW,NH),o=out.data;
+ var Lx=-.5,Ly=-.5,Lz=.707,sea=dark?[30,42,42]:[214,223,218],seaLn=dark?[44,60,60]:[189,203,197],ink=dark?[205,190,165]:[58,51,43],sep=dark?[170,140,100]:[128,92,56];
+ for(var y=0;y<NH;y++)for(var x=0;x<NW;x++){
+  var i=y*NW+x,e=E[i],k=i*4,xl=x>0?i-1:i,xr=x<NW-1?i+1:i,yu=y>0?i-NW:i,yd=y<NH-1?i+NW:i;
+  if(e<=0){var land=E[xl]>0||E[xr]>0||E[yu]>0||E[yd]>0;
+   var c=land?ink:(!plainSea&&((y+((x>>3)&1)*3)%7===0)&&((x+y*3)%22<11)?seaLn:sea);o[k]=c[0];o[k+1]=c[1];o[k+2]=c[2];o[k+3]=255;continue}
+  var dzdx=(E[xr]-E[xl])/((xr-xl)||1)/mpp*ex,dzdy=(E[yd]-E[yu])/((yd-yu)||1)/mpp*ex,nl=Math.sqrt(dzdx*dzdx+dzdy*dzdy+1);
+  var sh=(-dzdx*Lx-dzdy*Ly+Lz)/nl;sh=Math.max(0,Math.min(1,sh));
+  var c=pal(e,P),m=dark?(.55+.75*sh):(.66+.48*sh);
+  var r=c[0]*m,g=c[1]*m,b=c[2]*m;
+  var a0=Math.floor(e/iv),ar=Math.floor(E[xr]/iv),ad=Math.floor(E[yd]/iv);
+  if(a0!==ar||a0!==ad){var mj=Math.floor(e/(iv*5))!==Math.floor(Math.max(E[xr],E[yd])/(iv*5))||Math.floor(e/(iv*5))!==Math.floor(Math.min(E[xr],E[yd])/(iv*5));var al=mj?.72:.38;r=r*(1-al)+sep[0]*al;g=g*(1-al)+sep[1]*al;b=b*(1-al)+sep[2]*al}
+  o[k]=r;o[k+1]=g;o[k+2]=b;o[k+3]=255;
+ }
+ cx0.putImageData(out,0,0);return c0;
+}
+
+// ---------- draw ----------
+function visibleWorldBox(){
+ var W=worldPx(),hw=MAP.PW/2/W,hh=MAP.PH/2/W;return [MAP.cx-hw,MAP.cy-hh,MAP.cx+hw,MAP.cy+hh];
+}
+function draw(){
+ var W=worldPx(),dpr=MAP.dpr,PW=MAP.PW,PH=MAP.PH;
+ ctxB.setTransform(dpr,0,0,dpr,0,0);ctxB.fillStyle=MAP.dark?'#1E2A2A':'#D6DFDA';ctxB.fillRect(0,0,PW,PH);drawBase(W,PW,PH);
+ var tz=Math.max(5,Math.min(14,Math.floor(MAP.z+(dpr>1.6?.7:.25)))),n=Math.pow(2,tz),ts=W/n;
+ var b=visibleWorldBox(),x0=Math.floor(b[0]*n),x1=Math.floor(b[2]*n),y0=Math.floor(b[1]*n),y1=Math.floor(b[3]*n);
+ ctxB.imageSmoothingEnabled=true;ctxB.imageSmoothingQuality='high';
+ for(var ty=y0;ty<=y1;ty++)for(var tx=x0;tx<=x1;tx++){
+  if(tx<0||ty<0||tx>=n||ty>=n)continue;
+  var px=(tx/n-MAP.cx)*W+PW/2,py=(ty/n-MAP.cy)*W+PH/2,t=tileGet(tz,tx,ty);
+  if(t.c){ctxB.drawImage(t.c,px,py,ts+.6,ts+.6);continue}
+  for(var up=1;up<=5;up++){var pz=tz-up;if(pz<5)break;var f=Math.pow(2,up),px2=Math.floor(tx/f),py2=Math.floor(ty/f),pt=TC.get(tkey(pz,px2,py2));
+   if(pt&&pt.c){var sx=(tx-px2*f)*256/f,sy=(ty-py2*f)*256/f;ctxB.drawImage(pt.c,sx,sy,256/f,256/f,px,py,ts+.6,ts+.6);break}}
+ }
+ drawOverlay();positionMarkers();
+}
+var fogPat=null;
+function makeFogPat(){
+ var c=document.createElement('canvas');c.width=c.height=12;var x=c.getContext('2d');
+ x.fillStyle=MAP.dark?'rgba(29,26,22,.62)':'rgba(246,240,227,.6)';x.fillRect(0,0,12,12);
+ x.strokeStyle=MAP.dark?'rgba(190,175,150,.22)':'rgba(140,124,98,.34)';x.lineWidth=.8;x.beginPath();x.moveTo(0,12);x.lineTo(12,0);x.moveTo(-6,6);x.lineTo(6,-6);x.moveTo(6,18);x.lineTo(18,6);x.stroke();
+ fogPat=ctxO.createPattern(c,'repeat');
+}
+var fogC=document.createElement('canvas'),fogX=fogC.getContext('2d');
+function drawOverlay(){
+ var dpr=MAP.dpr,PW=MAP.PW,PH=MAP.PH,W=worldPx();
+ ctxO.setTransform(1,0,0,1,0,0);ctxO.clearRect(0,0,cvO.width,cvO.height);ctxO.setTransform(dpr,0,0,dpr,0,0);
+ var rad=Math.max(3.5,200/mPerPx(23.7));
+ if(MAP.fog){
+  if(fogC.width!==cvO.width||fogC.height!==cvO.height){fogC.width=cvO.width;fogC.height=cvO.height}
+  if(!fogPat)makeFogPat();
+  fogX.setTransform(1,0,0,1,0,0);fogX.clearRect(0,0,fogC.width,fogC.height);fogX.setTransform(dpr,0,0,dpr,0,0);
+  fogX.globalCompositeOperation='source-over';fogX.fillStyle=fogPat;fogX.fillRect(0,0,PW,PH);
+  fogX.globalCompositeOperation='destination-out';fogX.lineCap='round';fogX.lineJoin='round';
+  var tr=explorePaths();
+  for(var pass=0;pass<2;pass++){fogX.lineWidth=rad*2*(pass?1:1.5);fogX.strokeStyle=pass?'rgba(0,0,0,1)':'rgba(0,0,0,.45)';fogX.fillStyle=fogX.strokeStyle;
+   for(var i=0;i<tr.length;i++){var p=tr[i];if(p.length<4){if(p.length===2){var q=worldToPlane(p[0],p[1]);fogX.beginPath();fogX.arc(q[0]+PW/2,q[1]+PH/2,rad*(pass?1:1.5),0,7);fogX.fill()}continue}
+    fogX.beginPath();pathTo(fogX,p,PW,PH);fogX.stroke()}}
+  ctxO.setTransform(1,0,0,1,0,0);ctxO.drawImage(fogC,0,0);ctxO.setTransform(dpr,0,0,dpr,0,0);
+ }
+ // OSM trails
+ if(MAP.trails&&MAP.z>=10.8){
+  ctxO.strokeStyle=MAP.dark?'rgba(226,196,150,.9)':'rgba(92,64,38,.88)';ctxO.lineWidth=MAP.z>=14?2.2:MAP.z>=12.5?1.7:1.2;ctxO.setLineDash(MAP.z>=12?[5,3.5]:[3,3]);ctxO.lineCap='butt';
+  var bb=visibleWorldBox();OSM.lines.forEach(function(l){if(l.bb[2]<bb[0]||l.bb[0]>bb[2]||l.bb[3]<bb[1]||l.bb[1]>bb[3])return;var p=l.p;ctxO.beginPath();
+   for(var j=0;j<p.length;j+=2){var q=worldToPlane(p[j],p[j+1]);if(j)ctxO.lineTo(q[0]+PW/2,q[1]+PH/2);else ctxO.moveTo(q[0]+PW/2,q[1]+PH/2)}ctxO.stroke()});
+  if(SEL.trail){var p=SEL.trail.p;ctxO.setLineDash([]);ctxO.strokeStyle='rgba(178,58,46,.9)';ctxO.lineWidth=4;ctxO.beginPath();for(var j=0;j<p.length;j+=2){var q=worldToPlane(p[j],p[j+1]);if(j)ctxO.lineTo(q[0]+PW/2,q[1]+PH/2);else ctxO.moveTo(q[0]+PW/2,q[1]+PH/2)}ctxO.stroke()}
+  ctxO.setLineDash([]);
+ }
+ // user tracks
+ ctxO.lineCap='round';ctxO.lineJoin='round';
+ var all=TRACKW.concat(REC.on&&REC.w.length?[REC.w]:[]);
+ all.forEach(function(p,ix){if(p.length<4)return;ctxO.beginPath();pathTo(ctxO,p,PW,PH);
+  ctxO.strokeStyle=MAP.dark?'rgba(29,26,22,.9)':'rgba(251,247,239,.95)';ctxO.lineWidth=MAP.z>=12?6:4.5;ctxO.stroke();ctxO.strokeStyle=MAP.dark?'#86B6D8':'#2F5D7C';ctxO.lineWidth=MAP.z>=12?3.2:2.2;ctxO.stroke()});
+}
+function pathTo(ctx,p,PW,PH){var mv=true;for(var j=0;j<p.length;j+=2){if(isNaN(p[j])){mv=true;continue}var q=worldToPlane(p[j],p[j+1]);if(mv){ctx.moveTo(q[0]+PW/2,q[1]+PH/2);mv=false}else ctx.lineTo(q[0]+PW/2,q[1]+PH/2)}}
+// explored path cache per integer zoom (simplified)
+var EXC={k:'',v:[]};
+function explorePaths(){
+ var zi=Math.floor(MAP.z),key=zi+':'+TRACKW.length+':'+(REC.on?REC.w.length:0);if(EXC.k===key)return EXC.v;
+ var tol=Math.max(1,200/(EARTH*Math.cos(.414)/(256*Math.pow(2,zi))))*.5/(256*Math.pow(2,zi)),res=[];
+ var all=TRACKW.concat(REC.on&&REC.w.length?[REC.w]:[]);
+ all.forEach(function(p){var o=[p[0],p[1]];for(var j=2;j<p.length;j+=2){var lx=o[o.length-2],ly=o[o.length-1];if(isNaN(p[j])||isNaN(lx)||Math.abs(p[j]-lx)+Math.abs(p[j+1]-ly)>tol||j>=p.length-2){o.push(p[j],p[j+1])}}res.push(o)});
+ EXC={k:key,v:res};return res;
+}
+
+// ---------- markers ----------
+var MK=[],SEL={peak:null,trail:null,group:null};
+var GOFF={xue:[-64,-30],nh:[40,-38],he:[-76,2],qi:[46,8],zd:[-70,10],xg:[58,0],yu:[-62,8],nan2:[56,12],da:[-52,14]};
+function mkEl(cls,html,onclick){var el=document.createElement('div');el.className='m '+cls;el.innerHTML='<div class="in">'+html+'</div>';if(onclick)el.addEventListener('click',function(e){e.stopPropagation();onclick()});mkLayer.appendChild(el);return el}
+function buildMarkers(){
+ mkLayer.innerHTML='';MK=[];
+ GORDER.forEach(function(g){var G=GROUPS[g],ps=PEAKS.filter(function(p){return p.g===g}),la=0,lo=0;ps.forEach(function(p){la+=p.la;lo+=p.lo});la/=ps.length;lo/=ps.length;
+  var o=GOFF[g],L=Math.hypot(o[0],o[1]),ang=Math.atan2(o[1],o[0])*180/Math.PI;
+  var el=mkEl('grp','<i class="gdot" style="background:'+G.c+'"></i><i class="gln" style="width:'+(L-6).toFixed(0)+'px;transform:rotate('+ang.toFixed(1)+'deg)"></i><div class="gb" style="left:'+o[0]+'px;top:'+o[1]+'px;transform:translate('+(o[0]<0?'-100%':'0')+',-50%)"></div>',function(){openGroup(g)});MK.push({t:'g',g:g,x:lon2x(lo),y:lat2y(la),el:el,pri:5,lw:0})});
+ PEAKS.forEach(function(p){var G=GROUPS[p.g];
+  var el=mkEl('bp','<div class="ico"></div><div class="lbl"></div>',function(){openPeak(p.n)});
+  MK.push({t:'b',p:p,x:lon2x(p.lo),y:lat2y(p.la),el:el,pri:3+(100-p.r)/100})});
+ XPEAKS.forEach(function(p){var el=mkEl('xb','<div class="dot"></div><div class="lbl">'+esc(p.n.replace(/\(.+\)/,''))+'<small>'+p.e.toLocaleString()+'</small></div>',function(){openPeak(p.n)});
+  MK.push({t:'x',p:p,x:lon2x(p.lo),y:lat2y(p.la),el:el,pri:1.5})});
+ var me=mkEl('meM','<div class="me"></div>');me.style.pointerEvents='none';MK.push({t:'me',el:me,x:0,y:0,pri:99});
+ refreshMarkers();
+}
+function refreshMarkers(){
+ MK.forEach(function(m){
+  if(m.t==='b'){var p=m.p,G=GROUPS[p.g],got=!!STAMPS[p.n];m.el.querySelector('.ico').innerHTML=miniSVG(G.f,G.c,p.m,got,28);
+   m.el.querySelector('.lbl').innerHTML=esc(shortName(p.n))+'<small>'+p.e.toLocaleString()+'</small>';m.el.classList.toggle('got',got);m.el.classList.toggle('sel',SEL.peak===p.n)}
+  else if(m.t==='x'){m.el.classList.toggle('got',!!STAMPS[m.p.n]);m.el.classList.toggle('sel',SEL.peak===m.p.n)}
+  else if(m.t==='g'){var G=GROUPS[m.g],ps=PEAKS.filter(function(p){return p.g===m.g}),got=ps.filter(function(p){return STAMPS[p.n]}).length,rep=ps.find(function(p){return STAMPS[p.n]})||ps[0];
+   m.el.querySelector('.gb').innerHTML=miniSVG(G.f,G.c,rep.m,got>0,24)+'<span style="color:'+G.c+'">'+G.s+'</span><small>'+got+'/'+ps.length+'</small>'}
+ });
+ req();
+}
+function shortName(n){return n.replace('合歡山','合歡')}
+function markerVisible(m){
+ var z=MAP.z,f=MAP.filter;
+ if(m.t==='me')return !!GEO.pos;
+ if(m.t==='g')return z<8.3&&(f==='all'||f==='b'||f==='todo'||f==='got'||f==='want');
+ if(m.t==='b'){if(z<8.3&&SEL.peak!==m.p.n)return false;if(f==='x')return false;if(f==='todo'&&STAMPS[m.p.n])return false;if(f==='got'&&!STAMPS[m.p.n])return false;if(f==='want'&&!WANT[m.p.n])return false;return true}
+ if(m.t==='x'){if(z<(f==='x'?7:9)&&SEL.peak!==m.p.n)return false;if(f==='b')return false;if(f==='todo'&&STAMPS[m.p.n])return false;if(f==='got'&&!STAMPS[m.p.n])return false;if(f==='want'&&!WANT[m.p.n])return false;return true}
+ if(m.t==='o')return z>=12.3&&(f==='all');
+ return true;
+}
+function positionMarkers(){
+ var PW=MAP.PW,PH=MAP.PH,W=MAP.w,H=MAP.h,t=MAP.tilt;
+ for(var i=0;i<MK.length;i++){var m=MK[i];
+  if(m.t==='me'){if(!GEO.pos){m.el.style.display='none';continue}m.x=lon2x(GEO.pos.lo);m.y=lat2y(GEO.pos.la)}
+  var vis=markerVisible(m)&&!m.hide;
+  var q=worldToPlane(m.x,m.y);if(t&&(q[1]<-PH/2||q[1]>PH/2||q[0]<-PW/2||q[0]>PW/2))vis=false;
+  var s=planeToScreen(q[0],q[1]),px=s[0],py=s[1],k=t?Math.max(.62,Math.min(1.15,s[2])):1;
+  if(!vis||px<-60||py<-40||px>W+60||py>H+60||(t&&py<H*.16)){if(m.el.style.display!=='none')m.el.style.display='none';m.on=false;continue}
+  if(m.el.style.display==='none')m.el.style.display='';m.on=true;m.px=px;m.py=py;m.k=k;
+  m.el.style.transform='translate3d('+px.toFixed(1)+'px,'+py.toFixed(1)+'px,0)'+(k!==1?' scale('+k.toFixed(3)+')':'');
+  var inn=m.el.firstChild,off=t?(m.t==='b'?28:m.t==='g'?0:m.t==='me'?10:9):(m.t==='b'?14:m.t==='g'?0:m.t==='me'?10:6);
+  var tr='translate(-50%,-'+off+'px)';if(inn._tr!==tr){inn.style.transform=tr;inn._tr=tr}
+ }
+ if(!lblT)lblT=setTimeout(function(){lblT=0;placeLabels()},90);
+}
+var lblT=0;
+function placeLabels(){
+ var acc=[],list=MK.filter(function(m){return m.on&&m.t!=='me'}),sr=stage.getBoundingClientRect();
+ ['#topbar','#chips','#ctl','#attr','#scale','#compass','#zhint:not(.off)','#hud.on'].forEach(function(s){var e=$(s);if(!e||e.offsetParent===null)return;var r=e.getBoundingClientRect();if(!r.width)return;acc.push([r.left-sr.left-2,r.top-sr.top-2,r.right-sr.left+2,r.bottom-sr.top+2])});
+ list.forEach(function(m){m.pr=m.pri+(m.t==='b'&&STAMPS[m.p.n]?.6:0)+((m.p&&SEL.peak===m.p.n)?50:0)});
+ list.sort(function(a,b){return b.pr-a.pr});
+ var z=MAP.z,ov=function(r){for(var i=0;i<acc.length;i++){var a=acc[i];if(r[0]<a[2]&&r[2]>a[0]&&r[1]<a[3]&&r[3]>a[1])return true}return false};
+ list.forEach(function(m){
+  var k=m.k||1,x=m.px,y=m.py;
+  var lbl=m.el.querySelector('.lbl'),ico=m.t==='b'?13*k:m.t==='x'?7*k:m.t==='o'?5*k:0;
+  if(m.t==='g'){var o=GOFF[m.g],gb=m.el.querySelector('.gb'),bw=gb.offsetWidth,l0=x+o[0]-(o[0]<0?bw:0),dx=0;
+   if(l0<8)dx=8-l0;else if(l0+bw>MAP.w-8)dx=MAP.w-8-l0-bw;
+   if(gb._dx!==dx){gb._dx=dx;var ox=o[0]+dx,L=Math.hypot(ox,o[1]),ang=Math.atan2(o[1],ox)*180/Math.PI;gb.style.left=ox+'px';var ln=m.el.querySelector('.gln');ln.style.width=Math.max(0,L-6).toFixed(0)+'px';ln.style.transform='rotate('+ang.toFixed(1)+'deg)'}
+   return}
+  var ir=[x-ico,y-ico,x+ico,y+ico];
+  var dense=(m.t==='b'&&z<11.2)||(m.t==='x'&&z<11.5)||m.t==='o';
+  if(dense&&ov(ir)&&m.pr<40){m.el.style.display='none';m.on=false;return}
+  acc.push(ir);m.el.style.zIndex=Math.round(m.pr*10);if(!lbl)return;
+  var want=m.t==='b'?z>=9.1:m.t==='x'?z>=10.6:z>=13;
+  if(m.pr>40)want=true;
+  if(!want){lbl.classList.add('off');return}
+  var lw=(lbl.offsetWidth||60)*k,lh=20*k,lr=[x-lw/2,y+ico+1,x+lw/2,y+ico+1+lh];
+  if(ov(lr)&&m.pr<40){lbl.classList.add('off')}else{lbl.classList.remove('off');acc.push(lr);m.el.style.zIndex=1000+Math.round(m.pr*10)}
+ });
+}
+// ---------- tap on map ----------
+function mapTap(sx,sy){
+ if(MAP.trails&&MAP.z>=12){var best=null,bd=14;OSM.lines.forEach(function(l){var p=l.p;for(var j=2;j<p.length;j+=2){var a=worldToScreen(p[j-2],p[j-1]),b=worldToScreen(p[j],p[j+1]),d=segD(sx,sy,a,b);if(d<bd){bd=d;best=l}}});
+  if(best){openTrail(best);return}}
+ closeSheet();
+}
+function segD(px,py,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L)):0;return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)}
+// ---------- scale & hints ----------
+function updateScale(){
+ var lat=y2lat(MAP.cy),m=mPerPx(lat)*90,p=Math.pow(10,Math.floor(Math.log10(m))),v=[1,2,5,10].map(function(k){return k*p}).filter(function(v){return v<=m}).pop()||p;
+ $('#scale i').style.width=(v/mPerPx(lat)).toFixed(0)+'px';$('#scale span').textContent=v>=1000?(v/1000)+' km':v+' m';
+}
+function zoomHint(){
+ var z=MAP.z,h=$('#zhint'),t='';
+ if(z<8.3)t='放大地圖，看每一座百岳';else if(z>=10&&z<12&&MAP.trails)t='再放大一點，就會顯示登山步道';
+ h.textContent=t;h.classList.toggle('off',!t);
+}
+// ---------- OSM trails ----------
+var OSM={lines:[],peaks:[],cells:{},busy:false,failed:0};
+function osmMaybeLoad(){
+ if(!MAP.trails||MAP.z<12||OSM.busy)return;
+ var b=visibleWorldBox(),n=4096,cells=[];
+ for(var x=Math.floor(b[0]*n);x<=Math.floor(b[2]*n);x++)for(var y=Math.floor(b[1]*n);y<=Math.floor(b[3]*n);y++){var k=x+'_'+y;if(!OSM.cells[k])cells.push([x,y,k])}
+ if(!cells.length)return;
+ cells.sort(function(a,c){return Math.hypot((a[0]+.5)/n-MAP.cx,(a[1]+.5)/n-MAP.cy)-Math.hypot((c[0]+.5)/n-MAP.cx,(c[1]+.5)/n-MAP.cy)});
+ cells=cells.slice(0,6);OSM.busy=true;$('#loadbar').classList.add('on');
+ (function next(){var c=cells.shift();if(!c){OSM.busy=false;$('#loadbar').classList.toggle('on',loadingTiles);rebuildOsmMarkers();req();zoomHint();return}
+  osmCell(c[0],c[1],c[2]).then(next,function(){OSM.busy=false;$('#loadbar').classList.toggle('on',loadingTiles);if(++OSM.failed<=1)toast('步道資料暫時無法載入，稍後會再試');setTimeout(function(){OSM.failed=0},60000)})})();
+}
+function osmCell(x,y,k){
+ return idbGet('osm',k).then(function(c){
+  if(c&&Date.now()-c.ts<30*864e5){osmAdd(k,c);return}
+  if(!navigator.onLine){OSM.cells[k]={lines:[],peaks:[]};return}
+  var n=4096,w=x2lon(x/n),e=x2lon((x+1)/n),N=y2lat(y/n),S=y2lat((y+1)/n),bb=S.toFixed(5)+','+w.toFixed(5)+','+N.toFixed(5)+','+e.toFixed(5);
+  var q='[out:json][timeout:25];(way["highway"="path"]('+bb+');way["highway"~"footway|steps|track"]["sac_scale"]('+bb+');way["route"="hiking"]('+bb+');node["natural"="peak"]["name"]('+bb+'););out tags geom qt;';
+  return fetch(OVERPASS,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){
+   var lines=[],peaks=[];(j.elements||[]).forEach(function(el){
+    if(el.type==='way'&&el.geometry&&el.geometry.length>1){var p=[],bx=[9,9,-9,-9];el.geometry.forEach(function(g){var X=lon2x(g.lon),Y=lat2y(g.lat);p.push(+X.toFixed(8),+Y.toFixed(8));bx[0]=Math.min(bx[0],X);bx[1]=Math.min(bx[1],Y);bx[2]=Math.max(bx[2],X);bx[3]=Math.max(bx[3],Y)});lines.push({id:el.id,n:(el.tags&&(el.tags['name:zh']||el.tags.name))||'',sac:el.tags&&el.tags.sac_scale||'',p:p,bb:bx})}
+    else if(el.type==='node'&&el.tags){peaks.push({id:el.id,n:el.tags['name:zh']||el.tags.name,e:parseInt(el.tags.ele)||0,la:el.lat,lo:el.lon})}});
+   var c={ts:Date.now(),lines:lines,peaks:peaks};idbPut('osm',k,c);osmAdd(k,c);
+  });
+ });
+}
+function osmAdd(k,c){if(OSM.cells[k])return;OSM.cells[k]=c;var seen={};OSM.lines.forEach(function(l){seen[l.id]=1});c.lines.forEach(function(l){if(!seen[l.id])OSM.lines.push(l)});
+ var ps={};OSM.peaks.forEach(function(p){ps[p.id]=1});c.peaks.forEach(function(p){if(!ps[p.id]&&p.n)OSM.peaks.push(p)});}
+function rebuildOsmMarkers(){
+ MK=MK.filter(function(m){if(m.t==='o'){m.el.remove();return false}return true});
+ OSM.peaks.forEach(function(p){var dup=PEAKS.concat(XPEAKS).some(function(q){return Math.abs(q.la-p.la)<.004&&Math.abs(q.lo-p.lo)<.004});if(dup)return;
+  var el=mkEl('osm','<div class="dot"></div><div class="lbl">'+esc(p.n)+(p.e?'<small>'+p.e+'</small>':'')+'</div>',function(){openOsmPeak(p)});MK.push({t:'o',p:p,x:lon2x(p.lo),y:lat2y(p.la),el:el,pri:.8})});
+}
+function trailLen(l){var p=l.p,s=0;for(var j=2;j<p.length;j+=2){s+=hav(y2lat(p[j-1]),x2lon(p[j-2]),y2lat(p[j+1]),x2lon(p[j]))}return s}
+function hav(a,b,c,d){var R=6371008.8,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return 2*R*Math.asin(Math.sqrt(x))}
+
+// ---------- built-in base relief (shown when online terrain tiles can't load) ----------
+var COAST=[[25.30,121.535],[25.24,121.64],[25.15,121.74],[25.13,121.92],[25.01,122.00],[24.93,121.88],[24.86,121.83],[24.72,121.83],[24.59,121.87],[24.46,121.80],[24.30,121.76],[24.20,121.70],[24.08,121.64],[23.98,121.62],[23.80,121.56],[23.60,121.52],[23.49,121.51],[23.32,121.45],[23.10,121.38],[22.88,121.23],[22.75,121.15],[22.60,121.00],[22.47,120.95],[22.35,120.90],[22.20,120.88],[22.10,120.88],[21.99,120.86],[21.90,120.85],[21.93,120.79],[21.92,120.74],[21.97,120.71],[22.07,120.71],[22.19,120.69],[22.30,120.62],[22.36,120.59],[22.43,120.50],[22.46,120.44],[22.53,120.37],[22.61,120.27],[22.69,120.26],[22.80,120.21],[22.88,120.18],[23.00,120.15],[23.15,120.08],[23.27,120.10],[23.38,120.14],[23.46,120.14],[23.58,120.15],[23.76,120.21],[23.83,120.24],[23.93,120.31],[24.06,120.40],[24.18,120.46],[24.27,120.50],[24.38,120.58],[24.49,120.67],[24.62,120.75],[24.70,120.85],[24.82,120.92],[24.90,120.97],[24.99,121.02],[25.05,121.08],[25.12,121.24],[25.13,121.33],[25.18,121.41],[25.25,121.47]];
+var ISLETS=[[22.66,121.49,.035,.03],[22.05,121.55,.05,.045]];
+var BASE={c:null,dark:null,x0:lon2x(119.95),x1:lon2x(122.15),y0:lat2y(25.4),y1:lat2y(21.8)};
+function buildBase(){
+ var NW=440,NH=Math.round(NW*(BASE.y1-BASE.y0)/(BASE.x1-BASE.x0)),N=NW*NH;
+ var mc=document.createElement('canvas');mc.width=NW;mc.height=NH;var mx=mc.getContext('2d',{willReadFrequently:true});
+ function P(la,lo){return [(lon2x(lo)-BASE.x0)/(BASE.x1-BASE.x0)*NW,(lat2y(la)-BASE.y0)/(BASE.y1-BASE.y0)*NH]}
+ function shape(){mx.beginPath();COAST.forEach(function(c,i){var p=P(c[0],c[1]);i?mx.lineTo(p[0],p[1]):mx.moveTo(p[0],p[1])});mx.closePath();ISLETS.forEach(function(s){var p=P(s[0],s[1]),q=P(s[0]-s[2],s[1]+s[3]);mx.moveTo(p[0]+(q[0]-p[0]),p[1]);mx.ellipse(p[0],p[1],q[0]-p[0],q[1]-p[1],0,0,Math.PI*2)})}
+ mx.fillStyle='#fff';shape();mx.fill();var mask=mx.getImageData(0,0,NW,NH).data;
+ mx.clearRect(0,0,NW,NH);mx.filter='blur(14px)';shape();mx.fill();mx.filter='none';var inl=mx.getImageData(0,0,NW,NH).data;
+ var E=new Float32Array(N),kx=NW/(BASE.x1-BASE.x0);
+ for(var i=0;i<N;i++){if(mask[i*4+3]<128){E[i]=-1;continue}var t=inl[i*4+3]/255;E[i]=5+260*t*t}
+ var mpp=EARTH*Math.cos(23.7*Math.PI/180)/kx;
+ var pk=[];DATA.b.forEach(function(r){pk.push([r[1],r[2],r[3],9000,24000])});DATA.x.forEach(function(r){pk.push([r[2],r[3],r[1],Math.max(1800,r[1]*2.2),0])});
+ pk.forEach(function(q){var c=P(q[0],q[1]),s=q[3]/mpp,s2=q[4]/mpp,R=Math.ceil(Math.max(s,s2)*2.6),cx=c[0],cy=c[1];
+  for(var y=Math.max(0,Math.floor(cy-R));y<Math.min(NH,cy+R);y++)for(var x=Math.max(0,Math.floor(cx-R));x<Math.min(NW,cx+R);x++){var i=y*NW+x;if(E[i]<0)continue;var d2=(x-cx)*(x-cx)+(y-cy)*(y-cy),v=q[2]*Math.exp(-d2/(s*s));if(s2)v=Math.max(v,q[2]*.62*Math.exp(-d2/(s2*s2)));if(v>E[i])E[i]=v}});
+ for(var y=0;y<NH;y++)for(var x=0;x<NW;x++){var i=y*NW+x;if(E[i]>0){var f=Math.min(1,E[i]/900);E[i]+=f*(70*Math.sin(x*.21+y*.13)*Math.cos(y*.17-x*.07)+40*Math.sin(x*.47-y*.39))}}
+ BASE.c=styleE(E,NW,NH,mpp*.55,9,true);BASE.dark=MAP.dark;
+}
+function drawBase(W,PW,PH){
+ if(typeof DATA==='undefined')return;if(!BASE.c||BASE.dark!==MAP.dark)buildBase();
+ var x=(BASE.x0-MAP.cx)*W+PW/2,y=(BASE.y0-MAP.cy)*W+PH/2,w=(BASE.x1-BASE.x0)*W,h=(BASE.y1-BASE.y0)*W;
+ if(x>PW||y>PH||x+w<0||y+h<0)return;ctxB.drawImage(BASE.c,x,y,w,h);
+ if(TC._ok)return;ctxB.save();ctxB.strokeStyle=MAP.dark?'rgba(205,190,165,.75)':'rgba(58,51,43,.7)';ctxB.lineWidth=MAP.z<9?1.1:1.6;ctxB.lineJoin='round';ctxB.beginPath();
+ COAST.forEach(function(c,i){var px=(lon2x(c[1])-MAP.cx)*W+PW/2,py=(lat2y(c[0])-MAP.cy)*W+PH/2;i?ctxB.lineTo(px,py):ctxB.moveTo(px,py)});ctxB.closePath();ctxB.stroke();ctxB.restore();
+}
+
+// ===== 基礎 =====
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loadKV(k,d){try{var v=localStorage.getItem('isle.'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function saveKV(k,v){try{localStorage.setItem('isle.'+k,JSON.stringify(v))}catch(e){}}
+function haptic(n){try{navigator.vibrate&&navigator.vibrate(n||8)}catch(e){}}
+var toastT=0;function toast(t,ms){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},ms||2600)}
+function fmtKm(m){return m>=10000?(m/1000).toFixed(1):m>=1000?(m/1000).toFixed(2):(m/1000).toFixed(2)}
+function fmtDur(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+String(m).padStart(2,'0'):m+':'+String(s%60).padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')}
+function fmtDate(t){var d=new Date(t);return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')}
+function num(n){return Math.round(n).toLocaleString('zh-TW')}
+function ic(p,s,w){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+var I={chev:'<path d="M9 5l7 7-7 7"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',trail:'<path d="M6 19c0-4 12-3 12-8S9 8 9 4"/><circle cx="6" cy="19" r="2"/><circle cx="9" cy="4" r="2"/>',nav:'<path d="M12 2l7 19-7-4-7 4z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',up:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.5c2.8 0 4.8 1.7 5.5 4.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',check:'<path d="M5 12l5 5 9-10"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>'};
+// ===== IndexedDB =====
+var _db=null;
+function idb(){if(_db)return Promise.resolve(_db);return new Promise(function(res,rej){var r=indexedDB.open('isle',1);r.onupgradeneeded=function(){var d=r.result;['tracks','osm','kv'].forEach(function(s){if(!d.objectStoreNames.contains(s))d.createObjectStore(s)})};r.onsuccess=function(){_db=r.result;res(_db)};r.onerror=function(){rej(r.error)}})}
+function idbGet(s,k){return idb().then(function(d){return new Promise(function(res){var r=d.transaction(s).objectStore(s).get(k);r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}})}).catch(function(){return null})}
+function idbPut(s,k,v){return idb().then(function(d){return new Promise(function(res){var t=d.transaction(s,'readwrite');t.objectStore(s).put(v,k);t.oncomplete=function(){res(true)};t.onerror=function(){res(false)}})}).catch(function(){return false})}
+function idbDel(s,k){return idb().then(function(d){return new Promise(function(res){var t=d.transaction(s,'readwrite');t.objectStore(s).delete(k);t.oncomplete=function(){res(true)};t.onerror=function(){res(false)}})})}
+function idbAll(s){return idb().then(function(d){return new Promise(function(res){var r=d.transaction(s).objectStore(s).getAll();r.onsuccess=function(){res(r.result||[])};r.onerror=function(){res([])}})}).catch(function(){return []})}
+function idbClear(s){return idb().then(function(d){return new Promise(function(res){var t=d.transaction(s,'readwrite');t.objectStore(s).clear();t.oncomplete=function(){res(true)}})})}
+
+// ===== 資料 =====
+var PEAKS=[],XPEAKS=[],PEAK_BY={};
+(function(){
+ var used={};
+ DATA.b.forEach(function(r){var p={n:r[0],la:r[1],lo:r[2],e:r[3],r:r[4],g:r[5],b:1};PEAKS.push(p)});
+ GORDER.forEach(function(g){var k=0;PEAKS.filter(function(p){return p.g===g}).forEach(function(p){if(MOTIF_FIX[p.n]){p.m=MOTIF_FIX[p.n];return}var tries=0;do{p.m=MPOOL[(k++)%MPOOL.length];tries++}while(used[g+p.m]&&tries<MPOOL.length);used[g+p.m]=1});
+  PEAKS.filter(function(p){return p.g===g&&MOTIF_FIX[p.n]}).forEach(function(p){used[g+p.m]=1})});
+ DATA.x.forEach(function(r){var la=r[2],lo=r[3],reg=(lo<120.1||la>25.6||(la<22.2&&lo>121.3))?'i':(lo>121.3&&la<24.7)?'e':la>=24.45?'n':la>=23.45?'c':'s';
+  XPEAKS.push({n:r[0],e:r[1],la:la,lo:lo,reg:reg,x:1})});
+ var XP=['peak','forest','ridge','twin','rock','cloud','sun','grass','flower','longridge','dome','spire','lake','gate','stream'],cnt={};XPEAKS.forEach(function(p){var k=cnt[p.reg]=(cnt[p.reg]||0)+1;var nm=p.n;p.m=/湖|潭|池/.test(nm)?'lake':/尖/.test(nm)?'spire':/觀音/.test(nm)?'cloud':/島/.test(nm)?'stream':XP[(k*7)%XP.length]});
+ PEAKS.concat(XPEAKS).forEach(function(p){PEAK_BY[p.n]=p});
+})();
+var ALIAS={'嘉明湖':['三叉山','向陽山'],'雪山':['雪山主峰'],'合歡北峰':['合歡山北峰'],'合歡東峰':['合歡山東峰'],'合歡主峰':['合歡山主峰'],'合歡西峰':['合歡山西峰'],'合歡山':['合歡山主峰','合歡山北峰','合歡山東峰','合歡山西峰','石門山'],'奇萊主峰':['奇萊主山'],'玉山主峰':['玉山'],'東北亞最高峰':['玉山'],'武陵四秀':['品田山','池有山','桃山','喀拉業山'],'五岳':['玉山','雪山主峰','秀姑巒山','南湖大山','北大武山'],'台灣五岳':['玉山','雪山主峰','秀姑巒山','南湖大山','北大武山'],'三尖':['中央尖山','大霸尖山','達芬尖山'],'聖稜線':['大霸尖山','小霸尖山','雪山北峰','雪山主峰'],'能高越嶺':['能高山','能高山南峰'],'奇萊':['奇萊北峰','奇萊主山','奇萊南峰'],'南湖':['南湖大山','南湖北山','南湖大山東峰','南湖大山南峰'],'大霸':['大霸尖山','小霸尖山'],'七星山':['七星山'],'陽明山':['七星山','大屯山']};
+var STAMPS=loadKV('stamps',{}),WANT=loadKV('want',{}),PROFILE=loadKV('profile',null),TRACKS=[],TRACKW=[],STATS={area:0,pct:0,dist:0,gain:0,trips:0,first:0};
+var GEO={pos:null,watch:null,single:false};
+var REC={on:false};
+
+// ===== 視圖 =====
+var VIEW='map';
+function show(v){
+ if(v==='rec'){REC.on?stopRec():startRec();return}
+ VIEW=v;$$('.view').forEach(function(s){s.hidden=s.dataset.v!==v});
+ $$('#tabs button[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===v)});
+ closeSearch();
+ if(v==='map'){req()}else{closeSheet()}
+ if(v==='list')renderList();if(v==='stamps')renderStamps();if(v==='me')renderMe();
+}
+// ===== 篩選列 =====
+var CHIPS=[['all','全部'],['b','百岳'],['x','小百岳'],['todo','未踏查'],['got','已集章'],['want','想去']];
+function renderChips(){
+ var g=Object.keys(STAMPS).length,w=Object.keys(WANT).length;
+ $('#chips').innerHTML=CHIPS.map(function(c){var n=c[0]==='got'?' '+g:c[0]==='want'&&w?' '+w:'';return '<button class="pill tap'+(MAP.filter===c[0]?' on':'')+'" data-f="'+c[0]+'" aria-pressed="'+(MAP.filter===c[0])+'">'+c[1]+n+'</button>'}).join('');
+}
+// ===== 搜尋 =====
+var RECENT=loadKV('recent',[]);
+function norm(s){return String(s||'').replace(/臺/g,'台').replace(/\s+/g,'').toLowerCase()}
+function openSearch(){$('#spanel').classList.add('on');$('#scancel').hidden=false;$('#me-av').hidden=true;$('#chips').style.visibility='hidden';closeSheet();renderSearch()}
+function closeSearch(){if(!$('#spanel').classList.contains('on'))return;$('#spanel').classList.remove('on');$('#scancel').hidden=true;$('#me-av').hidden=false;$('#chips').style.visibility='';$('#sq').blur()}
+function distTo(p){return GEO.pos?hav(GEO.pos.la,GEO.pos.lo,p.la,p.lo):null}
+function distTxt(p){var d=distTo(p);return d==null?'':d<1000?'・距你 '+Math.round(d)+' m':'・距你 '+(d/1000).toFixed(d<10000?1:0)+' km'}
+function hl(name,q){if(!q)return esc(name);var i=norm(name).indexOf(q);if(i<0)return esc(name);return esc(name.slice(0,i))+'<b>'+esc(name.slice(i,i+q.length))+'</b>'+esc(name.slice(i+q.length))}
+function rowPeak(p,q){
+ var G=p.b?GROUPS[p.g]:null,got=STAMPS[p.n];
+ var icon=p.b?miniSVG(G.f,G.c,p.m,!!got,34):'<span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center"><span style="width:13px;height:13px;transform:rotate(45deg);border-radius:2px;border:2px solid '+XREG[p.reg].c+';background:'+(got?XREG[p.reg].c:'transparent')+'"></span></span>';
+ var sub=(p.b?'百岳 #'+p.r+'・'+G.n:'小百岳・'+XREG[p.reg].n)+'・'+num(p.e)+' m'+distTxt(p);
+ return '<button class="sr" data-peak="'+esc(p.n)+'">'+icon+'<div style="flex:1;min-width:0"><div class="t">'+hl(p.n,q)+(got?' <span class="ch" style="background:rgba(63,122,58,.12);color:var(--ok);margin-left:4px">已集章</span>':'')+'</div><div class="s">'+sub+'</div></div></button>';
+}
+function renderSearch(){
+ var q=norm($('#sq').value),h='';$('#sclr').hidden=!q;
+ if(!q){
+  if(RECENT.length)h+='<div class="shd" style="display:flex;justify-content:space-between">最近搜尋<button id="rclr" style="font-size:13px;color:var(--ink2);font-weight:500">清除</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 6px">'+RECENT.map(function(r){return '<button class="pill tap" data-q="'+esc(r)+'">'+esc(r)+'</button>'}).join('')+'</div>';
+  h+='<div class="shd">熱門路線組合</div><div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 6px">'+['嘉明湖','武陵四秀','台灣五岳','三尖','聖稜線','奇萊','南湖','合歡山'].map(function(r){return '<button class="pill tap" data-q="'+r+'">'+r+'</button>'}).join('')+'</div>';
+  h+='<div class="shd">依山群探索</div>'+GORDER.map(function(g){var G=GROUPS[g],ps=PEAKS.filter(function(p){return p.g===g}),got=ps.filter(function(p){return STAMPS[p.n]}).length;
+   return '<button class="sr" data-grp="'+g+'">'+miniSVG(G.f,G.c,ps[0].m,got>0,34)+'<div style="flex:1"><div class="t" style="color:'+G.c+';font-weight:700">'+G.n+'</div><div class="s">'+G.p+'・'+ps.length+' 座百岳</div></div><div style="width:64px"><div class="lb" style="text-align:right">'+got+' / '+ps.length+'</div><div class="bar" style="margin-top:4px"><i style="width:'+(got/ps.length*100)+'%;background:'+G.c+'"></i></div></div></button>'}).join('');
+  $('#sres').innerHTML=h;return;
+ }
+ var res=[];
+ var al=[];Object.keys(ALIAS).forEach(function(k){if(norm(k).indexOf(q)>=0||q.indexOf(norm(k))>=0)al=al.concat(ALIAS[k])});
+ PEAKS.concat(XPEAKS).forEach(function(p){var n=norm(p.n),s=-1;if(n===q)s=100;else if(n.indexOf(q)===0)s=82;else if(n.indexOf(q)>=0)s=64;else if(n.replace(/[山峰]/g,'').indexOf(q.replace(/[山峰]/g,''))>=0&&q.replace(/[山峰]/g,'').length>=2)s=50;if(al.indexOf(p.n)>=0)s=Math.max(s,72);
+  if(s>=0){var d=distTo(p);res.push({p:p,s:s+(p.b?6:0)-(d?Math.min(6,d/80000):0)})}});
+ res.sort(function(a,b){return b.s-a.s});
+ var grp=GORDER.filter(function(g){return norm(GROUPS[g].n+GROUPS[g].p).indexOf(q)>=0});
+ var tr=[],seen={};OSM.lines.forEach(function(l){if(l.n&&!seen[l.n]&&norm(l.n).indexOf(q)>=0){seen[l.n]=1;tr.push(l)}});
+ var op=OSM.peaks.filter(function(p){return norm(p.n).indexOf(q)>=0&&!PEAK_BY[p.n]}).slice(0,8);
+ if(grp.length)h+='<div class="shd">山群</div>'+grp.map(function(g){var G=GROUPS[g],ps=PEAKS.filter(function(p){return p.g===g});return '<button class="sr" data-grp="'+g+'">'+miniSVG(G.f,G.c,ps[0].m,false,34)+'<div><div class="t">'+hl(G.n,q)+'</div><div class="s">'+G.p+'・'+ps.length+' 座百岳</div></div></button>'}).join('');
+ var b=res.filter(function(r){return r.p.b}),x=res.filter(function(r){return r.p.x});
+ if(b.length)h+='<div class="shd">百岳</div>'+b.slice(0,30).map(function(r){return rowPeak(r.p,q)}).join('');
+ if(x.length)h+='<div class="shd">小百岳・郊山</div>'+x.slice(0,20).map(function(r){return rowPeak(r.p,q)}).join('');
+ if(tr.length)h+='<div class="shd">地圖上的步道</div>'+tr.slice(0,12).map(function(l){return '<button class="sr" data-trail="'+l.id+'"><span style="width:34px;height:34px;border-radius:10px;background:rgba(92,64,38,.1);color:#6B4F32;display:flex;align-items:center;justify-content:center">'+ic(I.trail,19)+'</span><div><div class="t">'+hl(l.n,q)+'</div><div class="s">步道・約 '+fmtKm(trailLen(l))+' km・OpenStreetMap</div></div></button>'}).join('');
+ if(op.length)h+='<div class="shd">其他山頭</div>'+op.map(function(p){return '<button class="sr" data-osm="'+p.id+'"><span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center"><span style="width:9px;height:9px;border-radius:50%;background:#5B4630"></span></span><div><div class="t">'+hl(p.n,q)+'</div><div class="s">'+(p.e?num(p.e)+' m・':'')+'OpenStreetMap</div></div></button>'}).join('');
+ if(!h)h='<div style="padding:40px 20px;text-align:center"><div class="sf" style="font-size:18px;font-weight:900">找不到「'+esc($('#sq').value)+'」</div><div class="lb" style="font-size:14px;margin-top:6px;line-height:1.6">試試山名的一部分，例如「奇萊」「合歡」。<br>步道與其他山頭會在地圖放大後載入，也能搜尋得到。</div></div>';
+ $('#sres').innerHTML=h;
+}
+function pushRecent(t){t=String(t).trim();if(!t)return;RECENT=[t].concat(RECENT.filter(function(r){return r!==t})).slice(0,8);saveKV('recent',RECENT)}
+
+// ===== 底部面板 =====
+var sheetKind=null;
+function openSheet(html,kind){
+ $('#sheetc').innerHTML=html;$('#sheetc').scrollTop=0;sheetKind=kind;var s=$('#sheet');s.style.transform='';s.classList.add('on');
+}
+function closeSheet(){var s=$('#sheet');if(!s.classList.contains('on'))return;if(!$('#spanel').classList.contains('on')){$('#sq').value='';$('#sclr').hidden=true}s.classList.remove('on');s.style.transform='';sheetKind=null;if(SEL.peak||SEL.trail){SEL.peak=null;SEL.trail=null;refreshMarkers()}}
+function sheetH(){return $('#sheet').offsetHeight}
+function centerAboveSheet(la,lo,z,cb){
+ if(VIEW!=='map'){show('map')}
+ var after=function(){var sh=Math.min(sheetH(),MAP.h*.62),W=Math.pow(2,z)*256,offPx=sh/2-(MAP.tilt?0:0);
+  var y=lat2y(la)+offPx/W;flyTo(y2lat(y),lo,z,cb)};
+ requestAnimationFrame(after);
+}
+function openPeak(n,fly){
+ var p=PEAK_BY[n];if(!p)return;closeSearch();SEL.peak=n;SEL.trail=null;refreshMarkers();haptic(6);
+ var got=STAMPS[n],G=p.b?GROUPS[p.g]:null,col=p.b?G.c:XREG[p.reg].c,fr=p.b?G.f:'circle';
+ var st=stampSVG(p.n,num(p.e),col,fr,p.m,{got:!!got,size:92,rot:got?-4:0,ink:p.n.length});
+ var head='<div style="display:flex;gap:14px;align-items:center;padding-right:30px"><div style="flex:none">'+st+'</div><div style="min-width:0"><div class="lb" style="font-size:12.5px;color:'+col+';font-weight:700">'+(p.b?'百岳 #'+p.r+'・'+G.n:'小百岳・'+XREG[p.reg].n)+'</div><h2 class="sf" style="margin:2px 0 0;font-size:26px;font-weight:900;line-height:1.2">'+esc(p.n)+'</h2><div style="font-size:14px;margin-top:3px">'+num(p.e)+' m<span class="lb" style="font-size:13px">'+distTxt(p)+'</span></div><div style="margin-top:6px">'+(got?'<span class="ch" style="background:rgba(63,122,58,.13);color:var(--ok)">'+ic(I.check,13,3)+'已集章・'+got.d+'</span>':'<span class="ch" style="background:rgba(127,115,98,.14);color:var(--ink2)">尚未踏查</span>')+'</div></div></div>';
+ var prog='';
+ if(p.b){var ps=PEAKS.filter(function(q){return q.g===p.g}).sort(function(a,b){return a.r-b.r}),gn=ps.filter(function(q){return STAMPS[q.n]}).length;
+  prog='<button class="cd tap" data-grp="'+p.g+'" style="display:block;width:100%;text-align:left;margin-top:14px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sf" style="font-weight:900;color:'+col+'">'+G.n+'</span><span class="lb">'+gn+' / '+ps.length+' 座'+(gn<ps.length?'・還差 '+(ps.length-gn)+' 座集滿':'・已集滿')+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+(gn/ps.length*100)+'%;background:'+col+'"></i></div><div style="display:flex;gap:6px;margin-top:10px;overflow:hidden">'+ps.slice(0,9).map(function(q){return '<span title="'+esc(q.n)+'" style="flex:none;opacity:'+(q.n===p.n?1:.85)+'">'+miniSVG(G.f,G.c,q.m,!!STAMPS[q.n],26)+'</span>'}).join('')+(ps.length>9?'<span class="lb" style="align-self:center">+'+(ps.length-9)+'</span>':'')+'</div></button>'}
+ var acts='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">'
+  +'<button class="btn s tap" data-want="'+esc(p.n)+'" style="height:58px;flex-direction:column;gap:2px;font-size:13px;'+(WANT[p.n]?'color:var(--seal);border-color:var(--seal)':'')+'">'+ic(I.heart,20,2.1).replace('fill="none"',WANT[p.n]?'fill="currentColor"':'fill="none"')+(WANT[p.n]?'已加入想去':'想去')+'</button>'
+  +'<button class="btn s tap" data-trails="'+esc(p.n)+'" style="height:58px;flex-direction:column;gap:2px;font-size:13px">'+ic(I.trail,20,2.1)+'看附近步道</button>'
+  +'<a class="btn s tap" href="https://www.google.com/maps/search/?api=1&query='+p.la+','+p.lo+'" target="_blank" rel="noopener" style="height:58px;flex-direction:column;gap:2px;font-size:13px">'+ic(I.nav,20,2.1)+'開啟導航</a></div>';
+ var info='<div class="cd" style="margin-top:12px;overflow:hidden"><div class="row"><span style="flex:1">座標</span><button class="tap" data-copy="'+p.la.toFixed(3)+', '+p.lo.toFixed(3)+'" style="display:flex;align-items:center;gap:6px;color:var(--blue);font-weight:500">'+p.la.toFixed(3)+'°N, '+p.lo.toFixed(3)+'°E'+ic(I.copy,15)+'</button></div>'
+  +(p.b?'<div class="row"><span style="flex:1">所屬</span><span class="lb" style="font-size:14px">'+G.p+'</span></div>':'')
+  +'<div class="row"><span style="flex:1">怎麼集章</span><span class="lb" style="font-size:13.5px;text-align:right;line-height:1.45">'+(got?(got.m==='gpx'?'匯入軌跡經過山頂':'記錄時抵達山頂'):'登頂時開著記錄，<br>走到山頂 '+(p.b?120:100)+' m 內自動蓋章')+'</span></div></div>';
+ var note='<div class="lb" style="margin-top:12px;line-height:1.6">地圖、座標與步道僅供參考。高山路線多需申請入園、入山或山屋，出發前請查詢官方公告與路況。</div>';
+ openSheet(head+prog+acts+info+note,'peak');
+ if(fly!==false)centerAboveSheet(p.la,p.lo,Math.max(MAP.z,p.b?12.2:12.6));
+}
+function openOsmPeak(p){
+ SEL.peak=null;openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700">山頭・OpenStreetMap</div><h2 class="sf" style="margin:2px 0 0;font-size:24px;font-weight:900">'+esc(p.n)+'</h2><div style="font-size:14px;margin-top:3px">'+(p.e?num(p.e)+' m':'海拔未標示')+'<span class="lb" style="font-size:13px">'+distTxt(p)+'</span></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px"><button class="btn s tap" data-copy="'+p.la.toFixed(4)+', '+p.lo.toFixed(4)+'">'+ic(I.copy,18)+'複製座標</button><a class="btn s tap" href="https://www.google.com/maps/search/?api=1&query='+p.la+','+p.lo+'" target="_blank" rel="noopener">'+ic(I.nav,18)+'開啟導航</a></div><div class="lb" style="margin-top:12px;line-height:1.6">這座山不在百岳與小百岳清單中，不會蓋章，但走過一樣會解開迷霧。</div>','osm');
+}
+var SAC={hiking:'一般步道',mountain_hiking:'登山步道',demanding_mountain_hiking:'困難登山路線',alpine_hiking:'高山路線',demanding_alpine_hiking:'困難高山路線',difficult_alpine_hiking:'極困難高山路線'};
+function openTrail(l){
+ SEL.trail=l;SEL.peak=null;refreshMarkers();haptic(6);var L=trailLen(l);
+ openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700;color:#6B4F32">步道・OpenStreetMap</div><h2 class="sf" style="margin:2px 0 0;font-size:24px;font-weight:900">'+(l.n?esc(l.n):'未命名步道')+'</h2><div style="font-size:14px;margin-top:4px">這一段約 '+(L>=1000?(L/1000).toFixed(2)+' km':Math.round(L)+' m')+(l.sac?'<span class="lb" style="font-size:13px">・'+(SAC[l.sac]||l.sac)+'</span>':'')+'</div></div><div class="lb" style="margin-top:12px;line-height:1.6">步道線條由 OpenStreetMap 志工繪製，可能不完整或與現況不同，請搭配官方資訊與離線軌跡使用。</div>','trail');
+ req();
+}
+function openGroup(g){
+ closeSearch();var G=GROUPS[g],ps=PEAKS.filter(function(p){return p.g===g}).sort(function(a,b){return a.r-b.r}),got=ps.filter(function(p){return STAMPS[p.n]}).length,rep=ps.find(function(p){return STAMPS[p.n]})||ps[0];
+ var h='<div style="display:flex;gap:14px;align-items:center;padding-right:30px">'+stampSVG(G.n.length>5?G.n.slice(0,5):G.n,'',G.c,G.f,rep.m,{got:got>0,size:84,rot:-3,ink:2})+'<div><div class="lb" style="font-weight:700;color:'+G.c+'">'+G.p+'</div><h2 class="sf" style="margin:2px 0 0;font-size:25px;font-weight:900">'+G.n+'</h2><div style="font-size:14px;margin-top:3px">已集 '+got+' / '+ps.length+' 座</div></div></div><div class="bar" style="margin:12px 0 6px"><i style="width:'+(got/ps.length*100)+'%;background:'+G.c+'"></i></div><div class="cd" style="margin-top:12px;overflow:hidden">'
+  +ps.map(function(p){var s=STAMPS[p.n];return '<button class="row tap" data-peak="'+esc(p.n)+'" style="width:100%;text-align:left">'+miniSVG(G.f,G.c,p.m,!!s,30)+'<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500">'+esc(p.n)+'</div><div class="lb">#'+p.r+'・'+num(p.e)+' m'+(s?'・'+s.d:'')+'</div></div><span class="chev">'+ic(I.chev,16,2.2)+'</span></button>'}).join('')+'</div>';
+ openSheet(h,'group');
+ var la=0,lo=0;ps.forEach(function(p){la+=p.la;lo+=p.lo});if(VIEW==='map')centerAboveSheet(la/ps.length,lo/ps.length,Math.max(MAP.z,9.4));
+}
+function openLayers(){
+ var z=Math.floor(MAP.z),cnt=offlineCount();
+ openSheet('<h2 class="sf" style="margin:0 0 12px;font-size:22px;font-weight:900">圖層與離線</h2><div class="cd" style="overflow:hidden">'
+  +'<button class="row tap" data-tog="fog" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">迷霧</div><div class="lb">還沒走過的地方以鉛筆線覆蓋</div></div><span class="sw'+(MAP.fog?' on':'')+'"></span></button>'
+  +'<button class="row tap" data-tog="trails" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">登山步道</div><div class="lb">放大到街區層級時從 OpenStreetMap 載入</div></div><span class="sw'+(MAP.trails?' on':'')+'"></span></button>'
+  +'<button class="row tap" data-tog="tilt" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">3D 傾斜視角</div><div class="lb">從山的側面看地形</div></div><span class="sw'+(MAP.tilt?' on':'')+'"></span></button></div>'
+  +'<div class="sec">離線地圖</div><div class="cd" style="padding:14px 16px"><div style="font-size:15px;line-height:1.6">下載目前畫面範圍的地形圖，沒有訊號也能看。</div><div class="lb" style="margin-top:4px">約 '+cnt.n+' 張圖磚、'+cnt.mb+' MB・縮放 '+cnt.z0+'–'+cnt.z1+'</div><button class="btn p tap" id="dlarea" style="width:100%;margin-top:12px"'+(cnt.n>2500?' disabled':'')+'>'+ic(I.dl,19,2.2)+(cnt.n>2500?'範圍太大，請先放大地圖':'下載這個範圍')+'</button></div>'
+  +'<div class="lb" style="margin-top:12px;line-height:1.6">地形資料：Mapzen Terrain Tiles（AWS 開放資料）。步道與其他山頭：© OpenStreetMap 貢獻者（ODbL）。百岳與小百岳座標整理自 baiyue.5164.at。</div>','layers');
+}
+
+// ===== 離線下載 =====
+function offlineTiles(){
+ var W=256*Math.pow(2,MAP.z),hw=MAP.w/2/W,hh=MAP.h/2/W,b=[MAP.cx-hw,MAP.cy-hh,MAP.cx+hw,MAP.cy+hh],z0=Math.max(6,Math.floor(MAP.z)),z1=Math.min(14,z0+3),L=[];
+ for(var z=z0;z<=z1;z++){var n=Math.pow(2,z);for(var x=Math.floor(b[0]*n);x<=Math.floor(b[2]*n);x++)for(var y=Math.floor(b[1]*n);y<=Math.floor(b[3]*n);y++)L.push([z,x,y])}
+ return {L:L,z0:z0,z1:z1};
+}
+function offlineCount(){var o=offlineTiles();return {n:o.L.length,mb:Math.max(1,Math.round(o.L.length*.045)),z0:o.z0,z1:o.z1}}
+function downloadArea(){
+ var o=offlineTiles(),L=o.L,done=0,fail=0,stop=false;if(L.length>2500)return;
+ modal('<h2 class="sf" style="margin:0;font-size:21px;font-weight:900">下載離線地圖</h2><div class="lb" style="margin-top:4px;font-size:13.5px">'+L.length+' 張圖磚</div><div class="bar" style="margin-top:16px;height:8px"><i id="dlbar" style="width:0;background:var(--seal)"></i></div><div id="dltx" class="lb" style="margin-top:8px">準備中…</div><button class="btn s tap" id="dlstop" style="width:100%;margin-top:16px">取消</button>');
+ $('#dlstop').onclick=function(){stop=true;closeModal()};
+ var i=0,run=0;function next(){if(stop)return;if(i>=L.length){if(!run){closeModal();toast(fail?'完成，'+fail+' 張下載失敗':'離線地圖已下載完成')}return}
+  var t=L[i++];run++;fetch(DEM_BASE+t[0]+'/'+t[1]+'/'+t[2]+'.png',{mode:'cors'}).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){run--;done++;var b=$('#dlbar');if(b){b.style.width=(done/L.length*100)+'%';$('#dltx').textContent=done+' / '+L.length}next()})}
+ for(var k=0;k<6;k++)next();
+}
+
+// ===== 對話框 =====
+function modal(html){$('#modalc').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+function confirmBox(title,body,okTxt,danger){return new Promise(function(res){modal('<h2 class="sf" style="margin:0;font-size:21px;font-weight:900">'+title+'</h2><div style="font-size:15px;line-height:1.65;margin-top:8px">'+body+'</div><div style="display:flex;gap:10px;margin-top:18px"><button class="btn s tap" id="cfn" style="flex:1">取消</button><button class="btn p tap" id="cfy" style="flex:1'+(danger?'':';background:var(--ink);color:var(--paper)')+'">'+okTxt+'</button></div>');$('#cfn').onclick=function(){closeModal();res(false)};$('#cfy').onclick=function(){closeModal();res(true)}})}
+
+// ===== 定位 =====
+function locate(){
+ if(!navigator.geolocation){toast('這個瀏覽器不支援定位');return}
+ $('#bloc').classList.add('on');toast('定位中…',1500);
+ navigator.geolocation.getCurrentPosition(function(p){setPos(p);flyTo(GEO.pos.la,GEO.pos.lo,Math.max(MAP.z,13))},function(e){$('#bloc').classList.remove('on');toast(e.code===1?'需要允許定位權限，才能顯示你的位置':'暫時抓不到位置，請到空曠處再試')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+function setPos(p){var c=p.coords;GEO.pos={la:c.latitude,lo:c.longitude,acc:c.accuracy,alt:c.altitude,hd:c.heading,t:p.timestamp};req()}
+
+// ===== 記錄 =====
+var wakeLock=null;
+function startRec(){
+ if(!navigator.geolocation){toast('這個瀏覽器不支援定位');return}
+ modal('<div style="text-align:center"><div class="sf" style="font-size:13px;letter-spacing:4px;color:var(--seal);font-weight:700">開始記錄</div><h2 class="sf" style="margin:6px 0 0;font-size:24px;font-weight:900">走過的地方，會畫回地圖上</h2></div><div style="font-size:14.5px;line-height:1.75;margin-top:12px">'
+  +'<div style="display:flex;gap:10px"><b style="color:var(--seal)">1</b><span>走到百岳或小百岳山頂附近（約 100 公尺內），會自動蓋章。</span></div>'
+  +'<div style="display:flex;gap:10px"><b style="color:var(--seal)">2</b><span>記錄時請讓 App 保持在前景、螢幕亮著；iPhone 鎖定螢幕後會暫停定位。</span></div>'
+  +'<div style="display:flex;gap:10px"><b style="color:var(--seal)">3</b><span>軌跡只存在這支手機，不會上傳。</span></div></div>'
+  +'<div style="display:flex;gap:10px;margin-top:18px"><button class="btn s tap" id="rn" style="flex:1">取消</button><button class="btn p tap" id="ry" style="flex:1.4">開始</button></div>');
+ $('#rn').onclick=closeModal;$('#ry').onclick=function(){closeModal();beginRec()};
+}
+function beginRec(){
+ REC={on:true,id:Date.now(),pts:[],w:[],t0:Date.now(),dist:0,gain:0,alt0:null,altRef:null,maxAlt:null,stamps:[],follow:true,saveN:0};
+ show('map');closeSheet();$('#hud').classList.add('on');$('#tabs .rec').classList.add('live');$('#tabs .rec').setAttribute('aria-label','結束記錄');
+ $('#hudsub').textContent='等待 GPS 訊號…';
+ GEO.watch=navigator.geolocation.watchPosition(onRecPos,function(e){if(e.code===1){toast('需要允許定位權限才能記錄');endRec(false)}else $('#hudsub').textContent='GPS 訊號弱，持續嘗試中'},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ reqWake();REC.timer=setInterval(hudTick,1000);hudTick();haptic(15);
+}
+function reqWake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){wakeLock=w}).catch(function(){})}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(REC.on&&document.visibilityState==='visible')reqWake()});
+function onRecPos(p){
+ setPos(p);var c=p.coords;if(c.accuracy>60){$('#hudsub').textContent='GPS 精度 ±'+Math.round(c.accuracy)+' m，等待更準的訊號';return}
+ var la=c.latitude,lo=c.longitude,alt=c.altitude,last=REC.pts.length?REC.pts.slice(-4):null,seg=false;
+ if(last){var d=hav(last[0],last[1],la,lo),dt=Math.max(1,(p.timestamp-last[3])/1000);if(d<4)return;if(d/dt>12&&d>80){REC.rej=(REC.rej||0)+1;if(REC.rej<3)return;seg=true}REC.rej=0;if(!seg)REC.dist+=d}
+ if(alt!=null){if(REC.altRef==null)REC.altRef=alt;if(alt-REC.altRef>4){REC.gain+=alt-REC.altRef;REC.altRef=alt}else if(REC.altRef-alt>4)REC.altRef=alt;REC.maxAlt=Math.max(REC.maxAlt||alt,alt)}
+ REC.pts.push(+la.toFixed(6),+lo.toFixed(6),alt==null?null:Math.round(alt),p.timestamp);if(seg)REC.w.push(NaN,NaN);REC.w.push(lon2x(lo),lat2y(la));
+ $('#hudsub').textContent='GPS ±'+Math.round(c.accuracy)+' m';
+ var ns=checkSummits(la,lo,'gps',today());if(ns.length){REC.stamps=REC.stamps.concat(ns);celebrate(ns)}
+ if(REC.follow&&VIEW==='map'&&!gs)flyTo(la,lo,Math.max(MAP.z,14),null,450);
+ if(++REC.saveN%12===0)saveLive();hudTick();req();
+}
+function hudTick(){if(!REC.on)return;$('#hT').textContent=fmtDur(Date.now()-REC.t0);$('#hD').innerHTML=fmtKm(REC.dist)+'<small> km</small>';$('#hG').innerHTML=num(REC.gain)+'<small> m</small>';var a=GEO.pos&&GEO.pos.alt;$('#hA').innerHTML=(a!=null?num(a):'—')+'<small> m</small>'}
+function saveLive(){var t=recTrack();t.live=1;idbPut('tracks',t.id,t)}
+function recTrack(){var n=REC.stamps.length?REC.stamps[REC.stamps.length-1]:null;return {id:REC.id,name:n?n+' 登頂':fmtDate(REC.t0)+' 踏查',src:'gps',date:REC.t0,pts:REC.pts,dist:REC.dist,gain:REC.gain,dur:Date.now()-REC.t0,stamps:REC.stamps}}
+function stopRec(){
+ var t=recTrack();
+ modal('<h2 class="sf" style="margin:0;font-size:22px;font-weight:900">結束這次記錄？</h2><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center"><div class="cd" style="padding:10px 4px"><div style="font-size:19px;font-weight:700">'+fmtDur(t.dur)+'</div><div class="lb">時間</div></div><div class="cd" style="padding:10px 4px"><div style="font-size:19px;font-weight:700">'+fmtKm(t.dist)+'</div><div class="lb">公里</div></div><div class="cd" style="padding:10px 4px"><div style="font-size:19px;font-weight:700">'+num(t.gain)+'</div><div class="lb">爬升 m</div></div></div>'
+  +(t.stamps.length?'<div style="margin-top:12px;font-size:14px">這次蓋了 '+t.stamps.length+' 枚印章：'+t.stamps.map(esc).join('、')+'</div>':'')
+  +'<label class="lb" style="display:block;margin-top:14px">名稱</label><input class="field" id="rname" maxlength="24" value="'+esc(t.name)+'" style="margin-top:6px">'
+  +'<div style="display:flex;gap:10px;margin-top:16px"><button class="btn s tap" id="rgo" style="flex:1">繼續記錄</button><button class="btn p tap" id="rsave" style="flex:1">儲存</button></div><button class="tap" id="rdel" style="width:100%;height:44px;margin-top:6px;color:var(--seal);font-weight:500">捨棄這次記錄</button>');
+ $('#rgo').onclick=closeModal;
+ $('#rsave').onclick=function(){var nm=$('#rname').value.trim()||t.name;closeModal();endRec(true,nm)};
+ $('#rdel').onclick=function(){confirmBox('捨棄這次記錄？','軌跡會被刪除，已經蓋的印章會保留。','捨棄',true).then(function(ok){if(ok)endRec(false);else stopRec()})};
+}
+function endRec(save,name){
+ if(GEO.watch!=null){navigator.geolocation.clearWatch(GEO.watch);GEO.watch=null}clearInterval(REC.timer);try{wakeLock&&wakeLock.release()}catch(e){}wakeLock=null;
+ var t=recTrack();if(name)t.name=name;
+ $('#hud').classList.remove('on');$('#tabs .rec').classList.remove('live');$('#tabs .rec').setAttribute('aria-label','開始記錄');
+ REC.on=false;
+ if(save&&t.pts.length>=8){idbPut('tracks',t.id,t).then(loadTracks);toast('已儲存「'+t.name+'」')}
+ else{idbDel('tracks',t.id);if(save)toast('軌跡太短，沒有儲存');loadTracks()}
+ req();
+}
+// ===== 蓋章 =====
+function checkSummits(la,lo,method,date){
+ var out=[];PEAKS.concat(XPEAKS).forEach(function(p){if(STAMPS[p.n])return;if(Math.abs(p.la-la)>.003||Math.abs(p.lo-lo)>.003)return;if(hav(la,lo,p.la,p.lo)<=(p.b?120:100)){STAMPS[p.n]={d:date,m:method};out.push(p.n)}});
+ if(out.length){saveKV('stamps',STAMPS);refreshMarkers();renderChips()}return out;
+}
+function celebrate(list){
+ haptic([20,40,30]);var p=PEAK_BY[list[0]],G=p.b?GROUPS[p.g]:null,col=p.b?G.c:XREG[p.reg].c,fr=p.b?G.f:'circle',sd=(STAMPS[p.n]&&STAMPS[p.n].d)||today();
+ var extra='';if(p.b){var ps=PEAKS.filter(function(q){return q.g===p.g}),gn=ps.filter(function(q){return STAMPS[q.n]}).length;extra='<div style="margin-top:6px;font-size:14px">'+G.n+' '+gn+' / '+ps.length+(gn===ps.length?'・全部集滿！':'')+'</div>'}
+ modal('<div style="text-align:center"><div class="sf" style="font-size:13px;letter-spacing:6px;color:var(--seal);font-weight:700">登頂成功</div><h2 class="sf" style="margin:6px 0 0;font-size:30px;font-weight:900;letter-spacing:2px">'+esc(p.n)+'</h2><div class="lb" style="font-size:14px">'+num(p.e)+' m・'+sd+'</div><div class="stampdrop" style="display:flex;justify-content:center;margin:16px 0 6px">'+stampSVG(p.n,num(p.e),col,fr,p.m,{size:170,rot:-6,ink:3})+'</div>'+extra+(list.length>1?'<div class="lb" style="margin-top:4px">另外也蓋了：'+list.slice(1).map(esc).join('、')+'</div>':'')+'<button class="btn p tap" id="cel" style="width:100%;margin-top:18px">收進集章冊</button></div>');
+ $('#cel').onclick=closeModal;
+}
+// ===== GPX 匯入 =====
+function importGPX(files){
+ var all=[],news=[];
+ Promise.all(Array.prototype.map.call(files,function(f){return f.text().then(function(txt){
+  var doc=new DOMParser().parseFromString(txt,'application/xml'),pts=[],nodes=doc.querySelectorAll('trkpt,rtept');
+  nodes.forEach(function(n){var la=parseFloat(n.getAttribute('lat')),lo=parseFloat(n.getAttribute('lon'));if(!isFinite(la)||!isFinite(lo))return;var e=n.querySelector('ele'),t=n.querySelector('time');pts.push(+la.toFixed(6),+lo.toFixed(6),e?Math.round(parseFloat(e.textContent)):null,t?Date.parse(t.textContent)||0:0)});
+  if(pts.length<8)return;var nm=doc.querySelector('trk>name,metadata>name,rte>name');
+  var dist=0,gain=0,ref=null;for(var i=4;i<pts.length;i+=4){dist+=hav(pts[i-4],pts[i-3],pts[i],pts[i+1]);var a=pts[i+2];if(a!=null){if(ref==null)ref=a;if(a-ref>4){gain+=a-ref;ref=a}else if(ref-a>4)ref=a}}
+  var t0=pts[3]||Date.now(),date=fmtDate(t0),st=[];
+  for(var i=0;i<pts.length;i+=4){var ns=checkSummits(pts[i],pts[i+1],'gpx',date);st=st.concat(ns)}
+  news=news.concat(st);
+  var tr={id:Date.now()+Math.floor(Math.random()*1000),name:(nm&&nm.textContent.trim())||f.name.replace(/\.gpx$/i,''),src:'gpx',date:t0,pts:pts,dist:dist,gain:gain,dur:(pts[pts.length-1]&&pts[3])?pts[pts.length-1]-pts[3]:0,stamps:st};all.push(tr);return idbPut('tracks',tr.id,tr);
+ })})).then(function(){
+  if(!all.length){toast('沒有讀到軌跡點，請確認是 GPX 檔');return}
+  loadTracks().then(function(){show('map');fitTrack(all[0]);
+   if(news.length)celebrate(news);else toast('已匯入 '+all.length+' 條軌跡，迷霧已解開');});
+ }).catch(function(){toast('檔案讀取失敗')});
+}
+function fitTrack(t){var p=t.pts,a=[90,180,-90,-180];for(var i=0;i<p.length;i+=4){a[0]=Math.min(a[0],p[i]);a[1]=Math.min(a[1],p[i+1]);a[2]=Math.max(a[2],p[i]);a[3]=Math.max(a[3],p[i+1])}
+ var dx=lon2x(a[3])-lon2x(a[1]),dy=lat2y(a[0])-lat2y(a[2]),z=Math.log2(Math.min((MAP.w*.75)/(dx*256||1e-9),(MAP.h*.55)/(dy*256||1e-9)));flyTo((a[0]+a[2])/2,(a[1]+a[3])/2,Math.max(8,Math.min(15,z)))}
+// ===== 軌跡 & 統計 =====
+function loadTracks(){
+ return idbAll('tracks').then(function(L){
+  L.forEach(function(t){if(t.live){delete t.live;idbPut('tracks',t.id,t);toast('上次的記錄已自動保存')}});
+  TRACKS=L.sort(function(a,b){return b.date-a.date});TRACKW=TRACKS.map(function(t){var w=[],P=t.pts;for(var i=0;i<P.length;i+=4){if(i){var d=hav(P[i-4],P[i-3],P[i],P[i+1]),dt=Math.max(1,(P[i+3]-P[i-1])/1000);if(d>80&&P[i+3]&&P[i-1]&&d/dt>12)w.push(NaN,NaN)}w.push(lon2x(P[i+1]),lat2y(P[i]))}return w});
+  calcStats();req();if(VIEW==='me')renderMe();
+ });
+}
+function calcStats(){
+ var cells={},cs=200/(EARTH*Math.cos(23.7*Math.PI/180)),dist=0,gain=0;
+ TRACKS.forEach(function(t,ti){var w=TRACKW[ti];dist+=t.dist||0;gain+=t.gain||0;for(var j=0;j<w.length;j+=2){var x=w[j],y=w[j+1];if(isNaN(x))continue;if(j&&!isNaN(w[j-2])){var px=w[j-2],py=w[j-1],steps=Math.ceil(Math.hypot(x-px,y-py)/(cs/2));for(var s=1;s<steps;s++){cells[Math.floor((px+(x-px)*s/steps)/cs)+','+Math.floor((py+(y-py)*s/steps)/cs)]=1}}cells[Math.floor(x/cs)+','+Math.floor(y/cs)]=1}});
+ var n=Object.keys(cells).length;STATS={area:n*.04*2.2,dist:dist,gain:gain,trips:TRACKS.length,first:TRACKS.length?TRACKS[TRACKS.length-1].date:0};STATS.pct=STATS.area/36197*100;
+}
+// ===== 山頭清單 =====
+var LS=loadKV('ls',{kind:'b',grp:'all',st:'all',sort:'r',q:''});
+function renderList(){
+ var s=LS,src=s.kind==='b'?PEAKS:XPEAKS,q=norm(s.q);
+ var L=src.filter(function(p){if(s.grp!=='all'&&(s.kind==='b'?p.g:p.reg)!==s.grp)return false;if(s.st==='todo'&&STAMPS[p.n])return false;if(s.st==='got'&&!STAMPS[p.n])return false;if(s.st==='want'&&!WANT[p.n])return false;if(q&&norm(p.n).indexOf(q)<0)return false;return true});
+ var dm=function(p){var d=distTo(p);return d==null?1e9:d};
+ L.sort(function(a,b){return s.sort==='e'?b.e-a.e:s.sort==='d'?dm(a)-dm(b):s.sort==='n'?a.n.localeCompare(b.n,'zh-Hant'):(a.r||0)-(b.r||0)||b.e-a.e});
+ var grpChips=(s.kind==='b'?[['all','全部山群']].concat(GORDER.map(function(g){return [g,GROUPS[g].n]})):[['all','全部地區']].concat(Object.keys(XREG).map(function(k){return [k,XREG[k].n]}))).map(function(c){return '<button class="pill tap'+(s.grp===c[0]?' on':'')+'" data-lg="'+c[0]+'">'+c[1]+'</button>'}).join('');
+ var got=src.filter(function(p){return STAMPS[p.n]}).length;
+ var h='<h1 class="h1 sf">山頭</h1><div class="lb" style="font-size:13.5px;margin-top:2px">'+(s.kind==='b'?'台灣百岳 '+got+' / 100 已集章':'小百岳・郊山 '+got+' / '+XPEAKS.length+' 已集章')+'</div>'
+  +'<div class="seg" style="margin-top:14px"><button class="'+(s.kind==='b'?'on':'')+'" data-lk="b">百岳</button><button class="'+(s.kind==='x'?'on':'')+'" data-lk="x">小百岳・郊山</button></div>'
+  +'<div style="display:flex;align-items:center;gap:8px;height:42px;margin-top:12px;padding:0 12px;border-radius:12px;background:rgba(127,115,98,.12)">'+ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',17,2.2)+'<input id="lq" type="search" value="'+esc(s.q)+'" placeholder="篩選山名" aria-label="篩選山名" style="flex:1;border:0;background:transparent;outline:0;font:inherit;font-size:15.5px;color:var(--ink)"></div>'
+  +'<div style="display:flex;gap:8px;margin:12px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none">'+grpChips+'</div>'
+  +'<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><div class="seg" style="flex:1">'+[['all','全部'],['todo','未踏查'],['got','已集章'],['want','想去']].map(function(c){return '<button class="'+(s.st===c[0]?'on':'')+'" data-ls="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div></div>'
+  +'<div style="display:flex;gap:6px;margin-top:10px;align-items:center" class="lb">排序<span style="flex:1"></span>'+[['r',s.kind==='b'?'排名':'預設'],['e','海拔'],['d','離我最近'],['n','名稱']].map(function(c){return '<button class="tap" data-so="'+c[0]+'" style="height:30px;padding:0 10px;border-radius:15px;font-size:13px;'+(s.sort===c[0]?'background:var(--ink);color:var(--paper);font-weight:700':'color:var(--ink2)')+'">'+c[1]+'</button>'}).join('')+'</div>'
+  +'<div class="cd" style="margin-top:12px;overflow:hidden">'+(L.length?L.map(function(p){var st=STAMPS[p.n],d=distTo(p),G=p.b?GROUPS[p.g]:null;
+   var icon=p.b?miniSVG(G.f,G.c,p.m,!!st,34):'<span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none"><span style="width:13px;height:13px;transform:rotate(45deg);border-radius:2px;border:2px solid '+XREG[p.reg].c+';background:'+(st?XREG[p.reg].c:'transparent')+'"></span></span>';
+   return '<button class="row tap" data-peak="'+esc(p.n)+'" style="width:100%;text-align:left">'+icon+'<div style="flex:1;min-width:0"><div style="font-size:15.5px;font-weight:500">'+esc(p.n)+(WANT[p.n]?' <span style="color:var(--seal)">'+ic(I.heart,13,2.4).replace('fill="none"','fill="currentColor"')+'</span>':'')+'</div><div class="lb">'+(p.b?'#'+p.r+'・'+G.n:XREG[p.reg].n)+'・'+num(p.e)+' m'+(st?'・'+st.d:'')+'</div></div>'+(d!=null?'<span class="lb">'+(d<10000?(d/1000).toFixed(1):Math.round(d/1000))+' km</span>':'')+'<span class="chev">'+ic(I.chev,16,2.2)+'</span></button>'}).join(''):'<div style="padding:28px 16px;text-align:center" class="lb">沒有符合條件的山頭</div>')+'</div>'
+  +(s.sort==='d'&&!GEO.pos?'<div class="lb" style="margin-top:8px;text-align:center">按地圖右側的定位鈕後，就能依距離排序</div>':'');
+ var sc=$('#lists'),y=sc.scrollTop,foc=document.activeElement&&document.activeElement.id==='lq';sc.innerHTML=h;sc.scrollTop=y;if(foc){var i=$('#lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+}
+// ===== 集章冊 =====
+var SV=loadKV('sv','b');
+function renderStamps(){
+ var h='<div style="display:flex;align-items:baseline;justify-content:space-between"><h1 class="h1 sf">集章冊</h1></div><div class="seg" style="margin-top:12px"><button class="'+(SV==='b'?'on':'')+'" data-sv="b">百岳</button><button class="'+(SV==='x'?'on':'')+'" data-sv="x">小百岳・郊山</button></div>';
+ if(SV==='b'){
+  var got=PEAKS.filter(function(p){return STAMPS[p.n]}),pct=got.length,best=null;
+  GORDER.forEach(function(g){var ps=PEAKS.filter(function(p){return p.g===g}),n=ps.filter(function(p){return STAMPS[p.n]}).length;if(n&&n<ps.length){var r=n/ps.length;if(!best||r>best.r)best={g:g,n:n,t:ps.length,r:r}}});
+  var latest=got.sort(function(a,b){return (STAMPS[b.n].d>STAMPS[a.n].d)?1:-1})[0];
+  var C=2*Math.PI*31;
+  h+='<div class="cd" style="margin-top:12px;padding:14px 16px;display:flex;align-items:center;gap:16px"><svg width="72" height="72" viewBox="0 0 76 76" role="img" aria-label="百岳完成 '+pct+'%"><circle cx="38" cy="38" r="31" fill="none" stroke="rgba(178,58,46,.14)" stroke-width="8"/><circle cx="38" cy="38" r="31" fill="none" stroke="var(--seal)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" font-family="Noto Sans TC,sans-serif">'+pct+'%</text></svg><div style="flex:1;min-width:0"><div style="font-size:22px;font-weight:700">'+pct+' <span style="font-size:14px;color:var(--ink2);font-weight:500">/ 100 座百岳</span></div>'
+   +(best?'<div style="font-size:13.5px;margin-top:3px">最接近集滿：<b style="color:'+GROUPS[best.g].c+'">'+GROUPS[best.g].n+' '+best.n+' / '+best.t+'</b></div>':'<div style="font-size:13.5px;margin-top:3px">登頂時開著記錄，就會自動蓋章</div>')
+   +(latest?'<div class="lb" style="margin-top:1px">最新：'+esc(latest.n)+'・'+STAMPS[latest.n].d+'</div>':'<div class="lb" style="margin-top:1px">也可以在「我的」匯入過去的 GPX 軌跡</div>')+'</div></div>';
+  GORDER.forEach(function(g){var G=GROUPS[g],ps=PEAKS.filter(function(p){return p.g===g}).sort(function(a,b){return a.r-b.r}),n=ps.filter(function(p){return STAMPS[p.n]}).length;
+   h+='<div style="margin-top:22px"><button class="tap" data-grp="'+g+'" style="display:flex;align-items:center;gap:10px;width:100%;padding:0 4px;text-align:left">'+miniSVG(G.f,G.c,ps[0].m,n>0,26)+'<span class="sf" style="font-size:17px;font-weight:900;color:'+G.c+'">'+G.n+'</span><span class="lb" style="margin-left:auto">'+n+' / '+ps.length+' 座</span></button><div class="bar" style="margin:8px 4px 0"><i style="width:'+(n/ps.length*100)+'%;background:'+G.c+'"></i></div><div class="sgrid" style="margin-top:12px">'
+    +ps.map(function(p,i){var s=STAMPS[p.n];return '<button class="sc tap'+(s?'':' no')+'" data-peak="'+esc(p.n)+'">'+stampSVG(p.n,num(p.e),G.c,G.f,p.m,{got:!!s,size:84,rot:s?[-5,4,-2,6,-4,3,-6][i%7]:0,ink:i})+'<div class="n">'+esc(p.n)+'</div><div class="d">'+(s?s.d:num(p.e)+' m')+'</div></button>'}).join('')+'</div></div>'});
+ }else{
+  var got=XPEAKS.filter(function(p){return STAMPS[p.n]}).length;
+  h+='<div class="cd" style="margin-top:12px;padding:14px 16px"><div style="font-size:22px;font-weight:700">'+got+' <span style="font-size:14px;color:var(--ink2);font-weight:500">/ '+XPEAKS.length+' 座</span></div><div class="lb" style="margin-top:2px">郊山也會蓋章，週末就能出發</div></div>';
+  Object.keys(XREG).forEach(function(r){var R=XREG[r],ps=XPEAKS.filter(function(p){return p.reg===r}),n=ps.filter(function(p){return STAMPS[p.n]}).length;
+   h+='<div style="margin-top:22px"><div style="display:flex;align-items:center;gap:10px;padding:0 4px"><span class="sf" style="font-size:17px;font-weight:900;color:'+R.c+'">'+R.n+'</span><span class="lb" style="margin-left:auto">'+n+' / '+ps.length+' 座</span></div><div class="sgrid" style="margin-top:12px">'
+    +ps.map(function(p,i){var s=STAMPS[p.n];return '<button class="sc tap'+(s?'':' no')+'" data-peak="'+esc(p.n)+'">'+stampSVG(p.n.replace(/\(.+\)/,''),num(p.e),R.c,'circle',p.m,{got:!!s,size:76,rot:s?[-4,3,-2,5][i%4]:0,ink:i})+'<div class="n">'+esc(p.n)+'</div><div class="d">'+(s?s.d:num(p.e)+' m')+'</div></button>'}).join('')+'</div></div>'});
+ }
+ var sc=$('#stamps'),y=sc.scrollTop;sc.innerHTML=h;sc.scrollTop=y;
+}
+// ===== 我的 =====
+function titles(){
+ var b=PEAKS.filter(function(p){return STAMPS[p.n]}).length,T=[];
+ var tiers=[[1,'初登百岳'],[5,'百岳新手'],[10,'百岳行者'],[30,'高山常客'],[50,'半百岳'],[100,'百岳完登']];
+ tiers.forEach(function(t){T.push({n:t[1],on:b>=t[0],need:t[0]>b?'百岳 '+b+' / '+t[0]:'',c:'#B23A2E'})});
+ if(STAMPS['玉山'])T.push({n:'東北亞最高峰',on:true,c:GROUPS.yu.c});
+ GORDER.forEach(function(g){var ps=PEAKS.filter(function(p){return p.g===g}),n=ps.filter(function(p){return STAMPS[p.n]}).length;if(n)T.push({n:GROUPS[g].n+(n===ps.length?' 全集滿':''),on:n===ps.length,need:n<ps.length?n+' / '+ps.length:'',c:GROUPS[g].c})});
+ var five=['玉山','雪山主峰','秀姑巒山','南湖大山','北大武山'],f=five.filter(function(n){return STAMPS[n]}).length;if(f)T.push({n:'台灣五岳',on:f===5,need:f<5?f+' / 5':'',c:'#5B3C88'});
+ return T;
+}
+var DEFPROF={name:'山友',av:{t:'animal',k:'bear'}};
+function profile(){return PROFILE||DEFPROF}
+function editProfile(){var P=JSON.parse(JSON.stringify(profile()));if(!P.since)P.since=Date.now();return P}
+function renderMe(){
+ var P=profile(),T=titles(),on=T.filter(function(t){return t.on}),next=T.filter(function(t){return !t.on}).slice(0,3);
+ var h='<div style="display:flex;align-items:center;gap:14px"><button class="av tap" id="avbtn" aria-label="更換頭像" style="width:72px;height:72px;box-shadow:0 0 0 1px var(--line),0 4px 12px rgba(60,45,25,.12)">'+avatarSVG(P.av,72)+'</button><div style="flex:1;min-width:0"><button class="tap" id="nmbtn" style="display:flex;align-items:center;gap:6px;text-align:left"><span class="sf" style="font-size:25px;font-weight:900">'+esc(P.name)+'</span><span style="color:var(--ink3)">'+ic(I.edit,16,2)+'</span></button><div class="lb" style="margin-top:2px">'+(STATS.first?fmtDate(STATS.first).slice(0,4)+' 年開始踏查':'還沒有踏查紀錄')+'</div></div></div>'
+  +'<div class="cd" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding:14px 0;row-gap:14px">'
+  +[[PEAKS.filter(function(p){return STAMPS[p.n]}).length,'百岳'],[XPEAKS.filter(function(p){return STAMPS[p.n]}).length,'小百岳'],[STATS.area<10?STATS.area.toFixed(1):num(STATS.area),'踏查 km²'],[STATS.pct<1?STATS.pct.toFixed(2)+'%':STATS.pct.toFixed(1)+'%','全台踏查'],[STATS.dist<100000?(STATS.dist/1000).toFixed(1):num(STATS.dist/1000),'累積 km'],[num(STATS.gain),'累積爬升 m']].map(function(v,i){return '<div style="text-align:center;'+(i%3?'border-left:1px solid var(--line)':'')+'"><div style="font-size:19px;font-weight:700">'+v[0]+'</div><div class="lb" style="font-size:11.5px">'+v[1]+'</div></div>'}).join('')+'</div>'
+  +'<div class="sec">稱號</div><div class="cd" style="padding:14px 16px"><div style="display:flex;flex-wrap:wrap;gap:8px">'+(on.length?on.map(function(t){return '<span class="sf" style="font-size:13.5px;font-weight:700;padding:5px 10px;border-radius:8px;border:1.6px solid '+t.c+';color:'+t.c+'">'+t.n+'</span>'}).join(''):'')+next.map(function(t){return '<span style="font-size:13px;padding:5px 10px;border-radius:8px;border:1.5px dashed var(--ink3);color:var(--ink2)">'+t.n+(t.need?'・'+t.need:'')+'</span>'}).join('')+'</div></div>'
+  +'<div class="sec">我的軌跡</div><div class="cd" style="overflow:hidden">'+(TRACKS.length?TRACKS.slice(0,30).map(function(t){return '<button class="row tap" data-track="'+t.id+'" style="width:100%;text-align:left"><span style="width:34px;height:34px;border-radius:10px;background:rgba(47,93,124,.1);color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none">'+ic(I.trail,18)+'</span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.name)+'</div><div class="lb">'+fmtDate(t.date)+'・'+fmtKm(t.dist)+' km'+(t.gain?'・爬升 '+num(t.gain)+' m':'')+(t.src==='gpx'?'・匯入':'')+'</div></div><span class="chev">'+ic(I.chev,16,2.2)+'</span></button>'}).join(''):'<div style="padding:18px 16px;line-height:1.6;font-size:14px">還沒有軌跡。按下方紅色按鈕開始記錄，或匯入過去的 GPX 檔，地圖上的迷霧就會解開。</div>')+'</div>'
+  +'<div class="sec">資料</div><div class="cd" style="overflow:hidden">'
+  +'<button class="row tap" id="mgpx" style="width:100%;text-align:left"><span style="color:var(--ink2)">'+ic(I.up,19)+'</span><span style="flex:1">匯入 GPX 軌跡</span><span class="chev">'+ic(I.chev,16,2.2)+'</span></button>'
+  +'<button class="row tap" id="mexp" style="width:100%;text-align:left"><span style="color:var(--ink2)">'+ic(I.dl,19)+'</span><span style="flex:1">匯出備份</span><span class="lb">印章、軌跡、設定</span></button>'
+  +'<button class="row tap" id="mimp" style="width:100%;text-align:left"><span style="color:var(--ink2)">'+ic(I.up,19)+'</span><span style="flex:1">從備份還原</span><span class="chev">'+ic(I.chev,16,2.2)+'</span></button>'
+  +'<button class="row tap" id="mcache" style="width:100%;text-align:left"><span style="color:var(--ink2)">'+ic(I.map,19)+'</span><span style="flex:1">離線地圖快取</span><span class="lb" id="cachen">計算中…</span></button></div>'
+  +'<div class="sec">社群</div><div class="cd" style="overflow:hidden"><div class="row" style="opacity:.75"><span style="color:var(--ink2)">'+ic(I.users,19)+'</span><div style="flex:1"><div style="font-size:15px">好友與排行榜</div><div class="lb">需要雲端帳號，會在下一個階段開放</div></div><span class="ch" style="background:rgba(127,115,98,.14);color:var(--ink2)">即將推出</span></div></div>'
+  +'<div class="sec">隱私與資料來源</div><div class="cd" style="padding:14px 16px;font-size:13.5px;line-height:1.7;color:var(--ink2)">軌跡、印章與頭像都只存在這支手機的瀏覽器裡，不會上傳。清除瀏覽器資料前，請先匯出備份。<br><br>地形：Mapzen Terrain Tiles（AWS 開放資料）<br>步道、其他山頭：© OpenStreetMap 貢獻者（ODbL）<br>百岳、小百岳座標：baiyue.5164.at；百岳排名與海拔：維基百科</div>'
+  +'<button class="tap" id="mreset" style="width:100%;height:46px;margin-top:14px;color:var(--seal);font-weight:500">清除所有資料</button><div class="lb" style="text-align:center;margin-top:4px">島嶼山行 v1</div>';
+ var sc=$('#mes'),y=sc.scrollTop;sc.innerHTML=h;sc.scrollTop=y;
+ if(window.caches)caches.open('isle-dem').then(function(c){return c.keys()}).then(function(k){var e=$('#cachen');if(e)e.textContent=k.length?k.length+' 張圖磚・約 '+Math.max(1,Math.round(k.length*.045))+' MB':'尚未下載'}).catch(function(){var e=$('#cachen');if(e)e.textContent='—'});
+ else{var e=$('#cachen');if(e)e.textContent='—'}
+ $('#me-av').innerHTML=avatarSVG(P.av,44);
+}
+function openTrack(id){
+ var t=TRACKS.find(function(x){return x.id==id});if(!t)return;
+ openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700;color:var(--blue)">'+(t.src==='gpx'?'匯入的軌跡':'我的記錄')+'</div><h2 class="sf" style="margin:2px 0 0;font-size:24px;font-weight:900">'+esc(t.name)+'</h2><div class="lb" style="font-size:13.5px;margin-top:2px">'+fmtDate(t.date)+'</div></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center"><div class="cd" style="padding:10px 4px"><div style="font-size:18px;font-weight:700">'+fmtKm(t.dist)+'</div><div class="lb">公里</div></div><div class="cd" style="padding:10px 4px"><div style="font-size:18px;font-weight:700">'+num(t.gain||0)+'</div><div class="lb">爬升 m</div></div><div class="cd" style="padding:10px 4px"><div style="font-size:18px;font-weight:700">'+(t.dur?fmtDur(t.dur):'—')+'</div><div class="lb">時間</div></div></div>'
+  +(t.stamps&&t.stamps.length?'<div style="margin-top:12px;font-size:14px">這趟蓋到：'+t.stamps.map(function(n){return '<button class="tap" data-peak="'+esc(n)+'" style="color:var(--blue);font-weight:500">'+esc(n)+'</button>'}).join('、')+'</div>':'')
+  +'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px"><button class="btn s tap" data-ren="'+t.id+'">'+ic(I.edit,18)+'重新命名</button><button class="btn s tap" data-del="'+t.id+'" style="color:var(--seal)">'+ic(I.trash,18)+'刪除</button></div>','track');
+ if(VIEW!=='map')show('map');setTimeout(function(){fitTrack(t)},60);
+}
+// ===== 頭像 =====
+var AVC=['#B23A2E','#2E4A7D','#2D6A4F','#1F6F78','#5B3C88','#3B3A36','#8A5A2B','#4B6B2E','#C0602A'],AVF=['chop','hex','stars','oct','scallop','jag','ring','shield','arch'];
+var avDraft=null,avTab='animal';
+function openAvatar(){avDraft=JSON.parse(JSON.stringify(profile().av));avTab=avDraft.t==='photo'?'photo':avDraft.t==='seal'?'seal':avDraft.t==='stamp'?'stamp':'animal';renderAvatar()}
+function renderAvatar(){
+ var a=avDraft,body='';
+ if(avTab==='animal')body='<div class="avg">'+Object.keys(ANIMALS).map(function(k){return '<button class="tap'+(a.t==='animal'&&a.k===k?' on':'')+'" data-ava="'+k+'" aria-label="'+ANIMALS[k].n+'" style="flex-direction:column;gap:4px;padding:8px 0 6px;aspect-ratio:auto"><span class="av" style="width:56px;height:56px">'+avatarSVG({t:'animal',k:k},56)+'</span><span style="font-size:11.5px">'+ANIMALS[k].n+'</span></button>'}).join('')+'</div>';
+ else if(avTab==='seal'){if(a.t!=='seal'){a.t='seal';a.ch=a.ch||(profile().name||'山').slice(0,1);a.c=a.c||AVC[0];a.f=a.f||'chop'}
+  body='<label class="lb">印章上的字（1–2 字）</label><input class="field" id="avch" maxlength="2" value="'+esc(a.ch||'')+'" style="margin-top:6px">'
+   +'<div class="lb" style="margin-top:14px">印泥顏色</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+AVC.map(function(c){return '<button class="tap" data-avc="'+c+'" aria-label="顏色" style="width:34px;height:34px;border-radius:17px;background:'+c+';box-shadow:'+(a.c===c?'0 0 0 3px var(--card),0 0 0 5px '+c:'none')+'"></button>'}).join('')+'</div>'
+   +'<div class="lb" style="margin-top:14px">外框</div><div class="avg" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px">'+AVF.map(function(f){return '<button class="tap'+(a.f===f?' on':'')+'" data-avf="'+f+'" aria-label="外框"><svg width="40" height="40" viewBox="0 0 86 86" aria-hidden="true">'+frame(f,a.c)+'</svg></button>'}).join('')+'</div>'}
+ else if(avTab==='stamp'){var got=PEAKS.concat(XPEAKS).filter(function(p){return STAMPS[p.n]&&p.b});
+  body=got.length?'<div class="avg">'+got.map(function(p){return '<button class="tap'+(a.t==='stamp'&&a.p===p.n?' on':'')+'" data-avp="'+esc(p.n)+'" aria-label="'+esc(p.n)+'"><span class="av" style="width:58px;height:58px">'+avatarSVG({t:'stamp',p:p.n},58)+'</span></button>'}).join('')+'</div>':'<div style="padding:24px 8px;text-align:center;line-height:1.7"><div class="sf" style="font-size:17px;font-weight:900">還沒有百岳印章</div><div class="lb" style="font-size:14px">登頂百岳後，那枚印章就能當成頭像。</div></div>'}
+ else body='<div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0"><span class="av" style="width:110px;height:110px;background:var(--card2)">'+(a.t==='photo'?avatarSVG(a,110):ic('<circle cx="12" cy="10" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',54,1.4))+'</span><button class="btn s tap" id="avphoto" style="width:100%">'+ic(I.up,18)+(a.t==='photo'?'換一張照片':'選擇照片')+'</button><div class="lb" style="text-align:center">照片會裁成正方形，只存在這支手機裡。</div></div>';
+ modal('<div style="display:flex;align-items:center;gap:14px"><span class="av" style="width:64px;height:64px;box-shadow:0 0 0 1px var(--line)">'+avatarSVG(a,64)+'</span><div><h2 class="sf" style="margin:0;font-size:21px;font-weight:900">選擇頭像</h2><div class="lb">山林動物、印章字、你的百岳印章或照片</div></div></div>'
+  +'<div class="seg" style="margin-top:14px">'+[['animal','動物'],['seal','印章字'],['stamp','百岳印章'],['photo','照片']].map(function(t){return '<button class="'+(avTab===t[0]?'on':'')+'" data-avt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><div style="margin-top:14px;min-height:340px">'+body+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px"><button class="btn s tap" id="avno" style="flex:1">取消</button><button class="btn p tap" id="avok" style="flex:1">使用這個頭像</button></div>');
+}
+function photoToAvatar(f){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=c.height=320;var s=Math.min(im.width,im.height),x=c.getContext('2d');x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);avDraft={t:'photo',src:c.toDataURL('image/jpeg',.86)};renderAvatar()};im.onerror=function(){toast('這張圖片無法讀取')};im.src=r.result};r.readAsDataURL(f)}
+// ===== 備份 =====
+function exportBackup(){
+ idbAll('tracks').then(function(T){var data={app:'isle',v:1,at:Date.now(),stamps:STAMPS,want:WANT,profile:profile(),tracks:T};var b=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='島嶼山行備份-'+today().replace(/\//g,'')+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('備份檔已產生')});
+}
+function importBackup(f){
+ f.text().then(function(t){var d=JSON.parse(t);if(d.app!=='isle')throw 0;return confirmBox('從備份還原？','會加入備份裡的 '+Object.keys(d.stamps||{}).length+' 枚印章與 '+(d.tracks||[]).length+' 條軌跡，現有資料會保留。','還原').then(function(ok){if(!ok)return;Object.keys(d.stamps||{}).forEach(function(k){if(!STAMPS[k])STAMPS[k]=d.stamps[k]});Object.assign(WANT,d.want||{});if(d.profile)PROFILE=d.profile;saveKV('stamps',STAMPS);saveKV('want',WANT);saveKV('profile',PROFILE);
+  return Promise.all((d.tracks||[]).map(function(tr){return idbPut('tracks',tr.id,tr)})).then(loadTracks).then(function(){refreshMarkers();renderChips();renderMe();toast('已還原')})})}).catch(function(){toast('這不是島嶼山行的備份檔')});
+}
+// ===== 首次開啟 =====
+function firstRun(){
+ if(PROFILE)return;var P=editProfile();avDraft=P.av;
+ modal('<div style="text-align:center"><div style="display:flex;justify-content:center">'+'<img src="icon-192.png" alt="" width="84" height="84" style="border-radius:20px;box-shadow:0 6px 18px rgba(178,58,46,.25)">'+'</div><h2 class="sf" style="margin:10px 0 0;font-size:25px;font-weight:900;line-height:1.4">走過的地方<br>地圖才會畫出來</h2><div style="font-size:14.5px;line-height:1.75;color:var(--ink2);margin-top:8px">整座台灣都還在迷霧裡。帶著手機上山，<br>走過的路會解開迷霧，登頂就蓋下那座山的印章。</div></div>'
+  +'<label class="lb" style="display:block;margin-top:16px">怎麼稱呼你？</label><input class="field" id="fnm" maxlength="12" placeholder="山友" style="margin-top:6px">'
+  +'<div class="lb" style="margin-top:12px">選一個頭像（之後可以換）</div><div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px;padding:3px;justify-items:center">'+Object.keys(ANIMALS).map(function(k,i){return '<button class="av tap" data-fav="'+k+'" aria-label="'+ANIMALS[k].n+'" style="width:52px;height:52px;flex:none;box-shadow:'+(i===0?'0 0 0 3px var(--seal)':'0 0 0 1px var(--line)')+'">'+avatarSVG({t:'animal',k:k},52)+'</button>'}).join('')+'</div>'
+  +'<button class="btn p tap" id="fgo" style="width:100%;margin-top:18px">開始踏查</button>');
+ $('#fgo').onclick=function(){P.name=$('#fnm').value.trim()||'山友';P.av=avDraft;P.since=Date.now();PROFILE=P;saveKV('profile',P);closeModal();$('#me-av').innerHTML=avatarSVG(P.av,44)};
+}
+
+// ===== 事件 =====
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button,a,[data-peak]');if(!t)return;var d=t.dataset;
+ if(d.tab){show(d.tab);return}
+ if(d.f){MAP.filter=d.f;renderChips();haptic(5);req();placeLabels();if(d.f==='b'||d.f==='x')toast(d.f==='b'?'只顯示百岳':'只顯示小百岳・郊山',1400);return}
+ if(d.peak!=null&&!d.want&&!d.trails){closeModal();openPeak(d.peak);return}
+ if(d.grp){openGroup(d.grp);return}
+ if(d.q){$('#sq').value=d.q;pushRecent(d.q);renderSearch();return}
+ if(d.trail){var l=OSM.lines.find(function(x){return x.id==d.trail});if(l){closeSearch();openTrail(l);var p=l.p,m=Math.floor(p.length/4)*2;flyTo(y2lat(p[m+1]),x2lon(p[m]),Math.max(MAP.z,14))}return}
+ if(d.osm){var o=OSM.peaks.find(function(x){return x.id==d.osm});if(o){closeSearch();openOsmPeak(o);flyTo(o.la,o.lo,Math.max(MAP.z,13.5))}return}
+ if(d.want){if(WANT[d.want])delete WANT[d.want];else{WANT[d.want]=Date.now();toast('已加入想去清單')}saveKV('want',WANT);haptic(8);openPeak(d.want,false);renderChips();return}
+ if(d.trails){var p=PEAK_BY[d.trails];closeSheet();MAP.trails=true;flyTo(p.la,p.lo,13.4,function(){osmMaybeLoad()});toast('載入附近的登山步道…',1800);return}
+ if(d.copy){(navigator.clipboard?navigator.clipboard.writeText(d.copy):Promise.reject()).then(function(){toast('已複製座標 '+d.copy)},function(){toast(d.copy)});return}
+ if(d.tog){if(d.tog==='fog')MAP.fog=!MAP.fog;if(d.tog==='trails'){MAP.trails=!MAP.trails;if(MAP.trails)osmMaybeLoad()}if(d.tog==='tilt')setTilt(!MAP.tilt);saveKV('layers',{fog:MAP.fog,trails:MAP.trails});t.querySelector('.sw').classList.toggle('on');req();zoomHint();return}
+ if(d.lk){LS.kind=d.lk;LS.grp='all';if(d.lk==='x'&&LS.sort==='r')LS.sort='r';saveKV('ls',LS);renderList();return}
+ if(d.lg){LS.grp=d.lg;saveKV('ls',LS);renderList();return}
+ if(d.ls){LS.st=d.ls;saveKV('ls',LS);renderList();return}
+ if(d.so){LS.sort=d.so;saveKV('ls',LS);if(d.so==='d'&&!GEO.pos)locateQuiet();renderList();return}
+ if(d.sv){SV=d.sv;saveKV('sv',SV);renderStamps();$('#stamps').scrollTop=0;return}
+ if(d.track){openTrack(d.track);return}
+ if(d.ren){var tr=TRACKS.find(function(x){return x.id==d.ren});modal('<h2 class="sf" style="margin:0;font-size:21px;font-weight:900">重新命名</h2><input class="field" id="rn2" maxlength="24" value="'+esc(tr.name)+'" style="margin-top:12px"><div style="display:flex;gap:10px;margin-top:16px"><button class="btn s tap" id="rnn" style="flex:1">取消</button><button class="btn p tap" id="rny" style="flex:1">儲存</button></div>');$('#rnn').onclick=closeModal;$('#rny').onclick=function(){tr.name=$('#rn2').value.trim()||tr.name;idbPut('tracks',tr.id,tr).then(loadTracks);closeModal();openTrack(tr.id)};return}
+ if(d.del){confirmBox('刪除這條軌跡？','地圖上這段路會重新被迷霧覆蓋。已經蓋的印章會保留。','刪除',true).then(function(ok){if(ok)idbDel('tracks',+d.del).then(function(){closeSheet();loadTracks();toast('已刪除')})});return}
+ if(d.ava){avDraft={t:'animal',k:d.ava};renderAvatar();return}
+ if(d.avt){avTab=d.avt;renderAvatar();return}
+ if(d.avc){avDraft.c=d.avc;renderAvatar();return}
+ if(d.avf){avDraft.f=d.avf;renderAvatar();return}
+ if(d.avp){avDraft={t:'stamp',p:d.avp};renderAvatar();return}
+ if(d.fav){avDraft={t:'animal',k:d.fav};$$('[data-fav]').forEach(function(b){b.style.boxShadow=b===t?'0 0 0 3px var(--seal)':'0 0 0 1px var(--line)'});return}
+ switch(t.id){
+  case 'b3d':setTilt(!MAP.tilt);haptic(6);toast(MAP.tilt?'3D 傾斜視角':'平面地圖',1200);break;
+  case 'bloc':locate();break;case 'blay':openLayers();break;
+  case 'dlarea':closeSheet();downloadArea();break;
+  case 'sclr':$('#sq').value='';$('#sq').focus();renderSearch();break;
+  case 'scancel':$('#sq').value='';closeSearch();break;
+  case 'rclr':RECENT=[];saveKV('recent',RECENT);renderSearch();break;
+  case 'me-av':show('me');break;
+  case 'sheetx':closeSheet();break;
+  case 'hudstop':stopRec();break;
+  case 'hudfollow':REC.follow=!REC.follow;t.classList.toggle('on',REC.follow);if(REC.follow&&GEO.pos)flyTo(GEO.pos.la,GEO.pos.lo,Math.max(MAP.z,14));break;
+  case 'avbtn':openAvatar();break;
+  case 'avno':closeModal();break;
+  case 'avok':if(avTab==='seal'){var ch=($('#avch')&&$('#avch').value.trim())||'山';avDraft.ch=ch}if(avTab==='photo'&&avDraft.t!=='photo'){toast('請先選一張照片');break}if(avTab==='stamp'&&avDraft.t!=='stamp'){toast('請先選一枚印章');break}var P=editProfile();P.av=avDraft;PROFILE=P;saveKV('profile',P);closeModal();renderMe();toast('頭像已更新');break;
+  case 'avphoto':$('#fphoto').click();break;
+  case 'nmbtn':modal('<h2 class="sf" style="margin:0;font-size:21px;font-weight:900">怎麼稱呼你？</h2><input class="field" id="nm2" maxlength="12" value="'+esc(profile().name)+'" style="margin-top:12px"><div style="display:flex;gap:10px;margin-top:16px"><button class="btn s tap" id="nmn" style="flex:1">取消</button><button class="btn p tap" id="nmy" style="flex:1">儲存</button></div>');$('#nmn').onclick=closeModal;$('#nmy').onclick=function(){var P=editProfile();P.name=$('#nm2').value.trim()||P.name;PROFILE=P;saveKV('profile',P);closeModal();renderMe()};setTimeout(function(){$('#nm2').focus()},50);break;
+  case 'mgpx':$('#fgpx').click();break;case 'mexp':exportBackup();break;case 'mimp':$('#fbak').click();break;
+  case 'mcache':confirmBox('清除離線地圖快取？','已下載的地形圖會刪除，需要時會重新下載。印章與軌跡不受影響。','清除',true).then(function(ok){if(ok&&window.caches)caches.delete('isle-dem').then(function(){toast('已清除');renderMe()})});break;
+  case 'mreset':confirmBox('清除所有資料？','印章、軌跡、頭像都會刪除且無法復原。建議先匯出備份。','全部清除',true).then(function(ok){if(!ok)return;['stamps','want','profile','recent','view','ls','sv','layers'].forEach(function(k){localStorage.removeItem('isle.'+k)});Promise.all([idbClear('tracks'),idbClear('osm')]).then(function(){location.reload()})});break;
+ }
+});
+document.addEventListener('input',function(e){if(e.target.id==='sq'){if(!$('#spanel').classList.contains('on'))openSearch();renderSearch()}if(e.target.id==='lq'){LS.q=e.target.value;renderList()}if(e.target.id==='avch'){avDraft.ch=e.target.value;var s=$('#modalc .av');if(s)s.innerHTML=avatarSVG(Object.assign({},avDraft,{ch:e.target.value||'山'}),64)}});
+$('#sq').addEventListener('focus',openSearch);
+$('#sq').addEventListener('keydown',function(e){if(e.key==='Enter'){var f=$('#sres .sr');if(f){pushRecent($('#sq').value.trim());f.click()}e.preventDefault()}if(e.key==='Escape'){$('#sq').value='';closeSearch()}});
+$('#sres').addEventListener('click',function(e){var b=e.target.closest('.sr');if(b&&$('#sq').value.trim())pushRecent($('#sq').value.trim())},true);
+$('#sres').addEventListener('touchstart',function(){$('#sq').blur()},{passive:true});
+$('#fgpx').addEventListener('change',function(e){if(e.target.files.length)importGPX(e.target.files);e.target.value=''});
+$('#fbak').addEventListener('change',function(e){if(e.target.files[0])importBackup(e.target.files[0]);e.target.value=''});
+$('#fphoto').addEventListener('change',function(e){if(e.target.files[0])photoToAvatar(e.target.files[0]);e.target.value=''});
+$('#modal').addEventListener('click',function(e){if(e.target.id==='modal'&&!$('#fgo'))closeModal()});
+function locateQuiet(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){setPos(p);if(VIEW==='list')renderList()},function(){toast('需要定位權限才能依距離排序')},{timeout:12000,maximumAge:60000})}
+// sheet drag-to-close
+(function(){var s=$('#sheet'),y0=null,dy=0,t0=0;
+ function down(e){if(!e.target.closest('.grab')&&!(e.target.closest('#sheetc')&&$('#sheetc').scrollTop<=0&&e.target.closest('h2,.lb,svg')))return;y0=e.clientY;t0=Date.now();dy=0;s.style.transition='none'}
+ s.addEventListener('pointerdown',down);
+ window.addEventListener('pointermove',function(e){if(y0==null)return;dy=Math.max(0,e.clientY-y0);s.style.transform='translateY('+dy+'px)'});
+ window.addEventListener('pointerup',function(){if(y0==null)return;s.style.transition='';var v=dy/(Date.now()-t0);if(dy>110||v>.6)closeSheet();else s.style.transform='';y0=null});
+})();
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#modal').classList.contains('on')&&!$('#fgo'))closeModal();else closeSheet()}});
+
+// ===== 啟動 =====
+(function init(){
+ var ly=loadKV('layers',null);if(ly){MAP.fog=ly.fog!==false;MAP.trails=ly.trails!==false}
+ MAP.filter='all';
+ ['#mapv','#stage','#app'].forEach(function(s){var e=$(s);e.addEventListener('scroll',function(){if(e.scrollTop||e.scrollLeft){e.scrollTop=0;e.scrollLeft=0}})});
+ mapInit();renderChips();updateScale();zoomHint();
+ $('#me-av').innerHTML=avatarSVG(profile().av,44);
+ loadTracks();
+ setTimeout(firstRun,350);
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});
+ window.addEventListener('online',function(){toast('已恢復連線')});window.addEventListener('offline',function(){toast('目前離線，會使用已下載的地圖')});
+})();
+
+}
+</script>
+</body>
+</html>
