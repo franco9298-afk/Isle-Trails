@@ -2388,8 +2388,8 @@ var SIM_SKY_FS='precision highp float;varying vec2 vQ;uniform mat4 uInv;uniform 
  +'if(r.y<0.)c=uHz;gl_FragColor=vec4(c,1.);}';
 var SIM_RB_VS='attribute vec3 aP;attribute vec2 aD;uniform mat4 uM;uniform float uEx;varying float vD;varying float vS;varying vec3 vW;void main(){vec3 p=vec3(aP.x,aP.y*uEx,aP.z);vD=aD.x;vS=aD.y;vW=p;gl_Position=uM*vec4(p,1.);}';
 var SIM_RB_FS='precision highp float;varying float vD;varying float vS;varying vec3 vW;uniform float uS,uDay,uFog,uDash,uA;uniform vec3 uCam,uHz;'
- +'void main(){bool done=vD<uS;vec3 c=done?vec3(.74,.22,.16):vec3(.98,.91,.74);if(!done&&uDash>0.&&mod(vD,uDash)>uDash*.6)c=vec3(.99,.97,.90);'
- +'float a=smoothstep(1.,.4,abs(vS))*(done?.7:.88)*uA;float dist=length(vW-uCam);float f=1.-exp(-pow(dist/uFog,2.));gl_FragColor=vec4(mix(c*max(uDay,.62),uHz,f*.75),a);}';
+ +'void main(){bool done=vD<uS;vec3 c=done?vec3(.80,.24,.17):vec3(1.,.96,.86);if(!done&&uDash>0.&&mod(vD,uDash)>uDash*.6)c=vec3(.99,.97,.90);'
+ +'float a=smoothstep(1.,.35,abs(vS))*(done?.72:.5)*uA;float dist=length(vW-uCam);float f=1.-exp(-pow(dist/uFog,2.));gl_FragColor=vec4(mix(c*max(uDay,.62),uHz,f*.75),a);}';
 
 function simProg(gl,vs,fs){function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
  var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
@@ -2468,12 +2468,12 @@ function simLoadImg(S){var g=S.g,I=g.img,tok=S.token;if(IN_PREVIEW){S.imgState='
   if(!c){S.imgState='fail';simStatus('');simNotes();return}
   S.imgTex=simTex(S.gl,c,true);S.imgState='ok';simStatus('');simNotes();simFrame()})}
 // 近處高解析航照：以山友為中心約 4.5 公里，隨移動更新
-function simDetail(S){if(S.imgState!=='ok'||S.view==='over'||S.detLoading)return;var me=simAt(S.s);
- if(S.det&&Math.hypot(me[0]-S.det.cx,me[1]-S.det.cz)<1300)return;
- var g=S.g,ll=g.toLL(me[0],me[1]),z=16,n=Math.pow(2,z),cx=Math.floor(lon2x(ll[1])*n),cy=Math.floor(lat2y(ll[0])*n),X0=cx-3,Y0=cy-3,tok=S.token;
+function simDetail(S){if(S.imgState!=='ok'||S.view==='over'||S.detLoading)return;var me=simAt(S.s),z=S.view==='drone'?16:17,half=z===17?1200:2400;
+ if(S.det&&S.det.z===z&&Math.hypot(me[0]-S.det.cx,me[1]-S.det.cz)<half*.45)return;
+ var g=S.g,ll=g.toLL(me[0],me[1]),n=Math.pow(2,z),cx=Math.floor(lon2x(ll[1])*n),cy=Math.floor(lat2y(ll[0])*n),X0=cx-3,Y0=cy-3,tok=S.token;
  S.detLoading=true;simImgTiles(z,X0,Y0,8,8,null,tok).then(function(c){if(!SIM||SIM.token!==tok)return;S.detLoading=false;if(!c)return;
   var a=g.toXZ(y2lat(Y0/n),x2lon(X0/n)),b=g.toXZ(y2lat((Y0+8)/n),x2lon((X0+8)/n));
-  if(S.det&&S.det.tex)S.gl.deleteTexture(S.det.tex);S.det={cx:me[0],cz:me[1],tex:simTex(S.gl,c,false),r:[a[0],a[1],1/(b[0]-a[0]),1/(b[1]-a[1])]};simFrame()})}
+  if(S.det&&S.det.tex)S.gl.deleteTexture(S.det.tex);S.det={z:z,cx:me[0],cz:me[1],tex:simTex(S.gl,c,true),r:[a[0],a[1],1/(b[0]-a[0]),1/(b[1]-a[1])]};simFrame()})}
 // 近處細網格地形：以山友為中心 4 公里，約 16 公尺一格
 function simInner(S){var g=S.g;if(!g.demH||S.view==='over')return;var me=simAt(S.s);
  if(S.inner&&Math.hypot(me[0]-S.inner.cx,me[1]-S.inner.cz)<1100)return;
@@ -2613,7 +2613,7 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  if(inn){gl.uniform1f(pt.u.uHoleOn,0);drawMesh(inn.vb,inn.ib,inn.nI,gl.UNSIGNED_SHORT)}
  gl.disableVertexAttribArray(a1);gl.disableVertexAttribArray(a2);gl.disableVertexAttribArray(a3);gl.disable(gl.CULL_FACE);
  // 路線
- var rw={fp:.45,tp:1,drone:5,over:Math.max(9,S.g.ext/420)}[S.view],lift={fp:.3,tp:.5,drone:2.5,over:5}[S.view];if(S.rbW!==rw)simRibbon(S,rw,lift);
+ var rw={fp:.35,tp:.7,drone:2.6,over:Math.max(7,S.g.ext/560)}[S.view],lift={fp:.3,tp:.5,drone:2.5,over:5}[S.view];if(S.rbW!==rw)simRibbon(S,rw,lift);
  var pr=S.pR;gl.useProgram(pr.p);gl.bindBuffer(gl.ARRAY_BUFFER,S.rb);var b1=gl.getAttribLocation(pr.p,'aP'),b2=gl.getAttribLocation(pr.p,'aD');gl.enableVertexAttribArray(b1);gl.enableVertexAttribArray(b2);
  gl.vertexAttribPointer(b1,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(b2,2,gl.FLOAT,false,20,12);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  gl.uniformMatrix4fv(pr.u.uM,false,M);gl.uniform1f(pr.u.uEx,C.ex);gl.uniform1f(pr.u.uS,S.s);gl.uniform1f(pr.u.uDay,L.day);gl.uniform1f(pr.u.uFog,C.fog);gl.uniform1f(pr.u.uDash,{fp:0,tp:0,drone:60,over:Math.max(160,S.g.ext/70)}[S.view]);gl.uniform3fv(pr.u.uCam,C.eye);gl.uniform3fv(pr.u.uHz,L.hz);gl.uniform1f(pr.u.uA,S.view==='fp'?.55:1);
