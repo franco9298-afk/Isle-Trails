@@ -231,13 +231,25 @@ def build_route(r):
             g = [p for p in el['geometry'] if p]
             if g: named.append((nm, (sum(p['lon'] for p in g) / len(g), sum(p['lat'] for p in g) / len(g)), t))
     wps, notes = [], []
-    for w in r['wp']:
+    W = r['wp']
+    for i, w in enumerate(W):
         p = (w['lon'], w['lat']); src = 'peak' if not w.get('a') else 'approx'
         cands = []
         for n, c, t in named:
             if not kind_ok(w, t) or not name_match(w['n'], n): continue
             d = hav(p, c); exact = norm(n) == norm(w['n'])
-            if d <= SNAP_NAME_M and (exact or d <= 800): cands.append((not exact, d, n, c))
+            if d > SNAP_NAME_M or not (exact or d <= 800): continue
+            # 直線距離不可能比步道里程長：和前後航點對不上的同名地點不採用
+            bad = False
+            if i > 0:
+                q = (wps[-1]['lon'], wps[-1]['lat']); exp = max(0, w.get('k', 0) - W[i - 1].get('k', 0)) * 1000
+                if exp and hav(q, c) > exp * 1.15 + (300 if wps[-1]['src'] in ('osm', 'peak') else 1200): bad = True
+            if i + 1 < len(W):
+                q = (W[i + 1]['lon'], W[i + 1]['lat']); exp = max(0, W[i + 1].get('k', 0) - w.get('k', 0)) * 1000
+                if exp and hav(q, c) > exp * 1.15 + (300 if not W[i + 1].get('a') else 1200): bad = True
+            if bad:
+                notes.append(f"{w['n']}：OSM 上的「{n}」和前後航點的距離對不上，未採用"); continue
+            cands.append((not exact, d, n, c))
         if cands:
             _, d, n, c = min(cands); p = c; src = 'osm'
             if d > 150: notes.append(f"{w['n']} 依 OSM「{n}」校正 {round(d)} 公尺")
@@ -256,7 +268,14 @@ def build_route(r):
     for ai, (i, cand) in enumerate(anchors):
         w = wps[i]; p = (w['lon'], w['lat'])
         if cur is None:
-            if cand: cur = cand[0][0]; line.append(p); line.append(coord[cur])
+            if cand:
+                cur = cand[0][0]
+                if ai + 1 < len(anchors) and anchors[ai + 1][1]:
+                    nxt = set(n for n, _ in anchors[ai + 1][1])
+                    for n0, _ in cand[:20]:
+                        dist0, _ = dijkstra_all(adj, n0)
+                        if nxt & set(dist0): cur = n0; break
+                line.append(p); line.append(coord[cur])
             else: line.append(p)
             continue
         if not cand:
@@ -310,6 +329,11 @@ def build_route(r):
     else:
         notes.append('地形資料下載失敗，剖面改用航點海拔')
     for w in wps: w.pop('t', None)
+    off_km = W[-1].get('k') or 0
+    ratio = (acc / 1000) / off_km if off_km else 1
+    if off_km and (ratio > 1.3 or ratio < .7):
+        notes.append(f"校正後長度 {acc/1000:.1f} 公里和官方 {off_km} 公里差太多，暫不採用，待人工確認")
+        gaps.append(-1)
     return {'v': 2, 'id': r['id'], 'ok': not gaps, 'gaps': gaps, 'wp': wps, 'km': round(acc / 1000, 2),
             'gain': round(gain) if prof else None, 'loss': round(loss) if prof else None,
             'line': [[round(p[0], 6), round(p[1], 6)] for p in simplify(line)], 'prof': prof, 'notes': notes}
