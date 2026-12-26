@@ -1,0 +1,29 @@
+name: 路線資料除錯（檢查用）
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: '路線代號，以空白分隔'
+        default: 'yushan-main nanhu jiaming'
+permissions:
+  contents: write
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium requests
+      - run: python3 tools/osm_local.py
+        env:
+          ROUTES_CACHE: /tmp/osm
+      - name: 指定路線的 OSM 範圍資料存到 qa-shots 分支
+        run: |
+          mkdir -p /tmp/keep && for r in ${{ github.event.inputs.routes }}; do gzip -c /tmp/osm/$r.json > /tmp/keep/$r.json.gz; done
+          git config user.name "isle-trails-bot" && git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin qa-shots >/dev/null; then git fetch -q origin qa-shots && git checkout -q qa-shots; else git checkout -q --orphan qa-shots && git rm -rfq . ; fi
+          mkdir -p osm && cp /tmp/keep/* osm/ && git add osm
+          git commit -qm "OSM 範圍資料 $(date +%F_%H%M)" && git push -q origin qa-shots
