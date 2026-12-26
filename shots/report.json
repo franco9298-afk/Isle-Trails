@@ -1,35 +1,46 @@
 {
- "yushan-main": {
-  "img": "ok",
-  "dem": true,
-  "local": false,
-  "demZ": 13,
-  "imgZ": 16,
-  "built": false,
-  "cell": 16,
-  "note": "步道位置為概略連線，校正後會沿實際步道。",
-  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
- },
  "xue-main": {
   "img": "ok",
   "dem": true,
   "local": false,
   "demZ": 13,
   "imgZ": 15,
-  "built": false,
-  "cell": 24,
-  "note": "步道位置為概略連線，校正後會沿實際步道。",
+  "built": true,
+  "cell": 22,
+  "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
- "nanhu": {
+ "yushan-main": {
   "img": "ok",
   "dem": true,
   "local": false,
   "demZ": 13,
   "imgZ": 15,
-  "built": false,
-  "cell": 22,
-  "note": "步道位置為概略連線，校正後會沿實際步道。",
+  "built": true,
+  "cell": 18,
+  "note": "",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "jiaming": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 16,
+  "built": true,
+  "cell": 18,
+  "note": "",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "wuling4": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 15,
+  "built": true,
+  "cell": 25,
+  "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
  "_errors": []
