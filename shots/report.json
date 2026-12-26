@@ -1,15 +1,4 @@
 {
- "xue-main": {
-  "img": "ok",
-  "dem": true,
-  "local": false,
-  "demZ": 13,
-  "imgZ": 15,
-  "built": false,
-  "cell": 24,
-  "note": "步道位置為概略連線，校正後會沿實際步道。",
-  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
- },
  "yushan-main": {
   "img": "ok",
   "dem": true,
@@ -21,14 +10,25 @@
   "note": "步道位置為概略連線，校正後會沿實際步道。",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
- "hehuan-north": {
+ "xue-main": {
   "img": "ok",
   "dem": true,
   "local": false,
   "demZ": 13,
-  "imgZ": 16,
+  "imgZ": 15,
   "built": false,
-  "cell": 15,
+  "cell": 24,
+  "note": "步道位置為概略連線，校正後會沿實際步道。",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "nanhu": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 15,
+  "built": false,
+  "cell": 22,
   "note": "步道位置為概略連線，校正後會沿實際步道。",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
