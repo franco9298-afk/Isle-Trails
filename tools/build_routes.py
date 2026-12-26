@@ -29,11 +29,11 @@ def hav(a, b):
 
 def post(q):
     last = None
-    for attempt in range(3):
+    for attempt in range(2):
         for url in MIRRORS:
             try:
                 req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': q}).encode(), headers=UA)
-                with urllib.request.urlopen(req, timeout=240) as r:
+                with urllib.request.urlopen(req, timeout=150) as r:
                     return json.load(r)
             except Exception as e:
                 last = e; print('  retry', url, e, file=sys.stderr); time.sleep(5 + attempt * 10)
@@ -42,10 +42,10 @@ def post(q):
 def query(bb):
     return ('[out:json][timeout:180];('
             f'way["highway"~"path|footway|steps|track|bridleway|unclassified|service"]({bb});'
-            f'node["name"]["natural"~"peak|spring|saddle"]({bb});'
-            f'node["name"]["tourism"~"alpine_hut|wilderness_hut|camp_site|viewpoint"]({bb});'
-            f'node["name"]["amenity"="shelter"]({bb});node["name"]["highway"="trailhead"]({bb});'
-            f'node["name"]["water"]({bb});node["name"]["natural"="water"]({bb});way["name"]["natural"="water"]({bb});'
+            f'nwr["name"]["natural"~"peak|spring|saddle|water|cliff"]({bb});'
+            f'nwr["name"]["tourism"~"alpine_hut|wilderness_hut|camp_site|viewpoint|information"]({bb});'
+            f'nwr["name"]["amenity"~"shelter|parking"]({bb});nwr["name"]["building"~"hut|cabin"]({bb});'
+            f'node["name"]["highway"="trailhead"]({bb});nwr["name"]["water"]({bb});'
             ');out geom qt;')
 
 def norm(s):
@@ -137,75 +137,158 @@ def simplify(pts, tol=3.0):
         if best > tol: keep[bi] = True; st += [(a, bi), (bi, b)]
     return [p for p, f in zip(pts, keep) if f]
 
+CACHE = os.environ.get('ROUTES_CACHE', 'osm_cache')
+SNAP_ANCHOR_M = 1200   # 已用名稱校正的航點，最多往外找多遠的步道
+SNAP_APPROX_M = 300    # 概略位置的航點，離步道這麼近才當成必經點
+
+def fetch_osm(r, bb):
+    f = os.path.join(CACHE, r['id'] + '.json')
+    if os.path.exists(f):
+        try:
+            j = json.load(open(f, encoding='utf-8'))
+            if j.get('bb') == bb: return j['elements']
+        except Exception: pass
+    els = post(query(bb)).get('elements', [])
+    os.makedirs(CACHE, exist_ok=True)
+    json.dump({'bb': bb, 'elements': els}, open(f, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    return els
+
+def kind_ok(w, t):
+    """名稱一樣還要種類合理：山頂只配山頂，山屋配山屋/避難所/營地。"""
+    wt = w.get('t')
+    if wt == 'peak': return t.get('natural') == 'peak'
+    if t.get('natural') == 'peak': return False
+    return True
+
+def dijkstra_all(adj, s, limit=None):
+    dist, prev, pq = {s: 0}, {}, [(0, s)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist.get(u, 1e18): continue
+        if limit and d > limit: break
+        for v, w in adj.get(u, ()):
+            nd = d + w
+            if nd < dist.get(v, 1e18): dist[v] = nd; prev[v] = u; heapq.heappush(pq, (nd, v))
+    return dist, prev
+
+def near_nodes(coord, adj, p, radius, k=40):
+    c = math.cos(math.radians(p[1])); r2 = (radius / 111320) ** 2; out = []
+    for n, q in coord.items():
+        if n not in adj: continue
+        d2 = ((q[0] - p[0]) * c) ** 2 + (q[1] - p[1]) ** 2
+        if d2 <= r2: out.append((d2, n))
+    out.sort(); return [(n, hav(coord[n], p)) for _, n in out[:k]]
+
+def proj_on_line(line, p):
+    """點到折線的最近點：回傳（最近點、距離公尺、沿線公尺）。"""
+    best = (None, 1e18, 0); acc = 0.0
+    c = math.cos(math.radians(p[1])) * 111320
+    for j in range(len(line) - 1):
+        a, b = line[j], line[j + 1]
+        ax, ay, bx, by, px, py = a[0] * c, a[1] * 110540, b[0] * c, b[1] * 110540, p[0] * c, p[1] * 110540
+        dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy
+        u = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) if L2 else 0
+        qx, qy = ax + dx * u, ay + dy * u; d = math.hypot(px - qx, py - qy); L = math.sqrt(L2)
+        if d < best[1]: best = ((qx / c, qy / 110540), d, acc + L * u)
+        acc += L
+    return best
+
 def build_route(r):
     lons = [w['lon'] for w in r['wp']]; lats = [w['lat'] for w in r['wp']]
     pad = .03
     bb = f'{min(lats)-pad:.5f},{min(lons)-pad:.5f},{max(lats)+pad:.5f},{max(lons)+pad:.5f}'
-    els = post(query(bb)).get('elements', [])
+    els = fetch_osm(r, bb)
     named = []
     for el in els:
         t = el.get('tags') or {}
-        if 'name' not in t or 'highway' in t: continue
-        if el['type'] == 'node': named.append((t.get('name:zh') or t['name'], (el['lon'], el['lat']), t))
+        if 'name' not in t or ('highway' in t and t.get('highway') != 'trailhead'): continue
+        nm = t.get('name:zh') or t['name']
+        if el['type'] == 'node': named.append((nm, (el['lon'], el['lat']), t))
+        elif el.get('center'): named.append((nm, (el['center']['lon'], el['center']['lat']), t))
         elif el.get('geometry'):
-            g = [p for p in el['geometry'] if p]; named.append((t.get('name:zh') or t['name'], (sum(p['lon'] for p in g) / len(g), sum(p['lat'] for p in g) / len(g)), t))
+            g = [p for p in el['geometry'] if p]
+            if g: named.append((nm, (sum(p['lon'] for p in g) / len(g), sum(p['lat'] for p in g) / len(g)), t))
     wps, notes = [], []
     for w in r['wp']:
         p = (w['lon'], w['lat']); src = 'peak' if not w.get('a') else 'approx'
-        is_peak = w.get('t') == 'peak'
-        cands = [(norm(n) != norm(w['n']), hav(p, c), n, c) for n, c, t in named
-                 if name_match(w['n'], n) and (t.get('natural') == 'peak') == is_peak]
-        cands = [c for c in cands if c[1] <= SNAP_NAME_M]
+        cands = []
+        for n, c, t in named:
+            if not kind_ok(w, t) or not name_match(w['n'], n): continue
+            d = hav(p, c); exact = norm(n) == norm(w['n'])
+            if d <= SNAP_NAME_M and (exact or d <= 800): cands.append((not exact, d, n, c))
         if cands:
             _, d, n, c = min(cands); p = c; src = 'osm'
             if d > 150: notes.append(f"{w['n']} 依 OSM「{n}」校正 {round(d)} 公尺")
-        elif w.get('a'): notes.append(f"{w['n']} 在 OSM 找不到同名地點，仍為概略位置")
-        wps.append({'n': w['n'], 'lon': round(p[0], 6), 'lat': round(p[1], 6), 'src': src})
+        wps.append({'n': w['n'], 'lon': round(p[0], 6), 'lat': round(p[1], 6), 'src': src, 't': w.get('t')})
     adj, coord = build_graph(els)
-    line, gaps, seg_km = [], [], []
-    snapped = []
+    # 必經點：名稱校正過的、山頂、或離步道很近的；其他概略航點事後投影到路線上
+    anchors = []
+    for i, w in enumerate(wps):
+        p = (w['lon'], w['lat'])
+        rad = SNAP_ANCHOR_M if w['src'] in ('osm', 'peak') else SNAP_APPROX_M
+        cand = near_nodes(coord, adj, p, rad)
+        if cand or i == 0 or i == len(wps) - 1:
+            anchors.append((i, cand))
+    line, gaps = [], []
+    cur = None  # 目前所在的步道節點
+    for ai, (i, cand) in enumerate(anchors):
+        w = wps[i]; p = (w['lon'], w['lat'])
+        if cur is None:
+            if cand: cur = cand[0][0]; line.append(p); line.append(coord[cur])
+            else: line.append(p)
+            continue
+        if not cand:
+            gaps.append(i); notes.append(f"{wps[anchors[ai-1][0]]['n']} → {w['n']} 附近沒有步道資料，以直線暫代")
+            line.append(p); cur = None; continue
+        dist, prev = dijkstra_all(adj, cur)
+        reach = [(dist[n] + d * 3, n, d) for n, d in cand if n in dist]
+        if not reach:
+            gaps.append(i); notes.append(f"{wps[anchors[ai-1][0]]['n']} → {w['n']} 步道沒有連通，以直線暫代")
+            line.append(coord[cand[0][0]]); cur = cand[0][0]; continue
+        _, n, d = min(reach)
+        path = [n]
+        while path[-1] != cur: path.append(prev[path[-1]])
+        line += [coord[k] for k in path[::-1][1:]]
+        cur = n
+        if d > 150 and w['src'] == 'osm': notes.append(f"{w['n']} 離步道 {round(d)} 公尺")
+    if line[-1] != (wps[-1]['lon'], wps[-1]['lat']) and hav(line[-1], (wps[-1]['lon'], wps[-1]['lat'])) > 30:
+        line.append((wps[-1]['lon'], wps[-1]['lat']))
+    # 沒當成必經點的概略航點：投影到實際路線上
+    for i, w in enumerate(wps):
+        q, d, _ = proj_on_line(line, (w['lon'], w['lat']))
+        if w['src'] == 'approx' and q and d < 1800:
+            if d > 60: notes.append(f"{w['n']} 依步道位置調整 {round(d)} 公尺")
+            w['lon'], w['lat'], w['src'] = round(q[0], 6), round(q[1], 6), 'trail'
+    # 沿線里程（依航點在線上的位置，保持遞增）
+    ks, last = [], 0.0
     for w in wps:
-        k, d = nearest(coord, adj, (w['lon'], w['lat']))
-        snapped.append(k if d <= SNAP_TRAIL_M else None)
-        w['off'] = round(d) if k else None
-    for i in range(len(wps) - 1):
-        a, b = snapped[i], snapped[i + 1]
-        path = dijkstra(adj, a, b) if a and b else None
-        if path:
-            seg = [coord[n] for n in path]
-            if not line: seg = [(wps[i]['lon'], wps[i]['lat'])] + seg
-        else:
-            seg = [(wps[i]['lon'], wps[i]['lat']), (wps[i + 1]['lon'], wps[i + 1]['lat'])]
-            gaps.append(i); notes.append(f"{wps[i]['n']} → {wps[i+1]['n']} 找不到連通的步道，以直線暫代")
-        if i == len(wps) - 2: seg = seg + [(wps[i + 1]['lon'], wps[i + 1]['lat'])]
-        L = sum(hav(seg[j], seg[j + 1]) for j in range(len(seg) - 1)); seg_km.append(round(L / 1000, 2))
-        line += seg if not line else seg[1:]
+        _, _, along = proj_on_line(line, (w['lon'], w['lat']))
+        along = max(last, along); ks.append(along); last = along
+    for w, k in zip(wps, ks): w['k'] = round(k / 1000, 2)
     # 剖面：每 25 公尺取樣
     prof, acc, gain, loss, prev = [], 0.0, 0.0, 0.0, None
     samples = []
     for j in range(len(line) - 1):
         a, b = line[j], line[j + 1]; L = hav(a, b); n = max(1, int(L // 25))
-        for s in range(n):
-            f = s / n; samples.append((acc + L * f, (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)))
+        for s2 in range(n):
+            f = s2 / n; samples.append((acc + L * f, (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)))
         acc += L
     samples.append((acc, line[-1]))
     es = [elev(p[0], p[1]) for _, p in samples]
     if all(e is not None for e in es):
         sm = [sum(es[max(0, i - 2):i + 3]) / len(es[max(0, i - 2):i + 3]) for i in range(len(es))]
-        for e in sm:
+        for e2 in sm:
             if prev is not None:
-                if e > prev: gain += e - prev
-                else: loss += prev - e
-            prev = e
+                if e2 > prev: gain += e2 - prev
+                else: loss += prev - e2
+            prev = e2
         step = max(1, len(samples) // 400)
         prof = [[round(samples[i][0] / 1000, 3), round(sm[i])] for i in range(0, len(samples), step)]
         if prof[-1][0] != round(acc / 1000, 3): prof.append([round(acc / 1000, 3), round(sm[-1])])
     else:
         notes.append('地形資料下載失敗，剖面改用航點海拔')
-    km = [0]
-    for L in seg_km: km.append(round(km[-1] + L, 2))
-    for w, k in zip(wps, km): w['k'] = k
-    return {'v': 1, 'id': r['id'], 'ok': not gaps, 'gaps': gaps, 'wp': wps, 'km': km[-1],
+    for w in wps: w.pop('t', None)
+    return {'v': 2, 'id': r['id'], 'ok': not gaps, 'gaps': gaps, 'wp': wps, 'km': round(acc / 1000, 2),
             'gain': round(gain) if prof else None, 'loss': round(loss) if prof else None,
             'line': [[round(p[0], 6), round(p[1], 6)] for p in simplify(line)], 'prof': prof, 'notes': notes}
 

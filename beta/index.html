@@ -297,6 +297,7 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 #smstat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 250px);z-index:1;height:30px;line-height:30px;padding:0 14px;border-radius:15px;background:rgba(20,22,28,.66);color:#fff;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #smstat[hidden]{display:none}
 @media (prefers-color-scheme:dark){#smattr{color:#8F8576}}
+#smload .spin[hidden]{display:none}
 
 </style>
 </head>
@@ -2511,8 +2512,8 @@ function simOpen(m){
  if(SIM)simClose();
  var el=$('#sim');el.hidden=false;document.body.classList.add('simon');
  var cv=$('#smgl'),gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl')}catch(e){}
- $('#smttl').textContent=m.r.name;$('#smload').hidden=false;$('#smloadt').textContent='正在建立 3D 地形…';
- if(!gl){$('#smloadt').textContent='這台裝置不支援 3D 繪圖，無法顯示模擬。';return}
+ $('#smttl').textContent=m.r.name;$('#smload').hidden=false;$('#smload .spin').hidden=false;$('#smloadt').textContent='正在建立 3D 地形…';
+ if(!gl){$('#smloadt').textContent='這台裝置不支援 3D 繪圖，無法顯示模擬。';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
  SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:loadKV('simview','tp'),s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),yaw:0,pitch:0,last:0,raf:0,ban:[],passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
@@ -2520,7 +2521,7 @@ function simOpen(m){
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
   if(!g.dem)simFitPath(g,SIM.path,m);
-  try{simGL(SIM)}catch(err){$('#smloadt').textContent='3D 地形建立失敗，請稍後再試。';return}
+  try{simGL(SIM)}catch(err){$('#smloadt').textContent='3D 地形建立失敗，請稍後再試。';$('#smload .spin').hidden=true;return}
   $('#smload').hidden=true;simNotes();
   simProfile();simFrame(true);simLoadImg(SIM);
  })}

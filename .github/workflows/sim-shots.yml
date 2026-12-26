@@ -1,0 +1,29 @@
+name: 路程模擬截圖（檢查用）
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: '路線代號，以空白分隔'
+        default: 'xue-main yushan-main hehuan-north jiaming nanhu'
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python3 tools/sim_shots.py
+        env:
+          SIM_ROUTES: ${{ github.event.inputs.routes }}
+          SIM_OUT: /tmp/shots
+      - name: 截圖存到 qa-shots 分支
+        run: |
+          git config user.name "isle-trails-bot" && git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin qa-shots >/dev/null; then git fetch -q origin qa-shots && git checkout -q qa-shots; else git checkout -q --orphan qa-shots && git rm -rfq . ; fi
+          rm -rf shots && cp -r /tmp/shots shots && git add shots
+          git commit -qm "模擬截圖 $(date +%F_%H%M)" && git push -q origin qa-shots
