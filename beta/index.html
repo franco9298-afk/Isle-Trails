@@ -1932,13 +1932,13 @@ function routeModel(id){
 }
 function buildModel(r,b){
  var wps=r.wp.map(function(w,i){var o={};for(var k in w)o[k]=w[k];if(i&&!o.m){var pv=r.wp[i-1],dk=Math.max(0,o.k-pv.k);o.m=segEst(dk,o.e-pv.e);o.mest=1}if(b&&b.wp&&b.wp[i]&&b.wp[i].n===w.n){o.lat=b.wp[i].lat;o.lon=b.wp[i].lon;o.bk=b.wp[i].k;o.fixed=b.wp[i].src!=='approx'}return o});
- var built=!!(b&&b.line&&b.line.length>1&&b.ok),line=[],ll=built?b.line:wps.map(function(w){return [w.lon,w.lat]});
+ var built=!!(b&&b.line&&b.line.length>1&&(b.ok||b.usable)),verified=!!(built&&b.ok),line=[],ll=built?b.line:wps.map(function(w){return [w.lon,w.lat]});
  ll.forEach(function(p){line.push(lon2x(p[0]),lat2y(p[1]))});
  var cum=[0];for(var i=1;i<ll.length;i++)cum.push(cum[i-1]+hav(ll[i-1][1],ll[i-1][0],ll[i][1],ll[i][0]));
  var prof=(built&&b.prof&&b.prof.length>4)?b.prof:wps.map(function(w){return [w.k,w.e]});
  var kmOne=wps[wps.length-1].k,upMin=0;wps.forEach(function(w){upMin+=w.m||0});
  var hi=wps.reduce(function(a,w){return w.e>a.e?w:a},wps[0]),lo=wps.reduce(function(a,w){return w.e<a.e?w:a},wps[0]);
- return {r:r,id:r.id,built:built,wps:wps,ll:ll,line:line,cum:cum,len:cum[cum.length-1],prof:prof,kmOne:kmOne,upMin:upMin,gain:built&&b.gain?b.gain:r.gain,hi:hi,lo:lo,notes:b?b.notes||[]:[]};
+ return {r:r,id:r.id,built:built,verified:verified,wps:wps,ll:ll,line:line,cum:cum,len:cum[cum.length-1],prof:prof,kmOne:kmOne,upMin:upMin,gain:built&&b.gain?b.gain:r.gain,hi:hi,lo:lo,notes:b?b.notes||[]:[]};
 }
 // 分段時間估算：以第一批 62 段官方分段時間回歸（每公里 15.8 分、每上升百公尺 15.8 分、每下降百公尺 20 分）
 function segEst(dk,de){return Math.max(5,Math.round((15.8*Math.max(0,dk)+15.8*Math.max(0,de)/100+20*Math.max(0,-de)/100)/5)*5)}
@@ -1981,6 +1981,7 @@ function routeHTML(m){
  h+='<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'+grade(r.grade)+'<span style="font-size:13.5px;font-weight:700;white-space:nowrap">'+GRADE_T[r.grade]+'</span><span class="lb" style="font-size:12px;min-width:0">難度綜合距離、爬升與地形</span></div>';
  if(r.off)h+='<div class="lb" style="font-size:12.5px;margin-top:4px">官方分級：第 '+r.off.lv+' 級・'+r.km+' 公里・'+r.days+' 天（'+esc(r.off.src)+'）</div>';
  if(r.note)h+='<div class="lb" style="font-size:12.5px;margin-top:4px;line-height:1.55">'+esc(r.note)+'</div>';
+ if(m.built&&!m.verified)h+='<div class="note warn">'+ic(RI.warn,16,2.2)+'<span>步道位置已依 OpenStreetMap 校正，但長度和官方里程差異大，僅供參考；偏離提醒暫不開啟。請搭配官方地圖與現場指標。</span></div>';
  if(!m.built)h+='<div class="note warn">'+ic(RI.warn,16,2.2)+'<span>路線位置為概略標示，尚未依實際步道校正；偏離提醒在校正後才會開啟。請搭配官方地圖與現場指標。</span></div>';
  h+='<div class="racts"><button class="btn p tap" data-rthnav="'+r.id+'">'+ic(I.nav,18,2.2)+'導航到登山口</button><button class="btn s tap" data-rplan="'+r.id+'">'+ic(RI.cal,18,2.1)+'建立計畫</button></div>';
  h+='<div class="racts3"><button class="tap" data-rgo="'+r.id+'">'+ic(RI.play,19,2.1)+'<span>開始導航</span></button><button class="tap" data-rfly="'+r.id+'">'+ic(RI.sim,19,2.1)+'<span>路程模擬</span></button><button class="tap" data-roff="'+r.id+'">'+ic(I.dl,19,2.1)+'<span>存到手機</span></button><button class="tap" data-rmap="'+r.id+'">'+ic(I.map,19,2.1)+'<span>看地圖</span></button></div>';
@@ -2236,7 +2237,7 @@ function startNav(id,planId){
   closeSheet();RSEL={id:id,m:m,cur:null};
   NAV={id:id,m:m,plan:planId||null,off:false,offN:0,along:null,dir:1,pass:{},t0:Date.now(),last:null};
   if(!REC.on)beginRec();$('#navbar').hidden=false;navRender();fitRoute(m);
-  if(!m.built)toast('這條路線尚未依步道校正，偏離提醒暫停',2800);
+  if(!m.verified)toast(m.built?'這條路線的步道位置待確認，偏離提醒暫停':'這條路線尚未依步道校正，偏離提醒暫停',2800);
  });
 }
 function nearestOn(m,la,lo){var best=null,bd=1e18,bk=0,kx=Math.cos(la*Math.PI/180);
@@ -2249,7 +2250,7 @@ function navOnPos(la,lo,alt,ts){
  var kmAlong=n.along/m.len*m.kmOne;
  m.wps.forEach(function(w,i){if(!NAV.pass[i]&&Math.abs(w.k-kmAlong)<.06&&n.d<120){NAV.pass[i]=ts}});
  NAV.far=n.d>1500;if(NAV.far){NAV.off=false;NAV.offN=0;navRender();return}
- if(m.built){var th=PACE.th||50;if(n.d>th){NAV.offN++;if(NAV.offN>=2&&!NAV.off){NAV.off=true;haptic([220,120,220,120,220]);toast('偏離路線 '+Math.round(n.d)+' 公尺',2200)}}else if(n.d<th*.6&&NAV.off){NAV.off=false;NAV.offN=0;haptic(30);toast('已回到路線',1600)}else if(n.d<=th)NAV.offN=0}
+ if(m.verified){var th=PACE.th||50;if(n.d>th){NAV.offN++;if(NAV.offN>=2&&!NAV.off){NAV.off=true;haptic([220,120,220,120,220]);toast('偏離路線 '+Math.round(n.d)+' 公尺',2200)}}else if(n.d<th*.6&&NAV.off){NAV.off=false;NAV.offN=0;haptic(30);toast('已回到路線',1600)}else if(n.d<=th)NAV.offN=0}
  navRender();
 }
 function navRender(){
@@ -2493,7 +2494,7 @@ function simStatus(t){var e=$('#smstat');if(!e)return;e.textContent=t;e.hidden=!
 function simNotes(){var S=SIM;if(!S||!S.g)return;var g=S.g,m=S.m,n=[];
  if(!g.dem)n.push(IN_PREVIEW?'預覽頁連不到地形資料，先用簡化地形；裝到手機後會顯示真實地形。':'連不到地形資料，先用簡化地形；連網或下載離線地圖後會顯示真實地形。');
  if(S.imgState==='fail')n.push('航照暫時載入不到，先用地形上色。');
- if(!m.built)n.push('步道位置為概略連線，校正後會沿實際步道。');
+ if(!m.built)n.push('步道位置為概略連線，校正後會沿實際步道。');else if(!m.verified)n.push('步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。');
  $('#smnote').textContent=n.join(' ');$('#smnote').hidden=!n.length;
  $('#smattr').textContent='地形 © '+(g.local?'內政部 20 公尺 DTM':'Mapzen')+(S.imgState==='ok'?'・航照 © 內政部國土測繪中心':'')}
 
