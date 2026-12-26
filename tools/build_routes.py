@@ -178,8 +178,15 @@ def fetch_osm(r, bb):
 def kind_ok(w, t):
     """名稱一樣還要種類合理：山頂只配山頂，山屋配山屋/避難所/營地。"""
     wt = w.get('t')
-    if wt == 'peak': return t.get('natural') == 'peak'
-    if t.get('natural') == 'peak': return False
+    nat, tour = t.get('natural'), t.get('tourism')
+    hut = tour in ('alpine_hut', 'wilderness_hut') or t.get('building') in ('hut', 'cabin') or t.get('amenity') == 'shelter'
+    water = nat in ('water', 'spring') or 'water' in t
+    if wt == 'peak': return nat == 'peak'
+    if nat == 'peak': return False
+    if wt == 'hut': return hut
+    if wt == 'camp': return hut or tour == 'camp_site'
+    if wt in ('lake', 'water'): return water
+    if water: return False
     return True
 
 def dijkstra_all(adj, s, limit=None):
@@ -259,7 +266,7 @@ def build_route(r):
     anchors = []
     for i, w in enumerate(wps):
         p = (w['lon'], w['lat'])
-        rad = SNAP_ANCHOR_M if w['src'] in ('osm', 'peak') else SNAP_APPROX_M
+        rad = SNAP_ANCHOR_M if w['src'] in ('osm', 'peak') or i in (0, len(wps) - 1) else SNAP_APPROX_M
         cand = near_nodes(coord, adj, p, rad)
         if cand or i == 0 or i == len(wps) - 1:
             anchors.append((i, cand))
@@ -269,6 +276,8 @@ def build_route(r):
         w = wps[i]; p = (w['lon'], w['lat'])
         if cur is None:
             if cand:
+                if ai > 0 and line and hav(line[-1], coord[cand[0][0]]) > 200:
+                    gaps.append(i); notes.append(f"{wps[anchors[ai-1][0]]['n']} → {w['n']} 中間沒有步道資料，以直線暫代")
                 cur = cand[0][0]
                 if ai + 1 < len(anchors) and anchors[ai + 1][1]:
                     nxt = set(n for n, _ in anchors[ai + 1][1])
