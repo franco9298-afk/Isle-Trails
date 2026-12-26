@@ -18,9 +18,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pillow
+      - run: pip install pillow osmium requests
       - run: python3 tools/build_trails.py
+      - name: 臺灣 OSM 整包資料（加快路線校正）
+        run: python3 tools/osm_local.py
+        env:
+          ROUTES_CACHE: /tmp/osm
       - run: python3 tools/build_routes.py
+        env:
+          ROUTES_CACHE: /tmp/osm
       - name: 有變更才提交
         run: |
           git config user.name "isle-trails-bot"

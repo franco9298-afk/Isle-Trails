@@ -135,7 +135,9 @@ def download(url, d):
             log('  完成', os.path.getsize(path) // (1 << 20), 'MB', os.path.basename(path))
             return path
         except Exception as e:
-            log('  失敗，重試', attempt + 1, e); time.sleep(10 * (attempt + 1))
+            log('  失敗', attempt + 1, e)
+            if '403' in str(e): raise
+            time.sleep(10 * (attempt + 1))
     raise RuntimeError('下載失敗：' + url)
 
 
@@ -263,11 +265,15 @@ def main():
     tmp = tempfile.mkdtemp(prefix='dtm_')
     try:
         files = []
-        for u in list_urls():
+        urls = list_urls()
+        whole = [u for u in urls if '不分幅' in requests.utils.unquote(u)]
+        for u in (whole[:1] or urls):
             try:
                 files += expand(download(u, tmp), tmp)
             except Exception as e:
                 log('略過', u, e)
+                if '403' in str(e):
+                    raise RuntimeError('資料伺服器拒絕從 GitHub 下載（403），可能只開放臺灣境內連線')
         log('檔案', len(files), '個：', ', '.join(os.path.basename(f) for f in files[:12]))
         G = load_grid(files)
         ok = make_tiles(G, tiles)

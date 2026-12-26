@@ -2373,7 +2373,7 @@ var SIM_FS='precision highp float;varying vec3 vW;varying vec3 vN;varying float 
  +'void main(){if(uHoleOn>0.&&vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w)discard;vec3 n=normalize(vN);float sl=1.-n.y;float dist=length(vW-uCam);vec3 lit;'
  +'float t=n2(vW.xz*.045)*.55+n2(vW.xz*.31)*.3+n2(vW.xz*2.1)*.15;'
  +'if(uHasImg>0.){vec3 c=texture2D(uImg,vT).rgb;vec2 dq=(vW.xz-uDetR.xy)*uDetR.zw;float e=min(min(dq.x,1.-dq.x),min(dq.y,1.-dq.y));vec3 cd=texture2D(uDet,clamp(dq,0.,1.)).rgb;c=mix(c,cd,uHasDet*smoothstep(0.,.06,e));'
- +'c*=.94+.12*n2(vW.xz*1.7);float d=max(dot(n,uSun),0.);lit=c*(.92+.30*d)*uDay*uTint*1.06;}'
+ +'c=pow(c,vec3(.86));c*=.94+.12*n2(vW.xz*1.7);float d=max(dot(n,uSun),0.);lit=c*(.92+.30*d)*uDay*uTint*1.06;}'
  +'else{vec3 c=pal(vE);c=mix(c,vec3(.47,.44,.39),smoothstep(.30,.55,sl+(t-.5)*.12)*step(1.5,vE));c*=.84+.32*t;'
  +'if(uSnow>0.){float s=smoothstep(3250.,3650.,vE+90.*t)*(1.-smoothstep(.32,.58,sl));c=mix(c,vec3(.92,.93,.95),s*uSnow);}'
  +'float d=mix(max(dot(n,uSun),0.),max(dot(n,normalize(vec3(-.55,.8,-.45))),0.),.35);lit=c*(.50+.14*n.y+.72*d)*uDay*uTint;}'
@@ -2651,7 +2651,7 @@ function simRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,
 // --- 儀表 ---
 function simSlope(s){var a=simProfE(SIM.m,Math.max(0,s-60)),b=simProfE(SIM.m,Math.min(SIM.path.len,s+60)),d=Math.min(SIM.path.len,s+60)-Math.max(0,s-60);return d>0?(b-a)/d*100:0}
 function simHud(ck,altD,night){var S=SIM,s=S.s,km=simKm(s),tot=S.A[S.A.length-1].km,e=simProfE(S.m,s),sl=simSlope(s),asl=Math.abs(sl);
- $('#smel').textContent=Math.round(e).toLocaleString();$('#smsl').textContent=(sl>=0?'+':'−')+Math.round(asl)+'%';
+ $('#smel').textContent=Math.round(e).toLocaleString();$('#smsl').textContent=(Math.round(asl)===0?'':sl>0?'+':'−')+Math.round(asl)+'%';
  $('#smsll').textContent=asl<8?'平緩':asl<18?'中等':asl<30?'陡':'很陡';$('#smsll').className='smt'+(asl>=30?' hot':asl>=18?' warm':'');
  $('#smdn').textContent=km.toFixed(1);$('#smrm').textContent=Math.max(0,tot-km).toFixed(1);
  var hh=String(ck.d.getHours()).padStart(2,'0')+':'+String(ck.d.getMinutes()).padStart(2,'0');

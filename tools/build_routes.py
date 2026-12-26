@@ -41,7 +41,7 @@ def post(q):
 
 def query(bb):
     return ('[out:json][timeout:180];('
-            f'way["highway"~"path|footway|steps|track|bridleway|unclassified|service"]({bb});'
+            f'way["highway"~"path|footway|steps|track|bridleway|unclassified|service|residential|tertiary|secondary|primary|trunk|road|pedestrian"]({bb});'
             f'nwr["name"]["natural"~"peak|spring|saddle|water|cliff"]({bb});'
             f'nwr["name"]["tourism"~"alpine_hut|wilderness_hut|camp_site|viewpoint|information"]({bb});'
             f'nwr["name"]["amenity"~"shelter|parking"]({bb});nwr["name"]["building"~"hut|cabin"]({bb});'
@@ -99,6 +99,28 @@ def build_graph(els):
             if a not in coord or b not in coord: continue
             w = hav(coord[a], coord[b])
             adj.setdefault(a, []).append((b, w)); adj.setdefault(b, []).append((a, w))
+    # OSM 上常有步道端點只差幾公尺卻沒接在一起：25 公尺內的端點互相接上
+    ends = set()
+    for el in els:
+        if el['type'] != 'way' or 'geometry' not in el or 'highway' not in (el.get('tags') or {}): continue
+        ids = el.get('nodes') or []
+        if len(ids) == len(el['geometry']) and ids:
+            ends.add(ids[0]); ends.add(ids[-1])
+    grid = {}
+    for k, c in coord.items():
+        grid.setdefault((int(c[0] / .0003), int(c[1] / .0003)), []).append(k)
+    bridged = 0
+    for e in ends:
+        if e not in coord: continue
+        c = coord[e]; gx, gy = int(c[0] / .0003), int(c[1] / .0003)
+        nb = set(v for v, _ in adj.get(e, ()))
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for k in grid.get((gx + dx, gy + dy), ()):
+                    if k == e or k in nb: continue
+                    d = hav(c, coord[k])
+                    if d <= 25:
+                        adj.setdefault(e, []).append((k, d)); adj.setdefault(k, []).append((e, d)); bridged += 1
     return adj, coord
 
 def nearest(coord, adj, p):
