@@ -1,0 +1,30 @@
+name: 更新內建步道、路線與地形資料
+on:
+  schedule:
+    - cron: '17 19 1 * *'   # 每月 2 日 03:17（台灣時間）
+  workflow_dispatch:         # 也可以在 Actions 頁面手動按 Run workflow
+permissions:
+  contents: write
+jobs:
+  trails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow numpy requests rasterio
+      - run: python3 tools/build_trails.py
+      - run: python3 tools/build_routes.py
+      - name: 內政部 20 公尺地形（路線周邊）
+        run: python3 tools/build_dtm.py
+        timeout-minutes: 80
+      - name: 有變更才提交
+        run: |
+          git config user.name "isle-trails-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add trails routes dem
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "更新內建步道、路線與地形資料 $(date +%F)"
+          git push

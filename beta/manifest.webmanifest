@@ -1,0 +1,30 @@
+{
+ "name": "島嶼山行 β",
+ "short_name": "島嶼山行",
+ "description": "走過的地方，地圖才會畫出來。台灣百岳與郊山踏查、迷霧地圖與集章。",
+ "lang": "zh-Hant",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#F4EDE0",
+ "theme_color": "#F4EDE0",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
