@@ -38,7 +38,7 @@ async def main():
                         await pg.wait_for_timeout(400)
                         await pg.screenshot(path=f'{OUT}/{rid}_{v}_{i}.jpg', type='jpeg', quality=82)
                 # 清晨光線（雲海、長影子）
-                await pg.evaluate("SIM.dep='05:30';document.querySelector('[data-smv=tp]').click();simSeek(SIM.path.len*0.08)")
+                await pg.evaluate("SIM.dep='06:00';document.querySelector('[data-smv=tp]').click();simSeek(SIM.path.len*0.14)")
                 for _ in range(40):
                     await pg.wait_for_timeout(120)
                     if not await pg.evaluate("SIM.shJob||SIM.detLoading"): break
