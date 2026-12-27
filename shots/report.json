@@ -9,11 +9,11 @@
   "cell": 22,
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
-  "perf": 0,
-  "trees": 15531,
+  "perf": 1,
+  "trees": 14382,
   "cloudH": [
    1850,
-   false
+   true
   ]
  },
  "qilai-mn": {
@@ -27,26 +27,9 @@
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
   "perf": 1,
-  "trees": 12364,
+  "trees": 11522,
   "cloudH": [
    2416,
-   true
-  ]
- },
- "jiaming": {
-  "img": "ok",
-  "dem": true,
-  "local": false,
-  "demZ": 13,
-  "imgZ": 16,
-  "built": true,
-  "cell": 18,
-  "note": "步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。",
-  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
-  "perf": 0,
-  "trees": 4768,
-  "cloudH": [
-   2700,
    true
   ]
  },
