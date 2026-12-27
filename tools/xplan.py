@@ -11,6 +11,7 @@ XDIR = os.environ.get('XOSM_DIR', '/tmp/xosm')
 OUTF = os.environ.get('XPLAN_OUT', 'xroutes/plan.json')
 DEM = os.environ.get('DEM_URL', 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png')
 HERE = os.path.dirname(os.path.abspath(__file__))
+XP = {p['n']: (p['lat'], p['lon']) for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'xpeaks.json'), encoding='utf-8')) if not p['n'].startswith('__')}
 OVR = json.load(open(os.path.join(HERE, 'xoverrides.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'xoverrides.json')) else {}
 
 def hav(a, b):
@@ -44,7 +45,9 @@ def elev(lon, lat, z=14):
     return r * 256 + g + b / 256 - 32768
 
 def plan_one(fn):
-    D = json.load(open(fn, encoding='utf-8')); pk = D['peak']; name = pk['n']; P0 = (pk['lon'], pk['lat']); ov = OVR.get(name, {})
+    D = json.load(open(fn, encoding='utf-8')); pk = dict(D['peak']); name = pk['n']
+    if name in XP: pk['lat'], pk['lon'] = XP[name]
+    P0 = (pk['lon'], pk['lat']); ov = OVR.get(name, {})
     E = D['elements']
     ways = [e for e in E if e['type'] == 'way' and e['tags'].get('highway') in WALK]
     pois = []
@@ -60,7 +63,7 @@ def plan_one(fn):
     coord, adj, wkind = {}, {}, {}
     for w in ways:
         t = w['tags']; hw = t['highway']
-        if t.get('access') in ('private', 'no') and t.get('foot') not in ('yes', 'designated'): continue
+        if t.get('access') in ('private', 'no') and t.get('foot') not in ('yes', 'designated') and not ov.get('closed'): continue
         if t.get('foot') == 'no': continue
         f = WALK[hw]
         if hw == 'track' and t.get('tracktype') in ('grade4', 'grade5'): f = 1.05
@@ -244,7 +247,7 @@ def plan_one(fn):
            'wps': [{'n': w['n'], 't': w['t'], 'k': round(w['a'] / 1000, 2), 'lon': round(w['c'][0], 6), 'lat': round(w['c'][1], 6), 'e': e_at(w['a'])} for w in keep],
            'gain': round(gain), 'loss': round(loss), 'steep': round(steep), 'dem': has_dem,
            'road_name': road_name, 'park': park, 'bus': bus, 'line': [[round(p[0], 6), round(p[1], 6)] for p in line[::max(1, len(line) // 400)]] + [[round(line[-1][0], 6), round(line[-1][1], 6)]],
-           'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
+           'closed': bool(ov.get('closed')), 'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
     return out
 
 def main():

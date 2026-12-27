@@ -1,0 +1,29 @@
+name: 小百岳路線規劃（含地形）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  xplan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 取 OSM 資料
+        run: |
+          git fetch -q origin qa-shots
+          git show origin/qa-shots:xosm/xosm.tgz > /tmp/xosm.tgz
+          mkdir -p /tmp/xosm && tar xzf /tmp/xosm.tgz -C /tmp/xosm
+      - run: python3 tools/xplan.py
+        env:
+          XOSM_DIR: /tmp/xosm
+          XPLAN_OUT: /tmp/keep/xplan.json
+      - name: 存到 qa-shots 分支
+        run: |
+          git config user.name "isle-trails-bot" && git config user.email "actions@users.noreply.github.com"
+          git checkout -q qa-shots
+          mkdir -p xosm && cp /tmp/keep/xplan.json xosm/ && git add xosm
+          git commit -qm "小百岳規劃 $(date +%F_%H%M)" && git push -q origin qa-shots
