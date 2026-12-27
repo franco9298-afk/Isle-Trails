@@ -20,7 +20,7 @@ POI = {'natural': {'peak', 'spring', 'saddle', 'water', 'cliff'}, 'tourism': {'a
 
 
 def bbox_of(r):
-    lons = [w['lon'] for w in r['wp']]; lats = [w['lat'] for w in r['wp']]; pad = float(os.environ.get('OSM_PAD', '.03'))
+    lons = [w['lon'] for w in r['wp']]; lats = [w['lat'] for w in r['wp']]; pad = float(os.environ.get('OSM_PAD', '.05'))
     b = (min(lats) - pad, min(lons) - pad, max(lats) + pad, max(lons) + pad)
     return b, f'{b[0]:.5f},{b[1]:.5f},{b[2]:.5f},{b[3]:.5f}'
 

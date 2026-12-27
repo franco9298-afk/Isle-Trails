@@ -173,7 +173,7 @@ def fetch_osm(r, bb):
     if os.path.exists(f):
         try:
             j = json.load(open(f, encoding='utf-8'))
-            if j.get('bb') == bb: return j['elements']
+            if j.get('bb') == bb or os.environ.get('ROUTES_CACHE_ANY'): return j['elements']
         except Exception: pass
     els = post(query(bb)).get('elements', [])
     os.makedirs(CACHE, exist_ok=True)
@@ -395,7 +395,9 @@ def build_route(r):
     for w in wps: w.pop('t', None)
     ratio = (acc / 1000) / off_km if off_km else 1
     usable = not gaps
-    if off_km and (ratio > 1.3 or ratio < .7):
+    # 短路線之字坡多，官方里程常是整數概估，容許範圍放寬一些
+    hi, lo = (1.4, .65) if off_km and off_km <= 3 else (1.3, .7)
+    if off_km and (ratio > hi or ratio < lo):
         notes.append(f"步道資料長度 {acc/1000:.1f} 公里和官方 {off_km} 公里差很多，位置僅供參考，待人工確認")
         gaps.append(-1)
     return {'v': 2, 'id': r['id'], 'ok': not gaps, 'usable': usable, 'gaps': gaps, 'wp': wps, 'km': round(acc / 1000, 2),
