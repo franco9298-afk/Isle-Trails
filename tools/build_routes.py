@@ -245,7 +245,7 @@ def build_route(r):
     wps, notes = [], []
     W = r['wp']
     for i, w in enumerate(W):
-        p = (w['lon'], w['lat']); src = 'peak' if not w.get('a') else 'approx'
+        p = (w['lon'], w['lat']); src = 'peak' if (w.get('t') == 'peak' and not w.get('a')) else 'approx'
         cands = []
         for n, c, t in named:
             if not kind_ok(w, t) or not name_match(w['n'], n): continue
@@ -258,7 +258,7 @@ def build_route(r):
                 if exp and hav(q, c) > exp * 1.15 + (300 if wps[-1]['src'] in ('osm', 'peak') else 1200): bad = True
             if i + 1 < len(W):
                 q = (W[i + 1]['lon'], W[i + 1]['lat']); exp = max(0, W[i + 1].get('k', 0) - w.get('k', 0)) * 1000
-                if exp and hav(q, c) > exp * 1.15 + (300 if not W[i + 1].get('a') else 1200): bad = True
+                if exp and hav(q, c) > exp * 1.15 + (300 if (W[i + 1].get('t') == 'peak' and not W[i + 1].get('a')) else 1200): bad = True
             if bad:
                 notes.append(f"{w['n']}：OSM 上的「{n}」和前後航點的距離對不上，未採用"); continue
             cands.append((not exact, d, n, c))
