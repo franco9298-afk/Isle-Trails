@@ -27,3 +27,13 @@ jobs:
           git checkout -q qa-shots
           mkdir -p xosm && cp /tmp/keep/xplan.json xosm/ && git add xosm
           git commit -qm "小百岳規劃 $(date +%F_%H%M)" && git push -q origin qa-shots
+      - name: 產生 App 路線檔
+        run: |
+          git checkout -q main && git pull -q origin main
+          python3 tools/xemit.py
+          git add routes
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -qm "小百岳路線 $(date +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q && break; sleep 10; done
+        env:
+          XPLAN_OUT: /tmp/keep/xplan.json

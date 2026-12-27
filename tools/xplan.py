@@ -247,7 +247,7 @@ def plan_one(fn):
            'wps': [{'n': w['n'], 't': w['t'], 'k': round(w['a'] / 1000, 2), 'lon': round(w['c'][0], 6), 'lat': round(w['c'][1], 6), 'e': e_at(w['a'])} for w in keep],
            'gain': round(gain), 'loss': round(loss), 'steep': round(steep), 'dem': has_dem,
            'road_name': road_name, 'park': park, 'bus': bus, 'line': [[round(p[0], 6), round(p[1], 6)] for p in line[::max(1, len(line) // 400)]] + [[round(line[-1][0], 6), round(line[-1][1], 6)]],
-           'closed': bool(ov.get('closed')), 'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
+           'closed': bool(ov.get('closed')), 'prof': ([[round(samp[i][0] / 1000, 3), round(sm[i])] for i in range(0, len(samp), max(1, len(samp) // 240))] + [[round(L / 1000, 3), round(sm[-1])]]) if has_dem else None, 'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
     return out
 
 def main():

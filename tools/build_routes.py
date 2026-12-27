@@ -421,6 +421,8 @@ def main():
             print('  FAILED', r['id'], e, file=sys.stderr)
             if r['id'] in old['routes'] and os.path.exists(fn): idx[r['id']] = old['routes'][r['id']]
         time.sleep(SLEEP)
+    for k, v in old['routes'].items():
+        if k.startswith('x') and k not in idx and os.path.exists(os.path.join(DIR, f'r_{k}.json')): idx[k] = v
     if not ok: sys.exit('all routes failed')
     json.dump({'v': datetime.date.today().isoformat(), 'routes': idx, 'src': '© OpenStreetMap contributors, ODbL'},
               open(old_path, 'w'), ensure_ascii=False, separators=(',', ':'))
