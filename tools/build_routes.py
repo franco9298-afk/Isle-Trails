@@ -7,7 +7,7 @@
 輸出：routes/r_<路線代號>.json、routes/index.json
 資料 © OpenStreetMap 貢獻者（ODbL）；地形 Mapzen Terrain Tiles（AWS Open Data）。
 """
-import heapq, io, json, math, os, sys, time, urllib.parse, urllib.request, datetime
+import re, heapq, io, json, math, os, sys, time, urllib.parse, urllib.request, datetime
 
 MIRRORS = [u for u in os.environ.get('OVERPASS_URL', '').split(',') if u] or [
     'https://overpass-api.de/api/interpreter',
@@ -422,7 +422,7 @@ def main():
             if r['id'] in old['routes'] and os.path.exists(fn): idx[r['id']] = old['routes'][r['id']]
         time.sleep(SLEEP)
     for k, v in old['routes'].items():
-        if k.startswith('x') and k not in idx and os.path.exists(os.path.join(DIR, f'r_{k}.json')): idx[k] = v
+        if re.fullmatch(r'x\d{3}', k) and k not in idx and os.path.exists(os.path.join(DIR, f'r_{k}.json')): idx[k] = v
     if not ok: sys.exit('all routes failed')
     json.dump({'v': datetime.date.today().isoformat(), 'routes': idx, 'src': '© OpenStreetMap contributors, ODbL'},
               open(old_path, 'w'), ensure_ascii=False, separators=(',', ':'))
