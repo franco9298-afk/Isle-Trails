@@ -9,8 +9,9 @@
   "cell": 22,
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
+  "labels": 1,
   "perf": 1,
-  "trees": 14382,
+  "trees": 1180,
   "cloudH": [
    1850,
    true
@@ -26,8 +27,9 @@
   "cell": 25,
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
+  "labels": 3,
   "perf": 1,
-  "trees": 11522,
+  "trees": 8121,
   "cloudH": [
    2416,
    true
