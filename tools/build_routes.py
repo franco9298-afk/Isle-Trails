@@ -352,7 +352,7 @@ def build_route(r):
         if i in alongs: ks.append(alongs[i]); continue
         a = max([j for j in idx if j < i], default=None); b = min([j for j in idx if j > i], default=None)
         if a is None or b is None: ks.append(alongs.get(a if a is not None else b, 0)); continue
-        ka, kb, ki = W[a].get('k', 0), W[b].get('k', 0), w.get('k', 0)
+        ka, kb, ki = W[a].get('k', 0), W[b].get('k', 0), W[i].get('k', 0)
         f = (ki - ka) / (kb - ka) if kb > ka else .5
         along = alongs[a] + max(0, min(1, f)) * (alongs[b] - alongs[a]); ks.append(along)
         q = at_along(along); d = hav(q, (w['lon'], w['lat']))
