@@ -10,15 +10,48 @@
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
- "qilai-mn": {
+ "yushan-main": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 16,
+  "built": true,
+  "cell": 16,
+  "note": "步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "hehuan-north": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 16,
+  "built": true,
+  "cell": 15,
+  "note": "步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "jiaming": {
+  "img": "ok",
+  "dem": true,
+  "local": false,
+  "demZ": 13,
+  "imgZ": 16,
+  "built": true,
+  "cell": 18,
+  "note": "步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。",
+  "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
+ },
+ "nanhu": {
   "img": "ok",
   "dem": true,
   "local": false,
   "demZ": 13,
   "imgZ": 15,
   "built": true,
-  "cell": 25,
-  "note": "",
+  "cell": 21,
+  "note": "步道位置依 OpenStreetMap，但和官方里程差異大，僅供參考。",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心"
  },
  "_errors": []
