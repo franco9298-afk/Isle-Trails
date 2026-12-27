@@ -12,7 +12,7 @@ async def main():
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'])
         c = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, timezone_id='Asia/Taipei', color_scheme='light')
         await c.add_init_script("try{localStorage.setItem('isle.onb','1');localStorage.setItem('isle.simdep',JSON.stringify('07:00'))}catch(e){}")
-        pg = await c.new_page(); errs = []
+        pg = await c.new_page(); errs = []; pg.set_default_timeout(150000)
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
         await pg.goto(URL, wait_until='networkidle'); await pg.wait_for_timeout(2500)

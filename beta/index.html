@@ -2424,7 +2424,7 @@ var SIM_FS='precision highp float;varying vec3 vW;varying vec3 vN;varying float 
  +'float d=max(dot(n,uLd),0.)*sh;'
  +'float t=n2(vW.xz*.045)*.55+n2(vW.xz*.31)*.3+n2(vW.xz*2.1)*.15;'
  +'if(uHasImg>0.){vec3 c=texture2D(uImg,vT).rgb;vec2 dq=(vW.xz-uDetR.xy)*uDetR.zw;float e=min(min(dq.x,1.-dq.x),min(dq.y,1.-dq.y));vec3 cd=texture2D(uDet,clamp(dq,0.,1.)).rgb;c=mix(c,cd,uHasDet*smoothstep(0.,.06,e));'
- +'c=pow(c,vec3(.9));float md=n2(vW.xz*1.7)*.5+n2(vW.xz*5.3)*.3+n2(vW.xz*13.)*.2;c*=mix(1.,.90+.20*md,.12+.88*exp(-dist/240.));'
+ +'c=pow(c,vec3(.9));{float l0=dot(c,vec3(.299,.587,.114)),bx=max(c.b-max(c.r,c.g)*.92,0.);c.b-=bx*smoothstep(.5,.08,l0)*.9;c.g+=bx*smoothstep(.5,.08,l0)*.25;}float md=n2(vW.xz*1.7)*.5+n2(vW.xz*5.3)*.3+n2(vW.xz*13.)*.2;c*=mix(1.,.90+.20*md,.12+.88*exp(-dist/240.));'
  +'float stp=smoothstep(.28,.6,sl)*exp(-dist/420.);if(stp>.01){float h=vW.y/uEx;vec2 rq=vec2(vW.x*.7+vW.z*.7,h*2.6);float rk=n2(rq*.35)*.5+n2(rq*1.3+7.)*.3+n2(vW.xz*4.+h)*.2;float lm=dot(c,vec3(.299,.587,.114));c=mix(c,vec3(lm)*vec3(1.02,.98,.93),stp*.55);c*=mix(1.,.72+.5*rk,stp*.85);}'
  +'lit=c*(uAmb*(.70+.14*n.y)*(.45+.55*ao)+uSunC*.58*d)*uDay*1.08;}'
  +'else{vec3 c=pal(vE);c=mix(c,vec3(.47,.44,.39),smoothstep(.30,.55,sl+(t-.5)*.12)*step(1.5,vE));c*=.84+.32*t;'
@@ -2451,10 +2451,11 @@ var SIM_RB_FS='precision highp float;varying float vD;varying float vS;varying v
 // 雲海：兩層流動的雲，靠山的地方自然淡出
 var SIM_CL_VS='attribute vec2 aQ;uniform mat4 uM;uniform float uEx,uH;varying vec3 vW;void main(){vW=vec3(aQ.x,uH*uEx,aQ.y);gl_Position=uM*vec4(vW,1.);}';
 var SIM_CL_FS='precision highp float;varying vec3 vW;uniform sampler2D uCM;uniform vec4 uCMR;uniform float uT,uDay,uFog,uEx,uA,uK;uniform vec3 uCam,uAmb,uLd;'+SIM_COM+SIM_AF
- +'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+vec2(17.1,9.3);a*=.5;}return s;}'
- +'void main(){vec2 q=vW.xz/1500.+vec2(uT*.006,uT*.0022)+uK*.35;float f=fbm(q);float den=smoothstep(.36+uK*.16,.72+uK*.06,f);'
- +'float m=texture2D(uCM,(vW.xz-uCMR.xy)*uCMR.zw).r;float a=den*m*uA;if(a<.01)discard;'
- +'float fx=fbm(q+vec2(.015,0.)),fz=fbm(q+vec2(0.,.015));vec3 nn=normalize(vec3((f-fx)*30.,1.,(f-fz)*30.));float d=max(dot(nn,uLd),0.);'
+ +'float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n2(p);p=p*2.03+vec2(17.1,9.3);a*=.5;}return s;}'
+ +'float fb3(vec2 p){return .5*n2(p)+.25*n2(p*2.03+vec2(17.1,9.3))+.125*n2(p*4.12+vec2(51.,28.));}'
+ +'void main(){float m=texture2D(uCM,(vW.xz-uCMR.xy)*uCMR.zw).r;if(m<.01)discard;vec2 q=vW.xz/1500.+vec2(uT*.006,uT*.0022)+uK*.35;float f=fbm(q);float den=smoothstep(.36+uK*.16,.72+uK*.06,f);'
+ +'float a=den*m*uA;if(a<.01)discard;'
+ +'float f3=fb3(q),fx=fb3(q+vec2(.015,0.)),fz=fb3(q+vec2(0.,.015));f=mix(f,f3,0.);vec3 nn=normalize(vec3((f3-fx)*30.,1.,(f3-fz)*30.));float d=max(dot(nn,uLd),0.);'
  +'vec3 col=(uAmb*.80+uSunC*.70*d)*uDay*mix(.80,1.08,den)*mix(.74,1.06,uK)+uSunC*pow(max(dot(normalize(uCam-vW),-uLd),0.),4.)*.25*(1.-den)*uDay;float dist=length(vW-uCam);'
  +'gl_FragColor=vec4(tm(mix(col,fcol(vW),af(vW,dist)*.85)),a);}';
 // 立體樹木：面向相機的樹形看板（針葉、闊葉、高山矮灌叢）
@@ -3008,7 +3009,7 @@ document.addEventListener('keydown',function(e){if(SIM&&e.key==='Escape')simClos
 
 // ---------- 路程模擬：電影級畫面（物理天空、後製、3D 山友、立體樹、湖面） ----------
 // 畫質：高＝後製全開＋立體雲＋3D 樹；中＝後製（無光暈）＋看板樹；低＝直接繪製
-var SIMQ={hi:{n:'高',post:1,bloom:1,scale:2,sky:1,cl:5,tree3d:1},mid:{n:'中',post:1,bloom:0,scale:1.5,sky:1,cl:3,tree3d:0},lo:{n:'低',post:0,bloom:0,scale:1,sky:0,cl:2,tree3d:0}};
+var SIMQ={hi:{n:'高',post:1,bloom:1,scale:2,sky:1,cl:4,tree3d:1},mid:{n:'中',post:1,bloom:0,scale:1.5,sky:1,cl:3,tree3d:0},lo:{n:'低',post:0,bloom:0,scale:1,sky:0,cl:2,tree3d:0}};
 
 // --- 大氣散射（Rayleigh＋Mie＋臭氧）：算出天空查表、太陽光色、天空環境光 ---
 function simScat(d,s,h0,out,N,M){var Re=6360e3,Ra=6420e3,HR=8000,HM=1200,bR=[5.8e-6,13.5e-6,33.1e-6],bO=[.65e-6,1.881e-6,.085e-6],bM=16e-6,g=.76;
