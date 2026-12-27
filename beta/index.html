@@ -2790,7 +2790,7 @@ function simHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMi
 
 // --- 每幀繪製 ---
 function simAtmU(gl,u,A){gl.uniform3fv(u.uTop,A.top);gl.uniform3fv(u.uHz,A.hz);gl.uniform3fv(u.uSun,A.sun);gl.uniform3fv(u.uSunC,A.sunC);gl.uniform1f(u.uGlow,A.glow);gl.uniform1f(u.uHdr,A.hdr);gl.uniform1f(u.uSkyOn,A.skyOn);gl.uniform1i(u.uSkyL,4)}
-function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.min(window.devicePixelRatio||1,Q.scale),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}if(window.__SIMDBG&&window.__SIMDBG.indexOf('lo')>=0)S.q='lo';var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.min(window.devicePixelRatio||1,Q.scale),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  if(S.ov.width!==Math.round(W*odpr)||S.ov.height!==Math.round(H*odpr)){S.ov.width=Math.round(W*odpr);S.ov.height=Math.round(H*odpr)}
  var PP=simPostSetup(S,cv.width,cv.height);Q=SIMQ[S.q];
@@ -2804,7 +2804,8 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  // 物理天空：太陽光穿過大氣後的顏色、天空環境光的色調
  var SK=simSky(S,sun,Math.max(0,C.eye[1]/C.ex));if(SK){var st=SK.sunT,ms=Math.max(st[0],st[1],st[2])||1,ir=SK.irr,mi=Math.max(ir[0],ir[1],ir[2])||1;
   A.sunC=st.map(function(v,i){return (v/ms)*vis*Math.min(1,.35+ms*.9)+[.09,.11,.17][i]*(1-vis)});var ah=ir.map(function(v){return 1+(v/mi-1)*.16}),al=ah[0]*.3+ah[1]*.59+ah[2]*.11;amb=ah.map(function(v){return v/al});}
- A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
+ var DBG=window.__SIMDBG||'';if(DBG.indexOf('noamb')>=0){amb=[1,1,1];A.sunC=L.tint.map(function(v,i){return v*vis+[.10,.12,.18][i]*(1-vis)})}
+ A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK&&DBG.indexOf('nosky')<0?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
  simShade(S,sp.alt,sp.az);
  if(PP){gl.bindFramebuffer(gl.FRAMEBUFFER,PP.sc.f);gl.viewport(0,0,PP.w,PP.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}
  gl.clearColor(L.hz[0],L.hz[1],L.hz[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
