@@ -17,6 +17,7 @@ jobs:
           git fetch -q origin qa-shots
           git show origin/qa-shots:xosm/xosm.tgz > /tmp/xosm.tgz
           mkdir -p /tmp/xosm && tar xzf /tmp/xosm.tgz -C /tmp/xosm
+      - run: pip install pillow
       - run: python3 tools/xplan.py
         env:
           XOSM_DIR: /tmp/xosm

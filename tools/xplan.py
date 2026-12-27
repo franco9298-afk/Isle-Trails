@@ -34,8 +34,8 @@ def dem_tile(z, x, y):
         with urllib.request.urlopen(urllib.request.Request(DEM.format(z=z, x=x, y=y), headers={'User-Agent': 'isle-trails/1.0'}), timeout=60) as r:
             im = Image.open(io.BytesIO(r.read())).convert('RGB')
         _tiles[k] = im.load()
-    except Exception:
-        _tiles[k] = None
+    except Exception as e:
+        print('  dem fail', k, e, file=sys.stderr); _tiles[k] = None
     return _tiles[k]
 def elev(lon, lat, z=14):
     n = 2 ** z; fx = (lon + 180) / 360 * n * 256; la = math.radians(lat); fy = (1 - math.log(math.tan(la) + 1 / math.cos(la)) / math.pi) / 2 * n * 256
