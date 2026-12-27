@@ -5,6 +5,9 @@ on:
       routes:
         description: '路線代號，以空白分隔'
         default: 'yushan-main nanhu jiaming'
+      pad:
+        description: '範圍外擴（度）'
+        default: '.03'
 permissions:
   contents: write
 jobs:
@@ -20,9 +23,10 @@ jobs:
       - run: python3 tools/osm_local.py
         env:
           ROUTES_CACHE: /tmp/osm
+          OSM_PAD: ${{ github.event.inputs.pad }}
       - name: 指定路線的 OSM 範圍資料存到 qa-shots 分支
         run: |
-          mkdir -p /tmp/keep && for r in ${{ github.event.inputs.routes }}; do gzip -c /tmp/osm/$r.json > /tmp/keep/$r.json.gz; done
+          mkdir -p /tmp/keep && R='${{ github.event.inputs.routes }}'; [ "$R" = all ] && R=$(ls /tmp/osm | sed 's/.json$//'); for r in $R; do gzip -c /tmp/osm/$r.json > /tmp/keep/$r.json.gz; done
           git config user.name "isle-trails-bot" && git config user.email "actions@users.noreply.github.com"
           if git ls-remote --exit-code --heads origin qa-shots >/dev/null; then git fetch -q origin qa-shots && git checkout -q qa-shots; else git checkout -q --orphan qa-shots && git rm -rfq . ; fi
           mkdir -p osm && cp /tmp/keep/* osm/ && git add osm
