@@ -32,8 +32,24 @@ async def main():
                         for _ in range(60):  # 等近處航照與細網格
                             await pg.wait_for_timeout(250)
                             if not await pg.evaluate("SIM.detLoading"): break
+                        for _ in range(40):  # 等陰影算完
+                            await pg.wait_for_timeout(100)
+                            if not await pg.evaluate("SIM.shJob"): break
                         await pg.wait_for_timeout(400)
                         await pg.screenshot(path=f'{OUT}/{rid}_{v}_{i}.jpg', type='jpeg', quality=82)
+                # 清晨光線（雲海、長影子）
+                await pg.evaluate("SIM.dep='05:30';document.querySelector('[data-smv=tp]').click();simSeek(SIM.path.len*0.08)")
+                for _ in range(40):
+                    await pg.wait_for_timeout(120)
+                    if not await pg.evaluate("SIM.shJob||SIM.detLoading"): break
+                await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}/{rid}_dawn_tp.jpg', type='jpeg', quality=82)
+                await pg.evaluate("document.querySelector('[data-smv=drone]').click()"); await pg.wait_for_timeout(1500)
+                await pg.screenshot(path=f'{OUT}/{rid}_dawn_drone.jpg', type='jpeg', quality=82)
+                await pg.evaluate("document.querySelector('[data-smv=fp]').click()"); await pg.wait_for_timeout(1500)
+                await pg.screenshot(path=f'{OUT}/{rid}_dawn_fp.jpg', type='jpeg', quality=82)
+                info['perf'] = await pg.evaluate("(()=>{var t=performance.now();for(var i=0;i<10;i++)simFrame();return Math.round((performance.now()-t)/10)})()")
+                info['trees'] = await pg.evaluate("SIM.tr?SIM.tr.n/6:0")
+                info['cloudH'] = await pg.evaluate("[SIM.cloudH,SIM.cloudOk]")
                 await pg.evaluate("$('#smx').click()"); await pg.wait_for_timeout(300)
             except Exception as e:
                 info['error'] = str(e)

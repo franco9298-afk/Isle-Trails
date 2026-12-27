@@ -247,6 +247,15 @@ def build_route(r):
     for i, w in enumerate(W):
         p = (w['lon'], w['lat']); src = 'peak' if (w.get('t') == 'peak' and not w.get('a')) else 'approx'
         cands = []
+        # 人工指定的 OSM 名稱（o）：已確認是同一地點，直接採用最接近的那一個
+        if w.get('o'):
+            on = w['o'] if isinstance(w['o'], list) else [w['o']]
+            fx = [(hav(p, c), n, c) for n, c, t in named if n in on]
+            if fx:
+                d, n, c = min(fx)
+                if d > 150: notes.append(f"{w['n']} 依 OSM「{n}」校正 {round(d)} 公尺")
+                wps.append({'n': w['n'], 'lon': round(c[0], 6), 'lat': round(c[1], 6), 'src': 'osm', 't': w.get('t')}); continue
+            notes.append(f"{w['n']}：找不到指定的 OSM 地點「{on[0]}」")
         for n, c, t in named:
             if not kind_ok(w, t) or not name_match(w['n'], n): continue
             d = hav(p, c); exact = norm(n) == norm(w['n'])
