@@ -2522,7 +2522,11 @@ function simPath(m,g){
  return {P:P,D:D,len:m.len}}
 function simAnchors(m){var A=[],pf=paceF(),t=0;
  m.wps.forEach(function(w,i){var s=m.built&&w.bk!=null?w.bk*1000:m.cum[Math.min(i,m.cum.length-1)];if(i)t+=(w.m||0)*pf;if(A.length&&s<A[A.length-1].s)s=A[A.length-1].s;A.push({s:s,km:w.k,t:t,w:w,i:i})});
- A[A.length-1].s=Math.max(A[A.length-1].s,m.len);return A}
+ A[A.length-1].s=Math.max(A[A.length-1].s,m.len);
+ // 多個航點擠在同一位置時，依官方里程在前後不同位置之間分開
+ for(var i=1;i<A.length-1;i++){if(A[i].s>A[i-1].s+1)continue;var j=i;while(j<A.length-1&&A[j].s<=A[i-1].s+1)j++;var a=A[i-1],b=A[j];if(b.s<=a.s+1){i=j;continue}
+  for(var q=i;q<j;q++){var f=(b.km>a.km)?(A[q].km-a.km)/(b.km-a.km):(q-i+1)/(j-i+1);A[q].s=a.s+Math.max(0,Math.min(1,f))*(b.s-a.s)}i=j-1}
+ return A}
 
 // --- 開啟模擬 ---
 function simOpen(m){
