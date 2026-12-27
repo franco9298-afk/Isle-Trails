@@ -250,17 +250,15 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 #smhud b{font-size:18px;font-weight:800;white-space:nowrap}#smhud small{font-size:11px;color:#625A4F;margin-left:1px;display:none}
 #smhud span{font-size:11.5px;color:#625A4F;margin-top:2px;white-space:nowrap}
 #smhud .smt.warm{color:#B06A1E;font-weight:700}#smhud .smt.hot{color:#B23A2E;font-weight:700}
-#smclk{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:rgba(20,22,28,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:13.5px;white-space:nowrap}
+#smclk{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:15px;background:rgba(20,22,28,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:13.5px;white-space:nowrap}
 #smclk b{font-weight:700}
 .smhl{background:#F2C94C;color:#2A2723;border-radius:9px;padding:1px 8px;font-size:12px;font-weight:700}
 .smtw{color:#FFD7A8;font-size:12px}
-#smban{position:absolute;left:16px;right:16px;top:calc(var(--sat) + 236px);margin:0 auto;max-width:420px;padding:12px 16px;border-radius:14px;background:rgba(251,247,239,.96);color:#2A2723;box-shadow:0 8px 26px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:3px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none;border-left:5px solid #2F5D7C}
-#smban.on{opacity:1;transform:none}
-#smban.risk{border-left-color:#D9822B}#smban.peak{border-left-color:#B23A2E}
-#smban b{font-size:15.5px;font-weight:800}#smban span{font-size:13.5px;line-height:1.5;color:#4A443C}
 #smbot{position:absolute;left:10px;right:10px;bottom:calc(var(--sab) + 10px);background:rgba(251,247,239,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:12px 14px 10px;box-shadow:0 8px 28px rgba(0,0,0,.28);color:#2A2723;display:flex;flex-direction:column;gap:8px;max-width:620px;margin:0 auto}
-#smnext{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}
-#smnext i{width:9px;height:9px;border-radius:5px;flex:none}
+#smnext{position:relative;height:40px;min-width:0;overflow:hidden}
+#smnx{position:absolute;inset:0;display:flex;align-items:center;gap:8px;font-size:14px;min-width:0;transition:opacity .2s,transform .2s}
+#smnext.alert #smnx{opacity:0;transform:translateY(-6px)}
+#smnx i{width:9px;height:9px;border-radius:5px;flex:none}
 .smnn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .smnd{margin-left:auto;color:#625A4F;font-size:13px;white-space:nowrap;flex:none}
 #smprof{width:100%;display:block;cursor:pointer;touch-action:none;--ink2:#625A4F}
@@ -272,32 +270,50 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 #smspd button.on{background:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .smfoot{display:flex;align-items:center;gap:10px}
 #smdep{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(42,39,35,.18);font-size:13px;color:#2A2723;background:#fff;flex:none}
-.smhint{font-size:12px;color:#8A8174;margin-left:auto;text-align:right}
+
 #smnote{font-size:12px;color:#8A5A2B;line-height:1.5}
 #smload{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:#0d141f;font-size:14.5px;text-align:center;padding:0 32px}
 #smload[hidden]{display:none}
 #smload .spin{width:34px;height:34px;border-radius:17px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:smsp 1s linear infinite}
 @keyframes smsp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#smload .spin{animation:none}#smban{transition:none}}
-@media (max-height:700px){#smhud{padding:6px 4px}#smhud b{font-size:16px}#smban{top:calc(var(--sat) + 218px)}#smov{--top:calc(var(--sat) + 175px)}}
+@media (prefers-reduced-motion:reduce){#smload .spin{animation:none}}
+@media (max-height:700px){#smhud{padding:6px 4px}#smhud b{font-size:16px}#smov{--top:calc(var(--sat) + 175px)}}
 @media (prefers-color-scheme:dark){
 #sim{--smpf:rgba(212,90,76,.18)}
 .smic{background:rgba(40,36,30,.92);color:#EFE7D8}
 #smseg{background:rgba(40,36,30,.86)}#smseg button{color:#EFE7D8}#smseg button.on{background:#4A4238;color:#F08A7C}
 #smhud{background:rgba(40,36,30,.9);color:#EFE7D8}#smhud>div{border-right-color:rgba(239,231,216,.14)}#smhud span,#smhud small{color:#BDB2A2}
 #smhud .smt.warm{color:#F0A65A}#smhud .smt.hot{color:#F08A7C}
-#smban{background:rgba(40,36,30,.97);color:#EFE7D8}#smban span{color:#CFC5B5}
+
 #smbot{background:rgba(40,36,30,.94);color:#EFE7D8}.smnd{color:#BDB2A2}#smprof{--ink2:#BDB2A2}
 #smspd{background:rgba(239,231,216,.1)}#smspd button{color:#EFE7D8}#smspd button.on{background:#4A4238}
-#smdep{background:#332E27;color:#EFE7D8;border-color:rgba(239,231,216,.18)}.smhint{color:#8F8576}#smnote{color:#E0B07A}
+#smdep{background:#332E27;color:#EFE7D8;border-color:rgba(239,231,216,.18)}#smnote{color:#E0B07A}
 }
 #sim::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(var(--sat) + 70px);background:linear-gradient(rgba(8,12,20,.5),rgba(8,12,20,0));pointer-events:none;z-index:0}
-#smtop,#smban,#smbot,#smload{z-index:1}
+#smtop,#smbot,#smload{z-index:1}
 #smattr{font-size:10.5px;color:#8A8174;text-align:right;margin-top:-4px}
-#smstat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 250px);z-index:1;height:30px;line-height:30px;padding:0 14px;border-radius:15px;background:rgba(20,22,28,.66);color:#fff;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#smstat{height:30px;line-height:30px;padding:0 12px;border-radius:15px;background:rgba(20,22,28,.62);color:#fff;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #smstat[hidden]{display:none}
 @media (prefers-color-scheme:dark){#smattr{color:#8F8576}}
 #smload .spin[hidden]{display:none}
+.smal{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 10px 0 12px;border-radius:10px;text-align:left;background:#E8EEF2;border-left:4px solid #2F5D7C;color:inherit;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;font:inherit}
+.smal.on{opacity:1;transform:none;pointer-events:auto}
+.smal.risk{background:#FAEBDD;border-left-color:#D9822B}.smal.peak{background:#F6E4E1;border-left-color:#B23A2E}
+.smal b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smal span{font-size:12.5px;line-height:1.35;color:#4A443C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smsw{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 5px;border-radius:15px;border:1px solid rgba(42,39,35,.18);background:#fff;color:#2A2723;font-size:13px;flex:none;white-space:nowrap}
+.smswk{position:relative;width:30px;height:18px;border-radius:9px;background:#CFC7BA;transition:background .2s;flex:none}
+.smswk::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+.smsw.on .smswk{background:#B23A2E}.smsw.on .smswk::after{transform:translateX(12px)}
+#smdep[hidden]{display:none}
+#smclk[hidden]{display:none}
+#smov{cursor:grab}#smov:active{cursor:grabbing}
+
+@media (prefers-color-scheme:dark){.smal span{color:#CFC5B5}.smal{background:#2E3A42}.smal.risk{background:#46382A}.smal.peak{background:#46302C}
+.smsw{background:#332E27;color:#EFE7D8;border-color:rgba(239,231,216,.18)}.smswk{background:#5A5247}.smsw.on .smswk{background:#D45A4C}}
+.smrow2{display:flex;gap:8px;align-items:center;align-self:flex-start;flex-wrap:wrap}
+#smcoach{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:16px;background:rgba(20,22,28,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:14px;pointer-events:none;opacity:1;transition:opacity .35s}
+#smcoach.off{opacity:0}#smcoach[hidden]{display:none}
 
 </style>
 </head>
@@ -358,15 +374,14 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
    <button id="smrst" class="tap smic" aria-label="重設視角"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
   <div id="smseg" class="seg"></div>
   <div id="smhud"><div><b id="smel">–</b><small>m</small><span>海拔</span></div><div><b id="smsl">–</b><span id="smsll" class="smt">坡度</span></div><div><b id="smdn">–</b><small>km</small><span>已走</span></div><div><b id="smrm">–</b><small>km</small><span>剩餘</span></div></div>
-  <div id="smclk"></div>
+  <div class="smrow2"><div id="smclk"></div><div id="smstat" hidden></div></div>
  </div>
- <div id="smban"></div>
- <div id="smstat" hidden></div>
+ <div id="smcoach" hidden><span>單指拖曳轉向</span><span>雙指縮放・旋轉</span><span>點兩下回正</span></div>
  <div id="smbot">
-  <div id="smnext"></div>
+  <div id="smnext"><div id="smnx"></div><button id="smal" class="smal" type="button" aria-live="polite" aria-label="關閉提醒"></button></div>
   <svg id="smprof" height="46" preserveAspectRatio="none" aria-label="高度剖面，可拖曳"></svg>
   <div class="smctl"><button id="smplay" class="tap" aria-label="播放"></button><input id="smrange" type="range" min="0" max="1000" value="0" aria-label="模擬進度"><div id="smspd" class="seg"></div></div>
-  <div class="smfoot"><button id="smdep" class="tap"></button><span class="smhint">拖曳畫面可轉視角，點兩下回正</span></div>
+  <div class="smfoot"><button id="smtime" class="tap smsw" role="switch" aria-checked="true"><span class="smswk"></span>時間與光線</button><button id="smdep" class="tap"></button></div>
   <div id="smnote" hidden></div>
   <div id="smattr"></div>
  </div>
@@ -2518,13 +2533,13 @@ function simOpen(m){
  if(!gl){$('#smloadt').textContent='這台裝置不支援 3D 繪圖，無法顯示模擬。';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
- SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:loadKV('simview','tp'),s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),yaw:0,pitch:0,last:0,raf:0,ban:[],passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
- var tok=SIM.token;simUI();
+ SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:loadKV('simview','tp'),s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime',true)!==false,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
+ var tok=SIM.token;simCamReset(SIM,true);simUI();
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
   if(!g.dem)simFitPath(g,SIM.path,m);
   try{simGL(SIM)}catch(err){$('#smloadt').textContent='3D 地形建立失敗，請稍後再試。';$('#smload .spin').hidden=true;return}
-  $('#smload').hidden=true;simNotes();
+  $('#smload').hidden=true;simNotes();simCoach(true);
   simProfile();simFrame(true);simLoadImg(SIM);
  })}
 
@@ -2576,24 +2591,47 @@ function simRibbon(S,w,lift){var gl=S.gl,g=S.g,P=S.path.P,D=S.path.D,n=P.length,
  gl.bindBuffer(gl.ARRAY_BUFFER,S.rb);gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);S.rbN=n*2;S.rbW=w}
 
 // --- 相機 ---
-function simCam(S){var g=S.g,s=S.s,len=S.path.len,v=S.view,EX={fp:1,tp:1,drone:1.25,over:1.45}[v],me=simAt(s),hMe=simH(g,me[0],me[1]);
- // 前進方向：取前方 30–160 公尺的平均
- var ax=0,az=0,ay=0,cnt=0;for(var d=30;d<=160;d+=26){var q=simAt(Math.min(len,s+d));ax+=q[0];az+=q[1];ay+=simH(g,q[0],q[1]);cnt++}
- ax/=cnt;az/=cnt;ay/=cnt;var dx=ax-me[0],dz=az-me[1],dl=Math.hypot(dx,dz);
- if(dl<1){var bk=simAt(Math.max(0,s-80));dx=me[0]-bk[0];dz=me[1]-bk[1];dl=Math.hypot(dx,dz)||1;ay=hMe}
- dx/=dl;dz/=dl;var cy=Math.cos(S.yaw),sy=Math.sin(S.yaw),fx=dx*cy-dz*sy,fz=dx*sy+dz*cy;
- var eye,ctr,near,far,fov,fog,me3=[me[0],hMe*EX,me[1]];
- if(v==='fp'){var eh=g.cell>60?7:g.cell>30?4:2.2,ey=hMe+eh;eye=[me[0],ey*EX,me[1]];var dd=Math.max(60,Math.hypot(ax-me[0],az-me[1])),look=ay+eh*.6+Math.tan(S.pitch)*dd;ctr=[me[0]+fx*dd,look*EX,me[1]+fz*dd];near=.6;fog=Math.max(5500,g.ext*.5);far=fog*2.6;fov=68}
- else if(v==='tp'){var bd=26,up=11+S.pitch*30;eye=[me[0]-fx*bd,0,me[1]-fz*bd];eye[1]=Math.max(simH(g,eye[0],eye[2])+4,hMe+up)*EX;ctr=[me[0]+fx*10,(hMe+2)*EX,me[1]+fz*10];near=1;fog=Math.max(7000,g.ext*.6);far=fog*2.6;fov=60}
- else if(v==='drone'){var bd2=330,up2=210*(1+S.pitch);eye=[me[0]-fx*bd2,0,me[1]-fz*bd2];eye[1]=(Math.max(simH(g,eye[0],eye[2]),hMe)+up2)*EX;ctr=[me[0]+fx*60,hMe*EX,me[1]+fz*60];near=4;fog=Math.max(14000,g.ext*.9);far=fog*2.6;fov=55}
- else{var R=g.ext*.62,ang=S.yaw+.6+s/len*.5,elev=Math.max(.35,Math.min(1.3,.75+S.pitch));eye=[Math.sin(ang)*R*Math.cos(elev*.6),0,Math.cos(ang)*R*Math.cos(elev*.6)];eye[1]=(g.meanH+R*elev*.62)*EX;ctr=[0,g.meanH*EX,0];near=20;fog=g.ext*2.2;far=g.ext*5;fov=50}
+// 視角參數：每種視角各自的預設仰角、可縮放範圍
+var SIMCAM={fp:{el:0,lo:-.65,hi:.55,z0:.45,z1:2.6},tp:{el:.42,lo:.04,hi:1.35,z0:.35,z1:5},drone:{el:.62,lo:.12,hi:1.4,z0:.3,z1:4},over:{el:.72,lo:.22,hi:1.45,z0:.35,z1:1.9}};
+function simCamReset(S,snap){var c=SIMCAM[S.view];S.tg={yaw:0,el:c.el,zoom:1};S.vel={yaw:0,el:0};if(snap||!S.cs)S.cs={yaw:0,el:c.el,zoom:1}}
+function simHeading(S,s){var g=S.g,len=S.path.len,me=simAt(s),ax=0,az=0,cnt=0;for(var d=30;d<=160;d+=26){var q=simAt(Math.min(len,s+d));ax+=q[0];az+=q[1];cnt++}
+ ax/=cnt;az/=cnt;var dx=ax-me[0],dz=az-me[1];if(Math.hypot(dx,dz)<1){var bk=simAt(Math.max(0,s-80));dx=me[0]-bk[0];dz=me[1]-bk[1]}return Math.atan2(dz,dx)}
+function simCam(S){var g=S.g,s=S.s,len=S.path.len,v=S.view,EX={fp:1,tp:1,drone:1.25,over:1.45}[v],me=simAt(s),hMe=simH(g,me[0],me[1]),c=S.cs;
+ if(S.hd==null)S.hd=simHeading(S,s);
+ var ang=S.hd+c.yaw,fx=Math.cos(ang),fz=Math.sin(ang),eye,ctr,near,far,fov,fog,me3=[me[0],hMe*EX,me[1]];
+ if(v==='fp'){var eh=g.cell>60?7:g.cell>30?4:2.2,ey=hMe+eh,ahead=simAt(Math.min(len,s+90)),ay=simH(g,ahead[0],ahead[1]),dd=90,base=Math.atan2(ay+eh*.6-ey,dd)*.7;
+  var pit=base+c.el;eye=[me[0],ey*EX,me[1]];ctr=[me[0]+fx*Math.cos(pit)*100,(ey+Math.sin(pit)*100)*EX,me[1]+fz*Math.cos(pit)*100];
+  near=.6;fog=Math.max(5500,g.ext*.5);far=fog*2.6;fov=Math.max(22,Math.min(80,68/c.zoom))}
+ else if(v==='tp'||v==='drone'){var D=(v==='tp'?26:390)*c.zoom,el=c.el,hx=v==='tp'?1.6:0;
+  eye=[me[0]-fx*D*Math.cos(el),0,me[1]-fz*D*Math.cos(el)];var ey2=hMe+hx+D*Math.sin(el);ey2=Math.max(ey2,simH(g,eye[0],eye[2])+(v==='tp'?2.5:12));eye[1]=ey2*EX;
+  var la=v==='tp'?4:30;ctr=[me[0]+fx*la,(hMe+hx)*EX,me[1]+fz*la];near=v==='tp'?.8:4;fog=Math.max(v==='tp'?7000:14000,g.ext*(v==='tp'?.6:.9));far=fog*2.6;fov=v==='tp'?60:55}
+ else{var R=g.ext*.62*c.zoom,a2=c.yaw+.6+s/len*.5,el2=c.el;eye=[Math.sin(a2)*R*Math.cos(el2),0,Math.cos(a2)*R*Math.cos(el2)];eye[1]=(g.meanH+R*Math.sin(el2))*EX;ctr=[0,g.meanH*EX,0];near=Math.max(10,R*.02);fog=g.ext*2.2*Math.max(1,c.zoom);far=g.ext*5*Math.max(1,c.zoom);fov=50}
  return {eye:eye,ctr:ctr,near:near,far:far,fov:fov,fog:fog,ex:EX,me:me3,fwd:[fx,fz]}}
+
+// 平滑更新：視角跟手指走（含慣性），行進方向慢慢轉，避免畫面抖動
+function simAnim(S,dt){var c=S.cs,g=S.tg,v=S.vel,C=SIMCAM[S.view],moving=false;
+ if(!S.drag){if(Math.abs(v.yaw)>1e-4||Math.abs(v.el)>1e-4){g.yaw+=v.yaw*dt;g.el+=v.el*dt;var k=Math.exp(-dt*5);v.yaw*=k;v.el*=k;moving=true}else{v.yaw=0;v.el=0}}
+ g.el=Math.max(C.lo,Math.min(C.hi,g.el));g.zoom=Math.max(C.z0,Math.min(C.z1,g.zoom));
+ var f=1-Math.exp(-dt*16);['yaw','el','zoom'].forEach(function(k2){var d=g[k2]-c[k2];if(Math.abs(d)>(k2==='zoom'?1e-3:2e-4)){c[k2]+=d*f;moving=true}else c[k2]=g[k2]});
+ var th=simHeading(S,S.s);if(S.hd==null)S.hd=th;var dh=Math.atan2(Math.sin(th-S.hd),Math.cos(th-S.hd));if(Math.abs(dh)>2e-3){S.hd+=dh*(1-Math.exp(-dt*(S.play?2.2:9)));moving=true}else S.hd=th;
+ return moving}
+// 統一的繪製迴圈：播放、手勢或動畫還在進行就繼續
+function simKick(){var S=SIM;if(!S||!S.g||S.loop)return;S.loop=true;S.last=0;
+ function step(ts){var S2=SIM;if(!S2||S2!==S){return}var dt=S.last?Math.min(.1,(ts-S.last)/1000):1/60;S.last=ts;
+  if(S.play){var t2=simT(S.s)+dt*S.spd,ns=simSofT(t2);if(ns<=S.s+.01)ns=S.s+dt*S.spd*40;S.s=Math.min(S.path.len,ns)}
+  var mv=simAnim(S,dt);simFrame();
+  if(S.play&&S.s>=S.path.len)simEnd();
+  if(S.play||mv||S.drag){S.raf=requestAnimationFrame(step)}else{S.loop=false}}
+ S.raf=requestAnimationFrame(step)}
+function simEnd(){var S=SIM;simSetPlay(false);var last=S.A[S.A.length-1].w,ck=simClock(S.s);
+ simBanner('抵達 '+last.n,(S.timeOn?(S.days.length?'第 '+ck.day+' 天 ':'')+simHM(ck.d):'總計約 '+fmtMin(simT(S.path.len)))+(last.t==='peak'?'・下山約 '+fmtMin(routeTime(S.m).down):''),'peak')}
+function simHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 
 // --- 每幀繪製 ---
 function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S)}var gl=S.gl,cv=S.cv,dpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);S.ov.width=cv.width;S.ov.height=cv.height}
  var C=simCam(S),P=m4per(C.fov*Math.PI/180,W/H,C.near,C.far),Vw=m4look(C.eye,C.ctr,[0,1,0]),M=m4mul(P,Vw);S.M=M;S.C=C;
- var ck=simClock(S.s),sp=sunPos(ck.d,S.g.lat0,S.g.lon0),altD=sp.alt*180/Math.PI,L=simLight(altD),sun=[Math.sin(sp.az)*Math.cos(sp.alt),Math.sin(sp.alt),-Math.cos(sp.az)*Math.cos(sp.alt)];
+ var ck=simClock(S.s),sp=S.timeOn?sunPos(ck.d,S.g.lat0,S.g.lon0):{alt:50*Math.PI/180,az:150*Math.PI/180},altD=sp.alt*180/Math.PI,L=simLight(altD),sun=[Math.sin(sp.az)*Math.cos(sp.alt),Math.sin(sp.alt),-Math.cos(sp.az)*Math.cos(sp.alt)];
  var night=altD<-4,head=night&&(S.view==='fp'||S.view==='tp')?1:0;S.night=night;
  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(L.hz[0],L.hz[1],L.hz[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  // 天空
@@ -2655,12 +2693,14 @@ function simHud(ck,altD,night){var S=SIM,s=S.s,km=simKm(s),tot=S.A[S.A.length-1]
  $('#smel').textContent=Math.round(e).toLocaleString();$('#smsl').textContent=(Math.round(asl)===0?'':sl>0?'+':'−')+Math.round(asl)+'%';
  $('#smsll').textContent=asl<8?'平緩':asl<18?'中等':asl<30?'陡':'很陡';$('#smsll').className='smt'+(asl>=30?' hot':asl>=18?' warm':'');
  $('#smdn').textContent=km.toFixed(1);$('#smrm').textContent=Math.max(0,tot-km).toFixed(1);
- var hh=String(ck.d.getHours()).padStart(2,'0')+':'+String(ck.d.getMinutes()).padStart(2,'0');
- $('#smclk').innerHTML='<b>'+(S.days.length?'第 '+ck.day+' 天 ':'')+hh+'</b>'+(night?'<span class="smhl">頭燈時段</span>':altD<6?'<span class="smtw">'+(ck.d.getHours()<12?'日出前後':'日落前後')+'</span>':'');
+ $('#smclk').hidden=!S.timeOn;
+ if(S.timeOn)$('#smclk').innerHTML='<b>'+(S.days.length?'第 '+ck.day+' 天 ':'')+simHM(ck.d)+'</b>'+(night?'<span class="smhl">頭燈時段</span>':altD<6?'<span class="smtw">'+(ck.d.getHours()<12?'日出前後':'日落前後')+'</span>':'');
  var nx=null;for(var i=0;i<S.A.length;i++)if(S.A[i].s>s+5){nx=S.A[i];break}
- if(nx){var d=nx.s-s,ck2=simClock(nx.s),h2=String(ck2.d.getHours()).padStart(2,'0')+':'+String(ck2.d.getMinutes()).padStart(2,'0'),dk=Math.max(0,nx.km-km);
-  $('#smnext').innerHTML='<i style="background:'+(SIMC[nx.w.t]||'#6E6458')+'"></i><span class="smnn">'+esc(nx.w.n)+'</span><span class="smnd">'+(dk>=1?dk.toFixed(1)+' km':Math.round(dk*1000/10)*10+' m')+'・約 '+(ck2.day!==ck.day?'第 '+ck2.day+' 天 ':'')+h2+'</span>'}
- else $('#smnext').innerHTML='<i style="background:#B23A2E"></i><span class="smnn">已到終點</span><span class="smnd">'+esc(S.A[S.A.length-1].w.n)+'</span>';
+ var nh;if(nx){var dk=Math.max(0,nx.km-km),eta;
+  if(S.timeOn){var ck2=simClock(nx.s);eta='約 '+(ck2.day!==ck.day?'第 '+ck2.day+' 天 ':'')+simHM(ck2.d)}else eta='約 '+fmtMin(Math.max(1,Math.round(simT(nx.s)-simT(s))))+'後';
+  nh='<i style="background:'+(SIMC[nx.w.t]||'#6E6458')+'"></i><span class="smnn">'+esc(nx.w.n)+'</span><span class="smnd">'+(dk>=1?dk.toFixed(1)+' km':Math.round(dk*1000/10)*10+' m')+'・'+eta+'</span>'}
+ else nh='<i style="background:#B23A2E"></i><span class="smnn">已到終點</span><span class="smnd">'+esc(S.A[S.A.length-1].w.n)+'</span>';
+ if(nh!==S.nh){S.nh=nh;$('#smnx').innerHTML=nh}
  var r=$('#smrange');if(document.activeElement!==r)r.value=Math.round(s/S.path.len*1000);
  var cur=$('#smpcur');if(cur){var x=simProfKm(s)/S.pmax*S.pw;cur.setAttribute('transform','translate('+x.toFixed(1)+',0)')}
  simEvents(s);
@@ -2677,13 +2717,14 @@ function simEvents(s){var S=SIM;if(!S.play)return;
    else if(t==='camp')sub='營地，海拔 '+w.e.toLocaleString()+' 公尺';
    else sub=SIMT[t]||'航點';
    var dB=S.days.filter(function(b){return b.i===i})[0];
-   if(dB){var ck=simClock(a.s);sub='第 '+ck.day+' 天在這裡過夜，隔天 '+S.dep+' 出發。';}
+   if(dB){var ck=simClock(a.s);sub=S.timeOn?'第 '+ck.day+' 天在這裡過夜，隔天 '+S.dep+' 出發。':'第 '+ck.day+' 天在這裡過夜。';}
    simBanner((t==='peak'?'抵達 ':'經過 ')+w.n,sub,t==='peak'?'peak':t==='risk'?'risk':'');if(t==='peak')haptic(20)}});
- S.days.forEach(function(B,j){if(B.i<0&&!S.passed['d'+j]&&s>=B.s){S.passed['d'+j]=1;var ck=simClock(B.s+.5);simBanner(B.n+' 過夜','第 '+ck.day+' 天在這裡紮營，隔天 '+S.dep+' 出發。','')}});
- if(S.night&&!S.passed.night){S.passed.night=1;simBanner('天黑了','打開頭燈，放慢速度、跟緊隊友。','risk')}
+ S.days.forEach(function(B,j){if(B.i<0&&!S.passed['d'+j]&&s>=B.s){S.passed['d'+j]=1;var ck=simClock(B.s+.5);simBanner(B.n+' 過夜','第 '+ck.day+' 天在這裡紮營'+(S.timeOn?'，隔天 '+S.dep+' 出發。':'。'),'')}});
+ if(S.timeOn&&S.night&&!S.passed.night){S.passed.night=1;simBanner('天黑了','打開頭燈，放慢速度、跟緊隊友。','risk')}
  if(!S.night)S.passed.night=0;
 }
-function simBanner(t,s,k){var b=$('#smban');b.className='on'+(k?' '+k:'');b.innerHTML='<b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'');clearTimeout(simBanner.t);simBanner.t=setTimeout(function(){b.className=''},3400)}
+function simBanner(t,s,k){var b=$('#smal');if(!b)return;b.className='smal on'+(k?' '+k:'');b.innerHTML='<b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'');$('#smnext').classList.add('alert');clearTimeout(simBanner.t);simBanner.t=setTimeout(simBannerOff,s&&s.length>22?5200:3800)}
+function simBannerOff(){clearTimeout(simBanner.t);var b=$('#smal');if(b)b.className='smal';var n=$('#smnext');if(n)n.classList.remove('alert')}
 
 // 迷你剖面
 function simProfile(){var S=SIM,svg=$('#smprof'),W=svg.clientWidth||320,H=46,pr=S.m.prof,mx=pr[pr.length-1][0]||1,lo=Infinity,hi=-Infinity;pr.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
@@ -2696,28 +2737,47 @@ function simProfile(){var S=SIM,svg=$('#smprof'),W=svg.clientWidth||320,H=46,pr=
 function simUI(){var S=SIM;
  $('#smseg').innerHTML=SIMV.map(function(v){return '<button class="tap'+(S.view===v.k?' on':'')+'" data-smv="'+v.k+'">'+v.n+'</button>'}).join('');
  $('#smspd').innerHTML=SIM_SPD.map(function(v){return '<button class="tap'+(S.spd===v.k?' on':'')+'" data-sms="'+v.k+'">'+v.n+'</button>'}).join('');
- $('#smdep').textContent='出發 '+S.dep;$('#smplay').innerHTML=simPlayIc(false);$('#smplay').setAttribute('aria-label','播放');$('#smban').className='';$('#smnote').hidden=true;
+ $('#smdep').textContent='出發 '+S.dep;$('#smdep').hidden=!S.timeOn;var tb=$('#smtime');tb.setAttribute('aria-checked',S.timeOn?'true':'false');tb.classList.toggle('on',S.timeOn);$('#smplay').innerHTML=simPlayIc(false);$('#smplay').setAttribute('aria-label','播放');simBannerOff();$('#smnote').hidden=true;S.nh='';
  $('#smdate').textContent=(S.plan?'依行程 ':'')+(S.date.getMonth()+1)+'/'+S.date.getDate();
 }
 function simPlayIc(on){return on?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'}
-function simSetPlay(on){var S=SIM;if(!S||!S.g)return;if(on&&S.s>=S.path.len-1){S.s=0;S.passed={}}S.play=on;$('#smplay').innerHTML=simPlayIc(on);$('#smplay').setAttribute('aria-label',on?'暫停':'播放');S.last=0;if(on)simLoop()}
-function simLoop(){var S=SIM;if(!S||!S.play)return;cancelAnimationFrame(S.raf);S.raf=requestAnimationFrame(function(ts){if(!SIM||!SIM.play)return;var dt=S.last?Math.min(.1,(ts-S.last)/1000):0;S.last=ts;
- var t=simT(S.s)+dt*S.spd,ns=simSofT(t);if(ns<=S.s+.01&&dt>0)ns=S.s+dt*S.spd*40; // 時間相同的路段也要前進
- S.s=Math.min(S.path.len,ns);simFrame();if(S.s>=S.path.len){simSetPlay(false);var last=S.A[S.A.length-1].w,ck=simClock(S.s);simBanner('抵達 '+last.n,(S.days.length?'第 '+ck.day+' 天 ':'')+String(ck.d.getHours()).padStart(2,'0')+':'+String(ck.d.getMinutes()).padStart(2,'0')+(last.t==='peak'?'・下山約 '+fmtMin(routeTime(S.m).down):''),'peak');return}simLoop()})}
-function simSeek(s){var S=SIM;if(!S||!S.g)return;var old=S.s;S.s=Math.max(0,Math.min(S.path.len,s));if(S.s<old-5){S.passed={}}else{S.A.forEach(function(a,i){if(a.s<=S.s)S.passed['a'+i]=1});S.days.forEach(function(B,j){if(B.s<=S.s)S.passed['d'+j]=1})}simFrame()}
-function simClose(){var S=SIM;if(!S)return;S.play=false;cancelAnimationFrame(S.raf);SIM=null;$('#sim').hidden=true;document.body.classList.remove('simon');
+function simSetPlay(on){var S=SIM;if(!S||!S.g)return;if(on&&S.s>=S.path.len-1){S.s=0;S.passed={}}S.play=on;$('#smplay').innerHTML=simPlayIc(on);$('#smplay').setAttribute('aria-label',on?'暫停':'播放');if(on)simKick()}
+function simSeek(s){var S=SIM;if(!S||!S.g)return;var old=S.s;S.s=Math.max(0,Math.min(S.path.len,s));if(S.s<old-5){S.passed={}}else{S.A.forEach(function(a,i){if(a.s<=S.s)S.passed['a'+i]=1});S.days.forEach(function(B,j){if(B.s<=S.s)S.passed['d'+j]=1})}if(Math.abs(S.s-old)>150)S.hd=null;simFrame()}
+function simClose(){var S=SIM;if(!S)return;S.play=false;S.loop=false;cancelAnimationFrame(S.raf);SIM=null;simBannerOff();$('#sim').hidden=true;document.body.classList.remove('simon');
  try{var gl=S.gl;[S.vb,S.ib,S.qb,S.rb,S.inner&&S.inner.vb,S.inner&&S.inner.ib].forEach(function(b){if(b)gl.deleteBuffer(b)});[S.imgTex,S.blank,S.det&&S.det.tex].forEach(function(x){if(x)gl.deleteTexture(x)});[S.pT,S.pS,S.pR].forEach(function(p){if(p)gl.deleteProgram(p.p)})}catch(e){}}
-// 拖曳轉視角
-(function(){var st=null;document.addEventListener('pointerdown',function(e){if(!SIM||e.target!==SIM.ov)return;st={x:e.clientX,y:e.clientY,yaw:SIM.yaw,pitch:SIM.pitch};SIM.ov.setPointerCapture(e.pointerId)});
- document.addEventListener('pointermove',function(e){if(!st||!SIM)return;SIM.yaw=st.yaw-(e.clientX-st.x)*.006;SIM.pitch=Math.max(-.6,Math.min(.6,st.pitch-(e.clientY-st.y)*.004));if(!SIM.play)simFrame()});
- document.addEventListener('pointerup',function(){st=null});
- document.addEventListener('dblclick',function(e){if(SIM&&e.target===SIM.ov){SIM.yaw=0;SIM.pitch=0;simFrame()}})})();
-document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],#smplay,#smx,#smdep,#smrst');if(!b)return;
+function simCoach(on){var c=$('#smcoach');if(!c)return;clearTimeout(simCoach.t);if(on){var n=+loadKV('simcoach',0);if(n>=3)return;saveKV('simcoach',n+1);c.hidden=false;c.classList.remove('off');simCoach.t=setTimeout(function(){simCoach(false)},4200)}else{c.classList.add('off');simCoach.t=setTimeout(function(){c.hidden=true},400)}}
+// 手勢：單指拖曳轉視角、雙指捏合縮放與旋轉、雙指上下推改變俯仰、點兩下回正；滑鼠滾輪縮放
+(function(){var P={},last=null,tapT=0,tapX=0,tapY=0,moved=0;
+ function pts(){return Object.keys(P).map(function(k){return P[k]})}
+ function two(){var a=pts();return {d:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)||1,a:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x),y:(a[0].y+a[1].y)/2}}
+ function sens(){var S=SIM,h=S.cv.clientHeight||700;return {rot:(S.view==='fp'?1.1:2.4)/h*(S.view==='fp'?1/S.cs.zoom:1),el:(S.view==='fp'?1.1:1.6)/h}}
+ document.addEventListener('pointerdown',function(e){var S=SIM;if(!S||!S.g||e.target!==S.ov)return;e.preventDefault();try{S.ov.setPointerCapture(e.pointerId)}catch(_){}
+  P[e.pointerId]={x:e.clientX,y:e.clientY,t:performance.now()};S.drag=true;if(!$('#smcoach').hidden)simCoach(false);S.vel={yaw:0,el:0};moved=0;
+  var n=pts().length;last=n>=2?two():{x:e.clientX,y:e.clientY,t:performance.now()};simKick()},{passive:false});
+ document.addEventListener('pointermove',function(e){var S=SIM;if(!S||!P[e.pointerId])return;e.preventDefault();P[e.pointerId].x=e.clientX;P[e.pointerId].y=e.clientY;
+  var n=pts().length,k=sens(),now=performance.now();
+  if(n>=2){var c=two();if(last&&last.d){S.tg.zoom*=last.d/c.d;var da=c.a-last.a;da=Math.atan2(Math.sin(da),Math.cos(da));S.tg.yaw-=da;S.tg.el+=(c.y-last.y)*k.el*.9}last=c;moved=99}
+  else if(last&&last.x!=null){var dx=e.clientX-last.x,dy=e.clientY-last.y,dtm=Math.max(1,now-last.t)/1000;moved+=Math.abs(dx)+Math.abs(dy);
+   var dyaw=-dx*k.rot,del=(S.view==='fp'?-dy:dy)*k.el;S.tg.yaw+=dyaw;S.tg.el+=del;
+   S.vel={yaw:S.vel.yaw*.6+dyaw/dtm*.4,el:S.vel.el*.6+del/dtm*.4};last={x:e.clientX,y:e.clientY,t:now}}
+  simKick()},{passive:false});
+ function up(e){var S=SIM;if(!P[e.pointerId])return;delete P[e.pointerId];if(!S)return;var n=pts().length;
+  if(n===0){S.drag=false;var now=performance.now(),et=e.timeStamp||now;if(now-(last&&last.t||0)>90)S.vel={yaw:0,el:0};
+   if(moved<8){if(et-tapT<350&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<30){simCamReset(S);tapT=0;haptic(6)}else{tapT=et;tapX=e.clientX;tapY=e.clientY}}
+   simKick()}
+  else{var a=pts()[0];last=n>=2?two():{x:a.x,y:a.y,t:performance.now()};S.vel={yaw:0,el:0}}}
+ document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+ document.addEventListener('wheel',function(e){var S=SIM;if(!S||!S.g||e.target!==S.ov)return;e.preventDefault();S.tg.zoom*=Math.exp(e.deltaY*(e.ctrlKey?.01:.0016));simKick()},{passive:false});
+ // iOS Safari 的捏合手勢不要變成整頁縮放
+ ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(SIM&&e.target&&e.target.closest&&e.target.closest('#sim'))e.preventDefault()},{passive:false})})})();
+document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],#smplay,#smx,#smdep,#smrst,#smtime,#smal');if(!b)return;
  if(b.id==='smx'){simClose();return}
  if(b.id==='smplay'){simSetPlay(!SIM.play);haptic(6);return}
- if(b.id==='smrst'){SIM.yaw=0;SIM.pitch=0;simFrame();return}
+ if(b.id==='smrst'){simCamReset(SIM);simKick();haptic(6);return}
+ if(b.id==='smtime'){SIM.timeOn=!SIM.timeOn;saveKV('simtime',SIM.timeOn);b.classList.toggle('on',SIM.timeOn);b.setAttribute('aria-checked',SIM.timeOn?'true':'false');$('#smdep').hidden=!SIM.timeOn;SIM.nh='';simFrame();haptic(6);return}
+ if(b.id==='smal'){simBannerOff();return}
  if(b.id==='smdep'){var i=(SIM_DEP.indexOf(SIM.dep)+1)%SIM_DEP.length;SIM.dep=SIM_DEP[i];saveKV('simdep',SIM.dep);b.textContent='出發 '+SIM.dep;simFrame();return}
- if(b.dataset.smv){SIM.view=b.dataset.smv;SIM.yaw=0;SIM.pitch=0;saveKV('simview',SIM.view);$('#smseg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});haptic(6);simFrame();return}
+ if(b.dataset.smv){SIM.view=b.dataset.smv;simCamReset(SIM,true);if(!$('#smcoach').hidden)simCoach(false);saveKV('simview',SIM.view);$('#smseg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});haptic(6);simFrame();return}
  if(b.dataset.sms){SIM.spd=+b.dataset.sms;saveKV('simspd',SIM.spd);$('#smspd').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});return}});
 document.addEventListener('input',function(e){if(SIM&&e.target.id==='smrange')simSeek(+e.target.value/1000*SIM.path.len)});
 (function(){var dr=false;function at(e){var svg=$('#smprof'),r=svg.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),km=f*SIM.pmax;
