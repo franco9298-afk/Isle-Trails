@@ -1,4 +1,4 @@
-const V='isle-v12';const SHELL=['./','index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','favicon-32.png'];
+const V='isle-v13';const SHELL=['./','index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='isle-dem'&&k!=='isle-font'&&k!=='isle-trails'&&k!=='isle-photo').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function trimPhoto(){const c=await caches.open('isle-photo');const k=await c.keys();if(k.length>9000)for(const r of k.slice(0,k.length-7500))await c.delete(r)}
