@@ -2447,7 +2447,7 @@ var SIM_RB_FS='precision highp float;varying float vD;varying float vS;varying v
  +'void main(){bool done=vD<uS;float e=abs(vS),edge=smoothstep(1.,.55,e),core=smoothstep(.55,0.,e);vec3 c;float a;'
  +'if(done){c=mix(vec3(.62,.16,.12),vec3(.88,.30,.22),core);a=edge*.62;}'
  +'else{c=mix(vec3(.96,.90,.78),vec3(1.,.98,.93),core);a=edge*(.38+.22*core);float ah=vD-uS;if(uDash>0.){float m=mod(vD-uT*uDash*.35,uDash);a*=mix(1.,.45,step(uDash*.55,m));}a*=mix(1.,.55,smoothstep(1500.,6000.,ah));}'
- +'float dist=length(vW-uCam);float f=1.-exp(-pow(dist/uFog,2.));c*=max(uDay,.62)*(uHdr>.5?1.08:1.);gl_FragColor=vec4(mix(c,uHz,f*.75),a*uA);}';
+ +'float dist=length(vW-uCam);float f=1.-exp(-pow(dist/uFog,2.));a*=smoothstep(3.,10.,dist)*.6+.4*smoothstep(1.,4.,dist);c*=max(uDay,.62)*(uHdr>.5?1.08:1.);gl_FragColor=vec4(mix(c,uHz,f*.75),a*uA);}';
 // 雲海：兩層流動的雲，靠山的地方自然淡出
 var SIM_CL_VS='attribute vec2 aQ;uniform mat4 uM;uniform float uEx,uH;varying vec3 vW;void main(){vW=vec3(aQ.x,uH*uEx,aQ.y);gl_Position=uM*vec4(vW,1.);}';
 var SIM_CL_FS='precision highp float;varying vec3 vW;uniform sampler2D uCM;uniform vec4 uCMR;uniform float uT,uDay,uFog,uEx,uA,uK;uniform vec3 uCam,uAmb,uLd;'+SIM_COM+SIM_AF
@@ -2791,7 +2791,7 @@ function simHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMi
 
 // --- 每幀繪製 ---
 function simAtmU(gl,u,A){gl.uniform3fv(u.uTop,A.top);gl.uniform3fv(u.uHz,A.hz);gl.uniform3fv(u.uSun,A.sun);gl.uniform3fv(u.uSunC,A.sunC);gl.uniform1f(u.uGlow,A.glow);gl.uniform1f(u.uHdr,A.hdr);gl.uniform1f(u.uSkyOn,A.skyOn);gl.uniform1i(u.uSkyL,4)}
-function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}if(window.__SIMDBG&&window.__SIMDBG.indexOf('lo')>=0)S.q='lo';var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.min(window.devicePixelRatio||1,Q.scale),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.min(window.devicePixelRatio||1,Q.scale),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  if(S.ov.width!==Math.round(W*odpr)||S.ov.height!==Math.round(H*odpr)){S.ov.width=Math.round(W*odpr);S.ov.height=Math.round(H*odpr)}
  var PP=simPostSetup(S,cv.width,cv.height);Q=SIMQ[S.q];
@@ -2805,8 +2805,7 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  // 物理天空：太陽光穿過大氣後的顏色、天空環境光的色調
  var SK=simSky(S,sun,Math.max(0,C.eye[1]/C.ex));if(SK){var st=SK.sunT,ms=Math.max(st[0],st[1],st[2])||1,ir=SK.irr,mi=Math.max(ir[0],ir[1],ir[2])||1;
   A.sunC=st.map(function(v,i){return (v/ms)*vis*Math.min(1,.35+ms*.9)+[.09,.11,.17][i]*(1-vis)});var ah=ir.map(function(v){return 1+(v/mi-1)*.16}),al=ah[0]*.3+ah[1]*.59+ah[2]*.11;amb=ah.map(function(v){return v/al});}
- var DBG=window.__SIMDBG||'';if(DBG.indexOf('noamb')>=0){amb=[1,1,1];A.sunC=L.tint.map(function(v,i){return v*vis+[.10,.12,.18][i]*(1-vis)})}
- A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK&&DBG.indexOf('nosky')<0?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
+ A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
  simShade(S,sp.alt,sp.az);
  if(PP){gl.bindFramebuffer(gl.FRAMEBUFFER,PP.sc.f);gl.viewport(0,0,PP.w,PP.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}
  gl.clearColor(L.hz[0],L.hz[1],L.hz[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
