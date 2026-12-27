@@ -2403,7 +2403,7 @@ var SIM_COM='uniform vec3 uTop,uHz,uSun,uSunC;uniform float uGlow;'
  +'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
  +'float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}'
  +'vec3 skyc(vec3 r){float y=max(r.y,0.),mu=dot(r,uSun);vec3 c=mix(uHz,uTop,pow(y,.42));float g=.8,ph=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5);c+=uSunC*ph*.010*(1.-.6*y);c+=uSunC*uGlow*.42*pow(1.-y,4.)*pow(.5+.5*mu,5.);return c;}'
- +'vec3 tm(vec3 x){x*=.82;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);return mix(vec3(dot(x,vec3(.299,.587,.114))),x,1.1);}';
+ +'vec3 tm(vec3 x){vec3 k=step(.78,x);x=mix(x,.78+.22*(1.-exp(-(x-.78)/.22)),k);return clamp(mix(vec3(dot(x,vec3(.299,.587,.114))),x,1.06),0.,1.);}';
 // 空氣透視：越遠越淡藍，低處（山谷）比高處更朦朧
 var SIM_AF='float af(vec3 w,float dist){float hm=max(.5*(w.y+uCam.y)/uEx,0.);float dens=min(2.4,exp(-(hm-3000.)/2400.));return 1.-exp(-pow(dist/uFog,1.5)*dens);}'
  +'vec3 fcol(vec3 w){vec3 d=w-uCam;return skyc(normalize(vec3(d.x,.03*length(d.xz),d.z)));}';
@@ -2416,6 +2416,7 @@ var SIM_FS='precision highp float;varying vec3 vW;varying vec3 vN;varying float 
  +'float t=n2(vW.xz*.045)*.55+n2(vW.xz*.31)*.3+n2(vW.xz*2.1)*.15;'
  +'if(uHasImg>0.){vec3 c=texture2D(uImg,vT).rgb;vec2 dq=(vW.xz-uDetR.xy)*uDetR.zw;float e=min(min(dq.x,1.-dq.x),min(dq.y,1.-dq.y));vec3 cd=texture2D(uDet,clamp(dq,0.,1.)).rgb;c=mix(c,cd,uHasDet*smoothstep(0.,.06,e));'
  +'c=pow(c,vec3(.9));float md=n2(vW.xz*1.7)*.5+n2(vW.xz*5.3)*.3+n2(vW.xz*13.)*.2;c*=mix(1.,.84+.32*md,.12+.88*exp(-dist/240.));'
+ +'float stp=smoothstep(.28,.6,sl)*exp(-dist/420.);if(stp>.01){float h=vW.y/uEx;vec2 rq=vec2(vW.x*.7+vW.z*.7,h*2.6);float rk=n2(rq*.35)*.5+n2(rq*1.3+7.)*.3+n2(vW.xz*4.+h)*.2;c*=mix(1.,.72+.5*rk,stp*.85);}'
  +'lit=c*(uAmb*(.70+.14*n.y)*(.45+.55*ao)+uSunC*.58*d)*uDay*1.08;}'
  +'else{vec3 c=pal(vE);c=mix(c,vec3(.47,.44,.39),smoothstep(.30,.55,sl+(t-.5)*.12)*step(1.5,vE));c*=.84+.32*t;'
  +'if(uSnow>0.){float s=smoothstep(3250.,3650.,vE+90.*t)*(1.-smoothstep(.32,.58,sl));c=mix(c,vec3(.92,.93,.95),s*uSnow);}'
@@ -2834,7 +2835,7 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  if(S.shMore){S.shMore=false;if(!S.loop&&!S.shRaf)S.shRaf=requestAnimationFrame(function(){S.shRaf=0;if(SIM===S)simFrame()})}
 }
 function simProj(S,X,Y,Z,W,H){var M=S.M,x=M[0]*X+M[4]*Y+M[8]*Z+M[12],y=M[1]*X+M[5]*Y+M[9]*Z+M[13],w=M[3]*X+M[7]*Y+M[11]*Z+M[15];if(w<=.1)return null;return [(x/w*.5+.5)*W,(1-(y/w*.5+.5))*H,w]}
-function simLOS(S,X,Y,Z,n){var g=S.g,e=S.C.eye,ex=S.C.ex;n=n||12;for(var k=1;k<n;k++){var f=k/n;if(f>.97)break;var x=e[0]+(X-e[0])*f,y=e[1]+(Y-e[1])*f,z=e[2]+(Z-e[2])*f;if(simH(g,x,z)*ex>y+4)return false}return true}
+function simLOS(S,X,Y,Z,n){var g=S.g,e=S.C.eye,ex=S.C.ex;n=n||12;for(var k=1;k<n;k++){var f=(k/n)*(k/n);if(f>.97)break;var x=e[0]+(X-e[0])*f,y=e[1]+(Y-e[1])*f,z=e[2]+(Z-e[2])*f;if(simH(g,x,z)*ex>y+4)return false}return true}
 function simOverlay(S,dpr,W,H){var c=S.ov.getContext('2d'),A=S.A,ex=S.C.ex;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
  var rt=$('.smrow2').getBoundingClientRect(),rb=$('#smbot').getBoundingClientRect(),topLim=Math.max(rt.bottom,$('#smhud').getBoundingClientRect().bottom+38)+4,botLim=rb.top-6;
  var items=[];A.forEach(function(a){var ahead=a.s-S.s;if(S.view!=='over'&&(ahead<-30||ahead>(S.view==='fp'?6000:9000)))return;var p=simAt(a.s),h=simH(S.g,p[0],p[1]),pr=simProj(S,p[0],(h+(S.view==='over'?40:S.view==='drone'?18:6))*ex,p[1],W,H);if(!pr)return;
