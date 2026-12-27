@@ -47,6 +47,16 @@ async def main():
                 await pg.screenshot(path=f'{OUT}/{rid}_dawn_drone.jpg', type='jpeg', quality=82)
                 await pg.evaluate("document.querySelector('[data-smv=fp]').click()"); await pg.wait_for_timeout(1500)
                 await pg.screenshot(path=f'{OUT}/{rid}_dawn_fp.jpg', type='jpeg', quality=82)
+                # 山頂環景：遠景、山名、雲海
+                await pg.evaluate("SIM.dep='04:30';document.querySelector('[data-smv=fp]').click();simSeek(SIM.A.filter(a=>a.w.t==='peak').pop().s)")
+                for k, yaw in enumerate([0, 1.57, 3.14, 4.71]):
+                    await pg.evaluate(f"SIM.tg.yaw=SIM.cs.yaw={yaw};SIM.tg.el=SIM.cs.el=0.05;simFrame()")
+                    for _ in range(40):
+                        await pg.wait_for_timeout(120)
+                        if not await pg.evaluate("SIM.shJob||SIM.detLoading"): break
+                    await pg.evaluate("simFrame()"); await pg.wait_for_timeout(300)
+                    await pg.screenshot(path=f'{OUT}/{rid}_pano_{k}.jpg', type='jpeg', quality=82)
+                info['labels'] = await pg.evaluate("SIM.pkN||0")
                 info['perf'] = await pg.evaluate("(()=>{var t=performance.now();for(var i=0;i<10;i++)simFrame();return Math.round((performance.now()-t)/10)})()")
                 info['trees'] = await pg.evaluate("SIM.tr?SIM.tr.n/6:0")
                 info['cloudH'] = await pg.evaluate("[SIM.cloudH,SIM.cloudOk]")
