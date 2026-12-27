@@ -58,7 +58,7 @@ def route_points():
     for f in sorted(glob.glob(os.path.join(ROOT, 'routes', 'r_x*.json'))):
         try:
             L = json.load(open(f, encoding='utf-8')).get('line', [])
-            pts.extend((la, lo) for lo, la in L[::4] + L[-1:])
+            pts.append(None); pts.extend((la, lo) for lo, la in L[::4] + L[-1:])
         except Exception:
             pass
     return pts
@@ -69,8 +69,9 @@ def wanted_tiles():
     # 相鄰點之間補點，避免長直線中間漏掉
     dense = []
     for i, p in enumerate(pts):
+        if p is None: continue
         dense.append(p)
-        if i:
+        if i and pts[i - 1] is not None:
             q = pts[i - 1]; d = math.hypot((p[0] - q[0]) * 110574, (p[1] - q[1]) * 101500)
             if d < 30000:
                 k = int(d // 800)
