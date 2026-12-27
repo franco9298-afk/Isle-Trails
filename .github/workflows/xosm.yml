@@ -1,0 +1,25 @@
+name: 小百岳周邊 OSM 資料（規劃用）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  xosm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium requests
+      - run: python3 tools/xosm.py
+        env:
+          XOSM_OUT: /tmp/xosm
+      - name: 存到 qa-shots 分支
+        run: |
+          mkdir -p /tmp/keep && cd /tmp/xosm && tar czf /tmp/keep/xosm.tgz . && cd -
+          git config user.name "isle-trails-bot" && git config user.email "actions@users.noreply.github.com"
+          git fetch -q origin qa-shots && git checkout -q qa-shots
+          mkdir -p xosm && cp /tmp/keep/xosm.tgz xosm/ && git add xosm
+          git commit -qm "小百岳 OSM 資料 $(date +%F_%H%M)" && git push -q origin qa-shots
