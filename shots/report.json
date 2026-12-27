@@ -9,13 +9,7 @@
   "cell": 22,
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
-  "labels": 1,
-  "perf": 1,
-  "trees": 1180,
-  "cloudH": [
-   1850,
-   true
-  ]
+  "error": "Page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
  },
  "jiaming": {
   "img": "ok",
@@ -27,19 +21,9 @@
   "cell": 25,
   "note": "",
   "attr": "地形 © Mapzen・航照 © 內政部國土測繪中心",
-  "labels": 0,
-  "perf": 1,
-  "trees": 4615,
-  "cloudH": [
-   2026,
-   true
-  ]
+  "error": "Page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
  },
  "_errors": [
-  "console: Failed to load resource: net::ERR_FAILED",
-  "console: Failed to load resource: net::ERR_FAILED",
-  "console: Failed to load resource: net::ERR_FAILED",
-  "console: Failed to load resource: net::ERR_FAILED",
   "console: Failed to load resource: net::ERR_FAILED",
   "console: Failed to load resource: net::ERR_FAILED",
   "console: Failed to load resource: net::ERR_FAILED"
