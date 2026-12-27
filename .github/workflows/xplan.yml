@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: data-update
+  cancel-in-progress: false
 jobs:
   xplan:
     runs-on: ubuntu-latest
