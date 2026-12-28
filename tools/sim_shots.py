@@ -25,7 +25,7 @@ async def main():
                     st = await pg.evaluate("SIM&&SIM.g?SIM.imgState:null")
                     if st and st != 'loading': break
                 info = await pg.evaluate("({img:SIM.imgState,dem:SIM.g.dem,local:SIM.g.local,demZ:SIM.g.demZ,imgZ:SIM.g.img.z,built:SIM.m.built,cell:Math.round(SIM.g.cell),note:$('#smnote').textContent,attr:$('#smattr').textContent})")
-                for v in ['fp', 'tp', 'drone', 'over']:
+                for v in ['tp', 'drone', 'over']:
                     await pg.evaluate(f"document.querySelector('[data-smv={v}]').click()")
                     for i, f in enumerate(POS if v != 'over' else [POS[1]]):
                         await pg.evaluate(f"simSeek(SIM.path.len*{f})")
@@ -45,10 +45,10 @@ async def main():
                 await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}/{rid}_dawn_tp.jpg', type='jpeg', quality=82)
                 await pg.evaluate("document.querySelector('[data-smv=drone]').click()"); await pg.wait_for_timeout(1500)
                 await pg.screenshot(path=f'{OUT}/{rid}_dawn_drone.jpg', type='jpeg', quality=82)
-                await pg.evaluate("document.querySelector('[data-smv=fp]').click()"); await pg.wait_for_timeout(1500)
+                await pg.evaluate("document.querySelector('[data-smv=tp]').click()"); await pg.wait_for_timeout(1500)
                 await pg.screenshot(path=f'{OUT}/{rid}_dawn_fp.jpg', type='jpeg', quality=82)
                 # 山頂環景：遠景、山名、雲海
-                await pg.evaluate("SIM.dep='04:30';document.querySelector('[data-smv=fp]').click();simSeek(SIM.A.filter(a=>a.w.t==='peak').pop().s)")
+                await pg.evaluate("SIM.dep='04:30';document.querySelector('[data-smv=tp]').click();simSeek(SIM.A.filter(a=>a.w.t==='peak').pop().s)")
                 for k, yaw in enumerate([0, 1.57, 3.14, 4.71]):
                     await pg.evaluate(f"SIM.tg.yaw=SIM.cs.yaw={yaw};SIM.tg.el=SIM.cs.el=0.05;simFrame()")
                     for _ in range(40):

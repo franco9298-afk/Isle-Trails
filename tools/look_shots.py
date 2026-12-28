@@ -5,7 +5,7 @@ from playwright.async_api import async_playwright
 URL = os.environ.get('SIM_URL', 'https://franco9298-afk.github.io/Isle-Trails/beta/')
 ROUTES = os.environ.get('SIM_ROUTES', 'xue-main hehuan-north x002').split()
 OUT = os.environ.get('SIM_OUT', 'shots')
-SPOTS = [('tp', .35), ('drone', .62), ('fp', .8)]
+SPOTS = [('tp', .35), ('drone', .62), ('over', .5)]
 async def main():
     os.makedirs(OUT, exist_ok=True); rep = {}
     async with async_playwright() as p:
