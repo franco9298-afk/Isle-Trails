@@ -69,22 +69,77 @@ def enc(pts):
         out += [a - plo, b - pla]; plo, pla = a, b
     return out
 
+import re
+STREET = re.compile(r'(巷|弄|街|路|大道|車道|道路|停車場|通道|走廊|人行道|騎樓|廣場|校園)$')
+TRAILY = re.compile(r'步道|古道|山徑|登山|稜線|縱走|林道|健行|親山|小徑|路線|支線')
+def length_m(pts):
+    s = 0
+    for a, b in zip(pts, pts[1:]):
+        s += math.hypot((b[0] - a[0]) * math.cos(math.radians(a[1])) * 111320, (b[1] - a[1]) * 110540)
+    return s
+# 百岳、小百岳路線經過的地方：沒有名字的路段只要在路線上也保留
+import glob as _glob
+ROUTE_HASH = {}
+for _f in _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'routes', 'r_*.json')):
+    try:
+        for lo, la in json.load(open(_f, encoding='utf-8')).get('line', []):
+            ROUTE_HASH.setdefault((round(lo / .002), round(la / .002)), []).append((lo, la))
+    except Exception: pass
+def on_route(pts):
+    hit = 0
+    for lo, la in pts:
+        k = (round(lo / .002), round(la / .002))
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for q in ROUTE_HASH.get((k[0] + dx, k[1] + dy), ()):
+                    if abs(q[0] - lo) * 101000 < 120 and abs(q[1] - la) * 110540 < 120: hit += 1; break
+                else: continue
+                break
+            else: continue
+            break
+    return hit >= max(1, len(pts) * .4)
+def keep_line(name, t, inrel, pts):
+    """只留真正的登山步道：有登山分級、屬於登山路線，或名字像步道；街巷、沒名字的小路都拿掉。"""
+    if t.get('access') in ('private', 'no') and t.get('foot') not in ('yes', 'designated'): return False
+    if inrel: return True
+    if not name and on_route(pts): return True
+    sac = t.get('sac_scale', '')
+    if name:
+        if STREET.search(name) and not TRAILY.search(name): return False
+        return sac != '' or TRAILY.search(name) is not None or length_m(pts) >= 200
+    if sac not in ('', 'strolling') and length_m(pts) >= 150: return True
+    return on_route(pts)
+
 def build_cell(x, y):
     w, e, n, s = x2lon(x), x2lon(x + 1), y2lat(y), y2lat(y + 1)
     j = post(query(f'{s:.5f},{w:.5f},{n:.5f},{e:.5f}'))
     lines, peaks, seen = [], [], set()
+    # 登山路線（route=hiking）的成員路段：沒有名字的就用路線名稱
+    rel = {}
+    for el in j.get('elements', []):
+        t = el.get('tags') or {}
+        if el['type'] == 'relation' and t.get('route') == 'hiking':
+            rn = t.get('name:zh') or t.get('name') or ''
+            for m in el.get('members', []):
+                if m.get('type') == 'way': rel.setdefault(m['ref'], rn)
+    drop = 0
     for el in j.get('elements', []):
         t = el.get('tags') or {}
         if el['type'] == 'way' and el.get('geometry') and el['id'] not in seen:
             seen.add(el['id'])
             pts = simplify([(g['lon'], g['lat']) for g in el['geometry'] if g])
-            if len(pts) >= 2:
-                lines.append([el['id'], t.get('name:zh') or t.get('name') or '', t.get('sac_scale', ''), enc(pts)])
+            if len(pts) < 2: continue
+            name = t.get('name:zh') or t.get('name') or ''
+            inrel = el['id'] in rel
+            if not name and inrel: name = rel[el['id']]
+            if not keep_line(name, t, inrel, pts): drop += 1; continue
+            lines.append([el['id'], name, t.get('sac_scale', ''), enc(pts)])
         elif el['type'] == 'node' and t.get('name'):
             try: ele = int(float(str(t.get('ele', '0')).split()[0].replace(',', '')))
             except ValueError: ele = 0
             peaks.append([el['id'], t.get('name:zh') or t['name'], ele, round(el['lat'], 6), round(el['lon'], 6)])
-    return {'v': 1, 'z': Z, 'x': x, 'y': y, 'l': lines, 'p': peaks}
+    print(f'  {len(lines)} lines kept, {drop} dropped', flush=True)
+    return {'v': 2, 'z': Z, 'x': x, 'y': y, 'l': lines, 'p': peaks}
 
 def main():
     os.makedirs(OUT, exist_ok=True)
