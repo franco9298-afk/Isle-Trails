@@ -788,15 +788,15 @@ function draw(){
  drawOverlay();positionMarkers();
 }
 var UL={k:null,hull:{},xr:{}};
-// 山群：百岳點位凸包向外 3.5 公里；小百岳分區：每座山 5 公里的範圍
-function ulBuild(){if(UL.k)return;GORDER.forEach(function(g){var pts=[];PEAKS.filter(function(p){return p.g===g}).forEach(function(p){var x=lon2x(p.lo),y=lat2y(p.la),r=3500/(EARTH*Math.cos(p.la*Math.PI/180));for(var a=0;a<16;a++)pts.push([x+Math.cos(a/16*6.283)*r,y+Math.sin(a/16*6.283)*r])});UL.hull[g]=ulHull(pts)});UL.k=1}
+// 山群：百岳點位凸包向外 5 公里；小百岳分區：每座山 5 公里的範圍
+function ulBuild(){if(UL.k)return;GORDER.forEach(function(g){var pts=[];PEAKS.filter(function(p){return p.g===g}).forEach(function(p){var x=lon2x(p.lo),y=lat2y(p.la),r=5000/(EARTH*Math.cos(p.la*Math.PI/180));for(var a=0;a<16;a++)pts.push([x+Math.cos(a/16*6.283)*r,y+Math.sin(a/16*6.283)*r])});UL.hull[g]=ulHull(pts)});UL.k=1}
 function ulHull(P){P=P.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});function cr(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])}var lo=[],up=[];P.forEach(function(p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});for(var i=P.length-1;i>=0;i--){var p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
 function ulLit(){var g={},x={};PEAKS.forEach(function(p){if(STAMPS[p.n])g[p.g]=1});XPEAKS.forEach(function(p){if(STAMPS[p.n])x[p.reg]=1});return {g:g,x:x}}
 function ulPoly(ctx,H,PW,PH){ctx.beginPath();H.forEach(function(p,i){var q=worldToPlane(p[0],p[1]);i?ctx.lineTo(q[0]+PW/2,q[1]+PH/2):ctx.moveTo(q[0]+PW/2,q[1]+PH/2)});ctx.closePath()}
 var ulC=document.createElement('canvas'),ulX=ulC.getContext('2d');
 function unlockShade(W,PW,PH){ulBuild();var dpr=MAP.dpr,L=ulLit();if(ulC.width!==cvB.width||ulC.height!==cvB.height){ulC.width=cvB.width;ulC.height=cvB.height}
  ulX.setTransform(1,0,0,1,0,0);ulX.globalCompositeOperation='source-over';ulX.clearRect(0,0,ulC.width,ulC.height);ulX.setTransform(dpr,0,0,dpr,0,0);
- var dk=MAP.dark?150:196;ulX.fillStyle='rgb('+dk+','+dk+','+dk+')';ulX.fillRect(0,0,PW,PH);ulX.globalCompositeOperation='destination-out';ulX.lineCap=ulX.lineJoin='round';
+ var dk=MAP.dark?168:214;ulX.fillStyle='rgb('+dk+','+dk+','+dk+')';ulX.fillRect(0,0,PW,PH);ulX.globalCompositeOperation='destination-out';ulX.lineCap=ulX.lineJoin='round';
  var mp=mPerPx(23.7),fe=Math.max(2,900/mp);
  // 走過的軌跡：沿線約 400 公尺
  var rad=Math.max(3,400/mp),tr=explorePaths();[[2.2,.28],[1.5,.5],[1,1]].forEach(function(ps){ulX.lineWidth=rad*2*ps[0];ulX.strokeStyle=ulX.fillStyle='rgba(0,0,0,'+ps[1]+')';
@@ -805,7 +805,7 @@ function unlockShade(W,PW,PH){ulBuild();var dpr=MAP.dpr,L=ulLit();if(ulC.width!=
  Object.keys(L.g).forEach(function(g){[[3,.22],[1.8,.45],[.8,.75],[0,1]].forEach(function(ps){ulX.fillStyle=ulX.strokeStyle='rgba(0,0,0,'+ps[1]+')';ulPoly(ulX,UL.hull[g],PW,PH);ulX.fill();if(ps[0]){ulX.lineWidth=fe*ps[0];ulX.globalAlpha=1;ulX.stroke()}})});
  // 小百岳分區：該區每座山周圍 5 公里
  var xr=Math.max(4,5000/mp);XPEAKS.forEach(function(p){if(!L.x[p.reg])return;var q=worldToPlane(lon2x(p.lo),lat2y(p.la)),cx=q[0]+PW/2,cy=q[1]+PH/2;if(cx<-xr*2||cy<-xr*2||cx>PW+xr*2||cy>PH+xr*2)return;var gr=ulX.createRadialGradient(cx,cy,0,cx,cy,xr*1.25);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.92)');gr.addColorStop(1,'rgba(0,0,0,0)');ulX.fillStyle=gr;ulX.beginPath();ulX.arc(cx,cy,xr*1.25,0,7);ulX.fill()});
- ctxB.save();ctxB.setTransform(1,0,0,1,0,0);ctxB.globalCompositeOperation='saturation';ctxB.globalAlpha=.88;ctxB.drawImage(ulC,0,0);ctxB.globalCompositeOperation='multiply';ctxB.globalAlpha=1;ctxB.drawImage(ulC,0,0);ctxB.restore();
+ ctxB.save();ctxB.setTransform(1,0,0,1,0,0);ctxB.globalCompositeOperation='saturation';ctxB.globalAlpha=.84;ctxB.drawImage(ulC,0,0);ctxB.globalCompositeOperation='multiply';ctxB.globalAlpha=1;ctxB.drawImage(ulC,0,0);ctxB.restore();
  // 山群外框：去過的細白線，沒去過的淡虛線
  if(MAP.z<10.5){ctxB.save();ctxB.setTransform(dpr,0,0,dpr,0,0);GORDER.forEach(function(g){var lit=L.g[g];ctxB.lineWidth=lit?1.4:1.1;ctxB.setLineDash(lit?[]:[4,4]);ctxB.strokeStyle=lit?'rgba(255,255,255,.7)':'rgba(255,255,255,.38)';ulPoly(ctxB,UL.hull[g],PW,PH);ctxB.stroke()});ctxB.restore()}
 }
