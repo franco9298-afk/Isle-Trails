@@ -975,7 +975,7 @@ function localUrl(k9){return DB+'trails/c_'+k9+'.json?v='+encodeURIComponent(LOC
 function localCell(k9){
  if(LOCAL.loaded[k9])return LOCAL.loaded[k9];
  return LOCAL.loaded[k9]=fetch(localUrl(k9)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(c){
-  var lines=c.l.map(function(l){var d=l[3],p=[],bx=[9,9,-9,-9],lo=0,la=0;for(var i=0;i<d.length;i+=2){lo+=d[i];la+=d[i+1];var X=lon2x(lo/1e5),Y=lat2y(la/1e5);p.push(X,Y);if(X<bx[0])bx[0]=X;if(Y<bx[1])bx[1]=Y;if(X>bx[2])bx[2]=X;if(Y>bx[3])bx[3]=Y}return {id:l[0],n:l[1],sac:l[2],p:p,bb:bx}});
+  var lines=c.l.map(function(l){var d=l[3],p=[],bx=[9,9,-9,-9],lo=0,la=0;for(var i=0;i<d.length;i+=2){lo+=d[i];la+=d[i+1];var X=lon2x(lo/1e5),Y=lat2y(la/1e5);p.push(X,Y);if(X<bx[0])bx[0]=X;if(Y<bx[1])bx[1]=Y;if(X>bx[2])bx[2]=X;if(Y>bx[3])bx[3]=Y}return {id:l[0],n:l[1],sac:l[2],p:p,bb:bx,k:c.v>=2?1:0}});
   var peaks=c.p.map(function(p){return {id:p[0],n:p[1],e:p[2],la:p[3],lo:p[4]}}),n=4096;
   for(var cy=0;cy<8;cy++)for(var cx=0;cx<8;cx++){var X=c.x*8+cx,Y=c.y*8+cy,x0=X/n,y0=Y/n,x1=(X+1)/n,y1=(Y+1)/n;
    osmAdd(X+'_'+Y,{lines:lines.filter(function(l){return l.bb[0]<=x1&&l.bb[2]>=x0&&l.bb[1]<=y1&&l.bb[3]>=y0}),peaks:peaks.filter(function(p){var px=lon2x(p.lo),py=lat2y(p.la);return px>=x0&&px<x1&&py>=y0&&py<y1})})}
@@ -1014,19 +1014,22 @@ function osmPost(q,i){i=i||0;var url=OVERPASS_ALT[i];
  return fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl&&ctl.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw {st:r.status};return r.json()},function(){clearTimeout(t);throw {net:1}})
   .catch(function(e){if(i+1<OVERPASS_ALT.length)return osmPost(q,i+1).catch(function(e2){throw (e.net&&e2.net)?{net:1}:e2});throw e});
 }
+// 線上補抓的步道也只留真正的登山步道：街巷、沒名字又沒有登山分級的小路不畫
+var TR_STREET=/(巷|弄|街|路|大道|車道|道路|停車場|通道|走廊|人行道|騎樓|廣場|校園)$/,TR_TRAIL=/步道|古道|山徑|登山|稜線|縱走|林道|健行|親山|小徑|路線|支線/;
+function trailKeep(t){var n=t['name:zh']||t.name||'',sac=t.sac_scale||'';if((t.access==='private'||t.access==='no')&&t.foot!=='yes'&&t.foot!=='designated')return false;if(n)return !(TR_STREET.test(n)&&!TR_TRAIL.test(n));return sac!==''&&sac!=='strolling'}
 function osmFetch(cells){
  var n=4096,X0=Infinity,Y0=Infinity,X1=-1,Y1=-1;cells.forEach(function(c){X0=Math.min(X0,c[0]);Y0=Math.min(Y0,c[1]);X1=Math.max(X1,c[0]);Y1=Math.max(Y1,c[1])});
  var bb=y2lat((Y1+1)/n).toFixed(5)+','+x2lon(X0/n).toFixed(5)+','+y2lat(Y0/n).toFixed(5)+','+x2lon((X1+1)/n).toFixed(5);
  return osmPost(osmQuery(bb)).then(function(j){
   var lines=[],peaks=[];(j.elements||[]).forEach(function(el){
-   if(el.type==='way'&&el.geometry&&el.geometry.length>1){var p=[],bx=[9,9,-9,-9];el.geometry.forEach(function(g){var X=lon2x(g.lon),Y=lat2y(g.lat);p.push(+X.toFixed(8),+Y.toFixed(8));bx[0]=Math.min(bx[0],X);bx[1]=Math.min(bx[1],Y);bx[2]=Math.max(bx[2],X);bx[3]=Math.max(bx[3],Y)});lines.push({id:el.id,n:(el.tags&&(el.tags['name:zh']||el.tags.name))||'',sac:el.tags&&el.tags.sac_scale||'',p:p,bb:bx})}
+   if(el.type==='way'&&el.geometry&&el.geometry.length>1&&trailKeep(el.tags||{})){var p=[],bx=[9,9,-9,-9];el.geometry.forEach(function(g){var X=lon2x(g.lon),Y=lat2y(g.lat);p.push(+X.toFixed(8),+Y.toFixed(8));bx[0]=Math.min(bx[0],X);bx[1]=Math.min(bx[1],Y);bx[2]=Math.max(bx[2],X);bx[3]=Math.max(bx[3],Y)});lines.push({id:el.id,n:(el.tags&&(el.tags['name:zh']||el.tags.name))||'',sac:el.tags&&el.tags.sac_scale||'',p:p,bb:bx})}
    else if(el.type==='node'&&el.tags){peaks.push({id:el.id,n:el.tags['name:zh']||el.tags.name,e:parseInt(el.tags.ele)||0,la:el.lat,lo:el.lon})}});
   var ts=Date.now();cells.forEach(function(c){var cx0=c[0]/n,cy0=c[1]/n,cx1=(c[0]+1)/n,cy1=(c[1]+1)/n;
    var v={ts:ts,lines:lines.filter(function(l){return l.bb[0]<=cx1&&l.bb[2]>=cx0&&l.bb[1]<=cy1&&l.bb[3]>=cy0}),peaks:peaks.filter(function(p){var X=lon2x(p.lo),Y=lat2y(p.la);return X>=cx0&&X<cx1&&Y>=cy0&&Y<cy1})};
    idbPut('osm',c[2],v);osmAdd(c[2],v)});
  });
 }
-function osmAdd(k,c){if(OSM.cells[k])return;OSM.cells[k]=c;var seen={};OSM.lines.forEach(function(l){seen[l.id]=1});c.lines.forEach(function(l){if(!seen[l.id])OSM.lines.push(l)});
+function osmAdd(k,c){if(OSM.cells[k])return;OSM.cells[k]=c;var seen={};OSM.lines.forEach(function(l){seen[l.id]=1});c.lines.forEach(function(l){if(!seen[l.id]&&(l.k||trailKeep({name:l.n,sac_scale:l.sac})))OSM.lines.push(l)});
  var ps={};OSM.peaks.forEach(function(p){ps[p.id]=1});c.peaks.forEach(function(p){if(!ps[p.id]&&p.n)OSM.peaks.push(p)});}
 function rebuildOsmMarkers(){
  MK=MK.filter(function(m){if(m.t==='o'){m.el.remove();return false}return true});
