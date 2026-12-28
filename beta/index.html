@@ -330,10 +330,9 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 #smmp[hidden]{display:none}@keyframes smpop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 #smmp .smmr{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:12px;font-size:14px;color:#2A2723;background:rgba(42,39,35,.05)}
 #smmp .smsw{width:100%;height:38px;border-radius:12px;font-size:14px}
-.smmh{font-size:12px;color:#7A7064;margin:2px 2px -2px}#smlk{display:grid;grid-template-columns:repeat(3,1fr)}
+
 #smmn[aria-expanded="true"]{color:#B23A2E}
-#smlk{background:rgba(127,115,98,.14);border-radius:10px;padding:2px}#smlk button{height:32px;font-size:13.5px;color:#2A2723;border-radius:8px}#smlk button.on{background:#fff;font-weight:700;color:#B23A2E;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-@media (prefers-color-scheme:dark){#smvw{background:rgba(40,36,30,.82);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(239,231,216,.12)}#smvw button{color:#BDB2A2}#smvw button.on{color:#fff}#smvw .smvi{background:#C2463A}#smlk{background:rgba(239,231,216,.1)}#smlk button{color:#EFE7D8}#smlk button.on{background:#4A4238;color:#F08A7C}#smmp .smsw{background:#332E27}}
+@media (prefers-color-scheme:dark){#smvw{background:rgba(40,36,30,.82);box-shadow:0 8px 28px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(239,231,216,.12)}#smvw button{color:#BDB2A2}#smvw button.on{color:#fff}#smvw .smvi{background:#C2463A}#smmp .smsw{background:#332E27}}
 .shot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:4px 6px 10px}
 .shot button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:0 1px 0 rgba(42,39,35,.06),inset 0 0 0 .5px rgba(42,39,35,.10);text-align:left}
 .shot b{font-size:15px;font-weight:700;color:var(--ink)}.shot span{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -408,7 +407,7 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
   <div id="smnote" hidden></div>
   <div id="smattr"></div>
  </div>
- <div id="smmp" hidden role="dialog" aria-label="模擬選單"><button id="smrst" class="tap smmr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>重設視角</button><button id="smsave" class="tap smsw" role="switch" aria-checked="false"><span class="smswk"></span>省電</button><div class="smmh">色調</div><div id="smlk" class="seg"></div><div class="smfxn">省電會關掉光暈與立體樹木，手機發燙或卡頓時打開。</div></div>
+ <div id="smmp" hidden role="dialog" aria-label="模擬選單"><button id="smrst" class="tap smmr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>重設視角</button><button id="smsave" class="tap smsw" role="switch" aria-checked="false"><span class="smswk"></span>省電</button><div class="smfxn">省電會關掉光暈與立體樹木，手機發燙或卡頓時打開。</div></div>
  <div id="smload"><div class="spin"></div><div id="smloadt"></div></div>
 </div>
 
@@ -2397,8 +2396,7 @@ routesInit();planBanner();
 
 // ---------- 路程模擬（真實 3D 地形・四種視角） ----------
 var SIM=null;
-var SIMV=[{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'},{k:'fp',n:'第一人稱',i:'<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>'}];
-var SIM_LKN={real:'真實',warm:'暖調',paper:'紙本'};
+var SIMV=[{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'}];
 // 畫質自動：先用最高，這支手機跑不動時自動降級並記住；省電固定用最低
 function simAutoQ(){if(loadKV('simsave',false)===true)return 'lo';var q=loadKV('simautoq','hi');return SIMQ[q]?q:'hi'}
 var SIM_SPD=[{k:3,n:'慢'},{k:8,n:'中'},{k:20,n:'快'}]; // 每秒前進的模擬步行分鐘
@@ -2656,7 +2654,7 @@ function simOpen(m){
  if(!gl){$('#smloadt').textContent='這台裝置不支援 3D 繪圖，無法顯示模擬。';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
- SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:SIMV.some(function(v){return v.k===loadKV('simview2','tp')})?loadKV('simview2','tp'):'tp',s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,look:SIM_LOOKS.indexOf(loadKV('simlook','real'))<0?'real':loadKV('simlook','real'),fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
+ SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:SIMV.some(function(v){return v.k===loadKV('simview2','tp')})?loadKV('simview2','tp'):'tp',s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
  var tok=SIM.token;simCamReset(SIM,true);simUI();
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
@@ -2841,8 +2839,8 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  // 物理天空：太陽光穿過大氣後的顏色、天空環境光的色調
  var SK=simSky(S,sun,Math.max(0,C.eye[1]/C.ex));if(SK){var st=SK.sunT,ms=Math.max(st[0],st[1],st[2])||1,ir=SK.irr,mi=Math.max(ir[0],ir[1],ir[2])||1;
   A.sunC=st.map(function(v,i){return (v/ms)*vis*Math.min(1,.35+ms*.9)+[.09,.11,.17][i]*(1-vis)});var ah=ir.map(function(v){return 1+(v/mi-1)*.16}),al=ah[0]*.3+ah[1]*.59+ah[2]*.11;amb=ah.map(function(v){return v/al});}
- // 色調：真實航照把光色拉回中性，避免照片被天空染成藍綠；暖調偏暖；紙本中性
- if(!night){var kc=S.look==='warm'?[.55,[1.05,.99,.88]]:S.look==='paper'?[.25,[1,1,1]]:[.32,[1.02,1,.97]],kl=function(c,k,w){var l=c[0]*.2126+c[1]*.7152+c[2]*.0722;return c.map(function(v,i){return (l+(v-l)*k)*w[i]})};A.sunC=kl(A.sunC,kc[0],kc[1]);amb=kl(amb,S.look==='warm'?.6:.35,[1,1,1])}
+ // 光色拉回中性，避免航照被天空染成藍綠
+ if(!night){var kl=function(c,k,w){var l=c[0]*.2126+c[1]*.7152+c[2]*.0722;return c.map(function(v,i){return (l+(v-l)*k)*w[i]})};A.sunC=kl(A.sunC,.32,[1.02,1,.97]);amb=kl(amb,.35,[1,1,1])}
  A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
  simShade(S,sp.alt,sp.az);
  if(PP){gl.bindFramebuffer(gl.FRAMEBUFFER,PP.sc.f);gl.viewport(0,0,PP.w,PP.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}
@@ -2998,7 +2996,7 @@ function simClose(){var S=SIM;if(!S)return;S.play=false;S.loop=false;cancelAnima
 function simVwRender(){var S=SIM,v=$('#smvw');if(!v)return;v.innerHTML='<span class="smvi"></span>'+SIMV.map(function(x){var on=S.view===x.k;return '<button class="tap'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-smv="'+x.k+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+x.i+'</svg><span>'+x.n+'</span></button>'}).join('');simVwPos();requestAnimationFrame(simVwPos)}
 function simVwPos(){var v=$('#smvw'),b=$('#smbot');if(!v||!b||!SIM)return;v.style.bottom=(b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||10)+10)+'px';var on=v.querySelector('.on'),ind=v.querySelector('.smvi');if(on&&ind){ind.style.width=on.offsetWidth+'px';ind.style.transform='translateX('+on.offsetLeft+'px)'}}
 function simMenuSync(){var S=SIM,sv=loadKV('simsave',false)===true,b=$('#smsave');b.classList.toggle('on',sv);b.setAttribute('aria-checked',sv?'true':'false');
- $('#smlk').innerHTML=SIM_LOOKS.map(function(k){return '<button class="tap'+(S.look===k?' on':'')+'" data-smlk="'+k+'" aria-pressed="'+(S.look===k)+'">'+SIM_LKN[k]+'</button>'}).join('')}
+}
 function simMenu(on){var p=$('#smmp'),b=$('#smmn');if(!p)return;if(on){simMenuSync();p.style.top=($('#smtop .smrow').getBoundingClientRect().bottom+8)+'px';p.hidden=false}else p.hidden=true;b.setAttribute('aria-expanded',on?'true':'false')}
 // 手勢：單指拖曳轉視角、雙指捏合縮放與旋轉、雙指上下推改變俯仰、點兩下回正；滑鼠滾輪縮放
 (function(){var P={},last=null,tapT=0,tapX=0,tapY=0,moved=0;
@@ -3024,9 +3022,8 @@ function simMenu(on){var p=$('#smmp'),b=$('#smmn');if(!p)return;if(on){simMenuSy
  document.addEventListener('wheel',function(e){var S=SIM;if(!S||!S.g||e.target!==S.ov)return;e.preventDefault();S.tg.zoom*=Math.exp(e.deltaY*(e.ctrlKey?.01:.0016));simKick()},{passive:false});
  // iOS Safari 的捏合手勢不要變成整頁縮放
  ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(SIM&&e.target&&e.target.closest&&e.target.closest('#sim'))e.preventDefault()},{passive:false})})})();
-document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],[data-smlk],#smplay,#smx,#smdep,#smrst,#smtime,#smal,#smmn,#smsave');if(!b){if(!$('#smmp').hidden&&!e.target.closest('#smmp'))simMenu(false);return}
+document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],#smplay,#smx,#smdep,#smrst,#smtime,#smal,#smmn,#smsave');if(!b){if(!$('#smmp').hidden&&!e.target.closest('#smmp'))simMenu(false);return}
  if(b.id==='smmn'){simMenu($('#smmp').hidden);haptic(6);return}
- if(b.dataset.smlk){SIM.look=b.dataset.smlk;saveKV('simlook',SIM.look);simMenuSync();simFrame();haptic(6);return}
  if(b.id==='smsave'){var sv=!(loadKV('simsave',false)===true);saveKV('simsave',sv);SIM.q=simAutoQ();SIM.slow=0;SIM.tr&&(SIM.tr.sid=null);simMenuSync();simFrame();haptic(6);return}
  if(b.id!=='smmn'&&!$('#smmp').hidden)simMenu(false);
  if(b.id==='smx'){simClose();return}
@@ -3046,7 +3043,6 @@ if(window.ResizeObserver)document.addEventListener('DOMContentLoaded',function()
 document.addEventListener('visibilitychange',function(){if(document.hidden&&SIM&&SIM.play)simSetPlay(false)});
 document.addEventListener('keydown',function(e){if(SIM&&e.key==='Escape')simClose()});
 
-var SIM_LOOKS=['real','warm','paper'];
 // ---------- 路程模擬：電影級畫面（物理天空、後製、3D 山友、立體樹、湖面） ----------
 // 畫質：高＝後製全開＋立體雲＋3D 樹；中＝後製（無光暈）＋看板樹；低＝直接繪製
 var SIMQ={hi:{n:'高',post:1,bloom:1,scale:2,sky:1,cl:4,tree3d:1},mid:{n:'中',post:1,bloom:0,scale:1.5,sky:1,cl:3,tree3d:0},lo:{n:'低',post:0,bloom:0,scale:1,sky:0,cl:2,tree3d:0}};
@@ -3083,7 +3079,7 @@ function simSky(S,sun,h0){var key=sun.map(function(v){return Math.round(v*200)})
 var SIM_PP_VS='attribute vec2 aQ;varying vec2 vU;void main(){vU=aQ*.5+.5;gl_Position=vec4(aQ,0.,1.);}';
 var SIM_PP_BR='precision highp float;varying vec2 vU;uniform sampler2D uS;uniform vec2 uPx;uniform float uThr;void main(){vec3 c=vec3(0.);c+=texture2D(uS,vU+uPx*vec2(-1.,-1.)).rgb;c+=texture2D(uS,vU+uPx*vec2(1.,-1.)).rgb;c+=texture2D(uS,vU+uPx*vec2(-1.,1.)).rgb;c+=texture2D(uS,vU+uPx*vec2(1.,1.)).rgb;c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*max(l-uThr,0.)/max(l,1e-4),1.);}';
 var SIM_PP_BL='precision highp float;varying vec2 vU;uniform sampler2D uS;uniform vec2 uD;void main(){vec3 c=texture2D(uS,vU).rgb*.227;c+=(texture2D(uS,vU+uD*1.385).rgb+texture2D(uS,vU-uD*1.385).rgb)*.316;c+=(texture2D(uS,vU+uD*3.231).rgb+texture2D(uS,vU-uD*3.231).rgb)*.070;gl_FragColor=vec4(c,1.);}';
-var SIM_PP_CO='precision highp float;varying vec2 vU;uniform sampler2D uS,uB;uniform vec2 uPx;uniform float uHdr,uBl,uExp,uNight,uLook;'
+var SIM_PP_CO='precision highp float;varying vec2 vU;uniform sampler2D uS,uB;uniform vec2 uPx;uniform float uHdr,uBl,uExp,uNight;'
  +'vec3 ntm(vec3 c){float x=min(c.r,min(c.g,c.b));c-=x<.08?x-6.25*x*x:.04;float pk=max(c.r,max(c.g,c.b));if(pk<.8)return c;float np=1.-.04/(pk-.6);c*=np/pk;return mix(c,vec3(np),1.-1./(.15*(pk-np)+1.));}'
  +'float lu(vec3 c){return dot(c/(1.+c),vec3(.299,.587,.114));}'
  +'vec3 fxaa(){vec3 cM=texture2D(uS,vU).rgb,cA=texture2D(uS,vU+uPx*vec2(-1.,-1.)).rgb,cB=texture2D(uS,vU+uPx*vec2(1.,-1.)).rgb,cC=texture2D(uS,vU+uPx*vec2(-1.,1.)).rgb,cD=texture2D(uS,vU+uPx*vec2(1.,1.)).rgb;'
@@ -3091,12 +3087,10 @@ var SIM_PP_CO='precision highp float;varying vec2 vU;uniform sampler2D uS,uB;uni
  +'vec2 d=vec2(-((lA+lB)-(lC+lD)),((lA+lC)-(lB+lD)));float rd=max((lA+lB+lC+lD)*.03125,1./128.),rc=1./(min(abs(d.x),abs(d.y))+rd);d=clamp(d*rc,-8.,8.)*uPx;'
  +'vec3 a=.5*(texture2D(uS,vU+d*(1./3.-.5)).rgb+texture2D(uS,vU+d*(2./3.-.5)).rgb);vec3 b=a*.5+.25*(texture2D(uS,vU-d*.5).rgb+texture2D(uS,vU+d*.5).rgb);float lb=lu(b);return (lb<mn||lb>mx)?a:b;}'
  +'void main(){vec3 c=fxaa();if(uBl>0.)c+=texture2D(uB,vU).rgb*uBl;'
- +'if(uHdr>.5){c*=uExp;c=uLook<1.5?ntm(c):(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);}'
- +'float l=dot(c,vec3(.2126,.7152,.0722)),vg=.16;'
- +'if(uLook<.5){c=mix(vec3(l),c,1.04-.2*uNight);c=mix(c,c*c*(3.-2.*c),.12);}'
- +'else if(uLook<1.5){c*=vec3(1.045,1.,.92);l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.02-.2*uNight);c=mix(c*vec3(1.01,.99,.97),c*vec3(1.035,1.,.94),smoothstep(.1,.8,l));c=mix(c,c*c*(3.-2.*c),.2);c=c*.965+.03*vec3(1.,.88,.74);vg=.28;}'
- +'else{float t=clamp((l-.06)/.78,0.,1.);t=t*t*(3.-2.*t);vec3 pap=vec3(.952,.918,.85),ink=vec3(.20,.165,.13);vec3 p=mix(ink,pap,t*.94+.03);vec3 hue=c/max(l,.04);p*=mix(vec3(1.),clamp(hue,.6,1.5),.28);float gr=fract(sin(dot(floor(vU/uPx*.5),vec2(12.9898,78.233)))*43758.5453);c=p*(.97+.05*gr);vg=.24;}'
- +'vec2 q=vU-.5;c*=1.-vg*smoothstep(.32,.95,length(q*vec2(1.,1.3)));'
+ +'if(uHdr>.5){c*=uExp;c=ntm(c);}'
+ +'float l=dot(c,vec3(.2126,.7152,.0722)) ;'
+ +'c=mix(vec3(l),c,1.04-.2*uNight);c=mix(c,c*c*(3.-2.*c),.12);'
+ +'vec2 q=vU-.5;c*=1.-.16*smoothstep(.32,.95,length(q*vec2(1.,1.3)));'
  +'c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(clamp(c,0.,1.),1.);}';
 function simFBO(gl,w,h,type,depth){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,type,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -3119,7 +3113,7 @@ function simPostRun(S,cvW,cvH){var gl=S.gl,P=S.pp;gl.disable(gl.DEPTH_TEST);gl.d
    gl.bindFramebuffer(gl.FRAMEBUFFER,P.b1.f);gl.bindTexture(gl.TEXTURE_2D,P.b2.t);gl.uniform2f(S.pPL.u.uD,0,(1+it)/bh);quad(S.pPL)}}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cvW,cvH);var pc=S.pPC;gl.useProgram(pc.p);gl.bindTexture(gl.TEXTURE_2D,P.sc.t);gl.uniform1i(pc.u.uS,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,P.b1?P.b1.t:S.blank);gl.uniform1i(pc.u.uB,1);gl.activeTexture(gl.TEXTURE0);
- gl.uniform2f(pc.u.uPx,1/P.w,1/P.h);gl.uniform1f(pc.u.uHdr,P.hdr?1:0);gl.uniform1f(pc.u.uBl,P.b1?(P.hdr?.55:.35):0);var lk=SIM_LOOKS.indexOf(S.look);gl.uniform1f(pc.u.uLook,lk<0?0:lk);gl.uniform1f(pc.u.uExp,[1.0,1.12,.92][lk<0?0:lk]);gl.uniform1f(pc.u.uNight,S.night?1:0);quad(pc)}
+ gl.uniform2f(pc.u.uPx,1/P.w,1/P.h);gl.uniform1f(pc.u.uHdr,P.hdr?1:0);gl.uniform1f(pc.u.uBl,P.b1?(P.hdr?.55:.35):0);gl.uniform1f(pc.u.uExp,1.0);gl.uniform1f(pc.u.uNight,S.night?1:0);quad(pc)}
 
 // --- 3D 山友：分件組成（腿、軀幹、背包、頭、帽、手臂、登山杖），依走路距離擺動 ---
 var SIM_HK_VS='attribute vec3 aP;attribute vec3 aN;uniform mat4 uM,uW;varying vec3 vN;varying vec3 vW;void main(){vec4 w=uW*vec4(aP,1.);vW=w.xyz;vN=normalize((uW*vec4(aN,0.)).xyz);gl_Position=uM*w;}';
