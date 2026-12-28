@@ -1,0 +1,39 @@
+name: 只更新指定路線
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 路線代號（空白分隔）
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+jobs:
+  routes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow osmium requests
+      - name: 臺灣 OSM 整包資料
+        run: python3 tools/osm_local.py
+        env:
+          ROUTES_CACHE: /tmp/osm
+      - run: python3 tools/build_routes.py
+        env:
+          ROUTES_CACHE: /tmp/osm
+          ROUTES_ONLY: ${{ inputs.ids }}
+          ROUTES_SLEEP: '0'
+      - name: 提交
+        run: |
+          git config user.name "isle-trails-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add routes
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "更新路線 ${{ inputs.ids }}"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push && break; sleep 10; done

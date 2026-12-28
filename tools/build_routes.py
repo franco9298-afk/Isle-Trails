@@ -409,7 +409,11 @@ def main():
     old_path = os.path.join(DIR, 'index.json')
     old = json.load(open(old_path)) if os.path.exists(old_path) else {'routes': {}}
     idx, ok = {}, 0
+    only = set(os.environ.get('ROUTES_ONLY', '').split())
     for r in src['routes']:
+        if only and r['id'] not in only:
+            if r['id'] in old['routes']: idx[r['id']] = old['routes'][r['id']]
+            continue
         print('route', r['id'], flush=True)
         fn = os.path.join(DIR, f"r_{r['id']}.json")
         try:
