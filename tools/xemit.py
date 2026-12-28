@@ -9,11 +9,8 @@ IDS = {p['n']: 'x%03d' % (i + 1) for i, p in enumerate(XP)}
 plan = {r['n']: r for r in json.load(open(PLAN, encoding='utf-8'))}
 ip = os.path.join(DIR, 'index.json')
 idx = json.load(open(ip, encoding='utf-8')) if os.path.exists(ip) else {'routes': {}}
-def th_name(peak, st):
-    n = st.get('name')
-    if not n: return peak + '登山口'
-    if any(k in n for k in ('登山口', '步道口', '入口', '登山步道')): return n
-    return peak + '登山口（' + n + '）'
+sys.path.insert(0, HERE)
+from xnames import th_name
 n_ok = 0
 def emit(rid, name, r):
     global n_ok
