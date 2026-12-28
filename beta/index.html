@@ -337,6 +337,7 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
 .shot button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:0 1px 0 rgba(42,39,35,.06),inset 0 0 0 .5px rgba(42,39,35,.10);text-align:left}
 .shot b{font-size:15px;font-weight:700;color:var(--ink)}.shot span{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .avch{font-size:12.5px;font-weight:700;color:var(--ink2);margin:14px 2px 8px}.avch:first-child{margin-top:2px}
+body.real .m.grp:not(.lit) .gb{background:color-mix(in srgb,var(--card) 74%,transparent);box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}body.real .m.grp:not(.lit) .gb span{opacity:.75}
 
 </style>
 </head>
@@ -367,7 +368,7 @@ textarea.field{height:auto;padding:10px 14px;line-height:1.5;resize:vertical}
   <div id="rchip" hidden><button class="tap" id="rchipo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c3-6 6 2 9-4s3-7 5-10"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg><span id="rchipn"></span></button><button class="tap" id="rchipx" aria-label="關閉路線">✕</button></div>
   <div id="pickb" hidden><span>點一下地圖，設定住家位置</span><button class="tap" id="pickx">取消</button></div>
   <div id="navbar" hidden aria-live="polite"></div>
-  <div id="attr">地形 © Mapzen・步道 © OpenStreetMap</div>
+  <div id="attr">航照 © 國土測繪中心・地形 © Mapzen・步道 © OpenStreetMap</div>
   <div id="hud" aria-live="polite"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span class="dot-rec"></span><b style="font-size:14px">記錄中</b><span class="lb" id="hudsub" style="flex:1"></span><button id="hudfollow" class="pill tap" style="height:30px">跟隨</button><button id="hudstop" class="pill tap" style="height:30px;color:var(--seal);font-weight:700">結束</button></div><div class="g"><div><div class="lb">時間</div><div class="v" id="hT">0:00</div></div><div><div class="lb">距離</div><div class="v" id="hD">0<small> km</small></div></div><div><div class="lb">爬升</div><div class="v" id="hG">0<small> m</small></div></div><div><div class="lb">海拔</div><div class="v" id="hA">—<small> m</small></div></div></div></div>
   <div id="spanel" role="dialog" aria-label="搜尋"><div id="sres"></div></div>
  </section>
@@ -687,13 +688,33 @@ function pump(){
  loadingTiles=inflight>0;$('#loadbar').classList.toggle('on',loadingTiles);
  if(TC.size>420){var n=0;for(var [k,v] of TC){if(n++>TC.size-360)break;if(v.st!==1)TC.delete(k)}}
 }
+var PHOTO_BASE=(window.__PHOTO_BASE||'https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/');
 function loadTile(z,x,y,t){
  var im=new Image();im.crossOrigin='anonymous';
- im.onload=function(){try{t.c=styleTile(im,z,x,y);t.st=2;tileFail=0;TC._ok=1}catch(err){t.st=3}inflight--;pump();req()};
+ var ph=null,phDone=MAP.style!=='real',demIm=null;
+ function fin(){if(!demIm||!phDone)return;try{t.c=ph?photoTile(ph,demIm,z,x,y):styleTile(demIm,z,x,y);t.st=2;tileFail=0;TC._ok=1}catch(err){t.st=3}inflight--;pump();req()}
+ if(!phDone){var pi=new Image();pi.crossOrigin='anonymous';pi.onload=function(){ph=pi;phDone=true;fin()};pi.onerror=function(){phDone=true;fin()};pi.src=PHOTO_BASE+z+'/'+y+'/'+x}
+ im.onload=function(){demIm=im;fin()};
  im.onerror=function(){t.st=3;inflight--;tileFail++;setTimeout(function(){if(TC.get(tkey(z,x,y))===t)TC.delete(tkey(z,x,y))},15000);pump();if(tileFail===8)toast('暫時連不到線上地形圖，先顯示內建簡圖');req()};
  im.src=DEM_BASE+z+'/'+x+'/'+y+'.png';
 }
 var tmpC=document.createElement('canvas');tmpC.width=tmpC.height=256;var tmpX=tmpC.getContext('2d',{willReadFrequently:true});
+var phC=document.createElement('canvas');phC.width=phC.height=256;var phX=phC.getContext('2d',{willReadFrequently:true});
+// 實景：國土測繪中心航照，拉掉偏青、補回自然的綠與土色，再疊上地形陰影；海用地形算的深淺藍
+function photoTile(ph,dem,z,tx,ty){
+ tmpX.clearRect(0,0,256,256);tmpX.drawImage(dem,0,0);var d=tmpX.getImageData(0,0,256,256).data,E=new Float32Array(65536);
+ for(var i=0,j=0;i<65536;i++,j+=4)E[i]=d[j]*256+d[j+1]+d[j+2]/256-32768;
+ phX.clearRect(0,0,256,256);phX.drawImage(ph,0,0);var out=phX.getImageData(0,0,256,256),o=out.data;
+ var lat=y2lat((ty+.5)/Math.pow(2,z)),mpp=EARTH*Math.cos(lat*Math.PI/180)/(256*Math.pow(2,z)),ex=z<9?2.6:z<11?1.8:1.3,hi=z>=12,k=hi?.55:1,dark=MAP.dark;
+ var wr=1+.16*k,wg=1+.09*k,wb=1-.2*k,S=1+.38*k,gm=hi?.97:.9,shA=hi?.30:.46,dim=dark?.74:1;
+ for(var y=0;y<256;y++)for(var x=0;x<256;x++){var i2=y*256+x,q=i2*4,e=E[i2];
+  if(e<=0&&!(E[x>0?i2-1:i2]>2||E[x<255?i2+1:i2]>2)){var t2=Math.min(1,Math.sqrt(Math.max(0,-e)/3800));o[q]=(78+(14-78)*t2)*dim;o[q+1]=(140+(44-140)*t2)*dim;o[q+2]=(168+(86-168)*t2)*dim;o[q+3]=255;continue}
+  var r=o[q]*wr+6*k,g=o[q+1]*wg+4*k,b=o[q+2]*wb,l=.3*r+.59*g+.11*b;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;
+  var xl=x>0?i2-1:i2,xr=x<255?i2+1:i2,yu=y>0?i2-256:i2,yd=y<255?i2+256:i2,dx=(E[xr]-E[xl])/((xr-xl)||1)/mpp*ex,dy=(E[yd]-E[yu])/((yd-yu)/256||1)/mpp*ex,nl=Math.sqrt(dx*dx+dy*dy+1),sh=Math.max(0,Math.min(1.25,(dx*.6+dy*.6+.75)/nl/1.05));
+  var m=(1-shA+shA*sh*1.1)*dim;
+  o[q]=255*Math.pow(Math.max(0,Math.min(255,r*m))/255,gm);o[q+1]=255*Math.pow(Math.max(0,Math.min(255,g*m))/255,gm);o[q+2]=255*Math.pow(Math.max(0,Math.min(255,b*m))/255,gm);o[q+3]=255}
+ var c0=document.createElement('canvas');c0.width=c0.height=256;c0.getContext('2d').putImageData(out,0,0);return c0;
+}
 var PAL_L=[[-1,240,234,216],[300,234,230,208],[1000,224,223,195],[2000,216,209,178],[2800,212,198,168],[3400,224,214,196],[3900,238,233,224]];
 var PAL_D=[[-1,48,44,37],[300,50,48,38],[1000,52,52,40],[2000,58,54,42],[2800,64,57,46],[3400,72,66,58],[3900,84,80,74]];
 function pal(e,P){for(var i=1;i<P.length;i++)if(e<P[i][0]){var a=P[i-1],b=P[i],k=(e-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k]}var l=P[P.length-1];return [l[1],l[2],l[3]]}
@@ -763,7 +784,30 @@ function draw(){
   for(var up=1;up<=5;up++){var pz=tz-up;if(pz<5)break;var f=Math.pow(2,up),px2=Math.floor(tx/f),py2=Math.floor(ty/f),pt=TC.get(tkey(pz,px2,py2));
    if(pt&&pt.c){var sx=(tx-px2*f)*256/f,sy=(ty-py2*f)*256/f;ctxB.drawImage(pt.c,sx,sy,256/f,256/f,px,py,ts+.6,ts+.6);break}}
  }
+ if(MAP.style==='real'&&MAP.fog)unlockShade(W,PW,PH);
  drawOverlay();positionMarkers();
+}
+var UL={k:null,hull:{},xr:{}};
+// 山群：百岳點位凸包向外 3.5 公里；小百岳分區：每座山 5 公里的範圍
+function ulBuild(){if(UL.k)return;GORDER.forEach(function(g){var pts=[];PEAKS.filter(function(p){return p.g===g}).forEach(function(p){var x=lon2x(p.lo),y=lat2y(p.la),r=3500/(EARTH*Math.cos(p.la*Math.PI/180));for(var a=0;a<16;a++)pts.push([x+Math.cos(a/16*6.283)*r,y+Math.sin(a/16*6.283)*r])});UL.hull[g]=ulHull(pts)});UL.k=1}
+function ulHull(P){P=P.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});function cr(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])}var lo=[],up=[];P.forEach(function(p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)});for(var i=P.length-1;i>=0;i--){var p=P[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
+function ulLit(){var g={},x={};PEAKS.forEach(function(p){if(STAMPS[p.n])g[p.g]=1});XPEAKS.forEach(function(p){if(STAMPS[p.n])x[p.reg]=1});return {g:g,x:x}}
+function ulPoly(ctx,H,PW,PH){ctx.beginPath();H.forEach(function(p,i){var q=worldToPlane(p[0],p[1]);i?ctx.lineTo(q[0]+PW/2,q[1]+PH/2):ctx.moveTo(q[0]+PW/2,q[1]+PH/2)});ctx.closePath()}
+var ulC=document.createElement('canvas'),ulX=ulC.getContext('2d');
+function unlockShade(W,PW,PH){ulBuild();var dpr=MAP.dpr,L=ulLit();if(ulC.width!==cvB.width||ulC.height!==cvB.height){ulC.width=cvB.width;ulC.height=cvB.height}
+ ulX.setTransform(1,0,0,1,0,0);ulX.globalCompositeOperation='source-over';ulX.clearRect(0,0,ulC.width,ulC.height);ulX.setTransform(dpr,0,0,dpr,0,0);
+ var dk=MAP.dark?150:196;ulX.fillStyle='rgb('+dk+','+dk+','+dk+')';ulX.fillRect(0,0,PW,PH);ulX.globalCompositeOperation='destination-out';ulX.lineCap=ulX.lineJoin='round';
+ var mp=mPerPx(23.7),fe=Math.max(2,900/mp);
+ // 走過的軌跡：沿線約 400 公尺
+ var rad=Math.max(3,400/mp),tr=explorePaths();[[2.2,.28],[1.5,.5],[1,1]].forEach(function(ps){ulX.lineWidth=rad*2*ps[0];ulX.strokeStyle=ulX.fillStyle='rgba(0,0,0,'+ps[1]+')';
+  tr.forEach(function(p){if(p.length<4){if(p.length===2){var q=worldToPlane(p[0],p[1]);ulX.beginPath();ulX.arc(q[0]+PW/2,q[1]+PH/2,rad*ps[0],0,7);ulX.fill()}return}ulX.beginPath();pathTo(ulX,p,PW,PH);ulX.stroke()})});
+ // 登頂過的山群
+ Object.keys(L.g).forEach(function(g){[[3,.22],[1.8,.45],[.8,.75],[0,1]].forEach(function(ps){ulX.fillStyle=ulX.strokeStyle='rgba(0,0,0,'+ps[1]+')';ulPoly(ulX,UL.hull[g],PW,PH);ulX.fill();if(ps[0]){ulX.lineWidth=fe*ps[0];ulX.globalAlpha=1;ulX.stroke()}})});
+ // 小百岳分區：該區每座山周圍 5 公里
+ var xr=Math.max(4,5000/mp);XPEAKS.forEach(function(p){if(!L.x[p.reg])return;var q=worldToPlane(lon2x(p.lo),lat2y(p.la)),cx=q[0]+PW/2,cy=q[1]+PH/2;if(cx<-xr*2||cy<-xr*2||cx>PW+xr*2||cy>PH+xr*2)return;var gr=ulX.createRadialGradient(cx,cy,0,cx,cy,xr*1.25);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.7,'rgba(0,0,0,.92)');gr.addColorStop(1,'rgba(0,0,0,0)');ulX.fillStyle=gr;ulX.beginPath();ulX.arc(cx,cy,xr*1.25,0,7);ulX.fill()});
+ ctxB.save();ctxB.setTransform(1,0,0,1,0,0);ctxB.globalCompositeOperation='saturation';ctxB.globalAlpha=.88;ctxB.drawImage(ulC,0,0);ctxB.globalCompositeOperation='multiply';ctxB.globalAlpha=1;ctxB.drawImage(ulC,0,0);ctxB.restore();
+ // 山群外框：去過的細白線，沒去過的淡虛線
+ if(MAP.z<10.5){ctxB.save();ctxB.setTransform(dpr,0,0,dpr,0,0);GORDER.forEach(function(g){var lit=L.g[g];ctxB.lineWidth=lit?1.4:1.1;ctxB.setLineDash(lit?[]:[4,4]);ctxB.strokeStyle=lit?'rgba(255,255,255,.7)':'rgba(255,255,255,.38)';ulPoly(ctxB,UL.hull[g],PW,PH);ctxB.stroke()});ctxB.restore()}
 }
 var fogPat=null;
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
@@ -784,7 +828,7 @@ function drawOverlay(){
  var dpr=MAP.dpr,PW=MAP.PW,PH=MAP.PH,W=worldPx();
  ctxO.setTransform(1,0,0,1,0,0);ctxO.clearRect(0,0,cvO.width,cvO.height);ctxO.setTransform(dpr,0,0,dpr,0,0);
  var rad=Math.max(3.5,200/mPerPx(23.7));
- if(MAP.fog){
+ if(MAP.fog&&MAP.style!=='real'){
   if(fogC.width!==cvO.width||fogC.height!==cvO.height){fogC.width=cvO.width;fogC.height=cvO.height}
   if(!fogPat)makeFogPat();
   fogX.setTransform(1,0,0,1,0,0);fogX.clearRect(0,0,fogC.width,fogC.height);fogX.setTransform(dpr,0,0,dpr,0,0);
@@ -845,7 +889,7 @@ function refreshMarkers(){
    m.el.querySelector('.lbl').innerHTML=esc(shortName(p.n))+'<small>'+p.e.toLocaleString()+'</small>';m.el.classList.toggle('got',got);m.el.classList.toggle('sel',SEL.peak===p.n)}
   else if(m.t==='x'){m.el.classList.toggle('got',!!STAMPS[m.p.n]);m.el.classList.toggle('sel',SEL.peak===m.p.n)}
   else if(m.t==='g'){var G=GROUPS[m.g],ps=PEAKS.filter(function(p){return p.g===m.g}),got=ps.filter(function(p){return STAMPS[p.n]}).length,rep=ps.find(function(p){return STAMPS[p.n]})||ps[0];
-   m.el.querySelector('.gb').innerHTML=miniSVG(G.f,G.c,rep.m,got>0,24)+'<span style="color:'+G.c+'">'+G.s+'</span><small>'+got+'/'+ps.length+'</small>'}
+   m.el.querySelector('.gb').innerHTML=miniSVG(G.f,G.c,rep.m,got>0,24)+'<span style="color:'+G.c+'">'+G.s+'</span><small>'+got+'/'+ps.length+'</small>';m.el.classList.toggle('lit',got>0)}
  });
  req();
 }
@@ -1605,14 +1649,14 @@ function openGroup(g){
 function openLayers(){
  var z=Math.floor(MAP.z),cnt=offlineCount();
  openSheet('<h2 class="sf" style="margin:0 0 12px;font-size:22px;font-weight:900">圖層與離線</h2>'
-  +'<div class="sec" style="margin-top:0">地圖風格</div><div class="stys">'+[['paper','紙本地圖','手繪等高線與印章'],['real','擬真地形','接近真實的山林與海洋']].map(function(s){return '<button class="sty tap'+((MAP.style||'paper')===s[0]?' on':'')+'" data-style="'+s[0]+'" aria-pressed="'+((MAP.style||'paper')===s[0])+'"><img src="'+stylePreviewC(s[0])+'" alt=""><b>'+s[1]+'</b><span class="lb">'+s[2]+'</span></button>'}).join('')+'</div>'
+  +'<div class="sec" style="margin-top:0">地圖風格</div><div class="stys">'+[['real','實景','真實航照與地形'],['paper','紙本地圖','手繪等高線與印章']].map(function(s){return '<button class="sty tap'+((MAP.style||'real')===s[0]?' on':'')+'" data-style="'+s[0]+'" aria-pressed="'+((MAP.style||'real')===s[0])+'"><img src="'+stylePreviewC(s[0])+'" alt=""><b>'+s[1]+'</b><span class="lb">'+s[2]+'</span></button>'}).join('')+'</div>'
   +'<div class="cd" style="overflow:hidden;margin-top:14px">'
-  +'<button class="row tap" data-tog="fog" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">迷霧</div><div class="lb">還沒走過的地方'+(MAP.style==='real'?'以雲霧遮蓋':'以鉛筆線覆蓋')+'</div></div><span class="sw'+(MAP.fog?' on':'')+'"></span></button>'
+  +'<button class="row tap" data-tog="fog" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">迷霧</div><div class="lb">'+(MAP.style==='real'?'沒去過的地方低彩度，登頂的山群與走過的路恢復色彩':'還沒走過的地方以鉛筆線覆蓋')+'</div></div><span class="sw'+(MAP.fog?' on':'')+'"></span></button>'
   +'<button class="row tap" data-tog="trails" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">登山步道</div><div class="lb">'+(LOCAL.idx?'內建全台步道，放大地圖就會出現':'放大地圖時從 OpenStreetMap 載入')+'</div></div><span class="sw'+(MAP.trails?' on':'')+'"></span></button>'
   +'<button class="row tap" data-tog="tilt" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15px">3D 傾斜視角</div><div class="lb">從山的側面看地形</div></div><span class="sw'+(MAP.tilt?' on':'')+'"></span></button></div>'
-  +'<div class="sec">離線地圖</div><div class="cd" style="padding:14px 16px"><div style="font-size:15px;line-height:1.6">下載畫面範圍的地形與步道，沒訊號也能看。</div><div class="lb" style="margin-top:4px">約 '+cnt.n+' 張圖磚、'+cnt.mb+' MB・縮放 '+cnt.z0+'–'+cnt.z1+'</div><button class="btn p tap" id="dlarea" style="width:100%;margin-top:12px"'+(cnt.n>2500?' disabled':'')+'>'+ic(I.dl,19,2.2)+(cnt.n>2500?'範圍太大，請先放大地圖':'下載這個範圍')+'</button></div>'
+  +'<div class="sec">離線地圖</div><div class="cd" style="padding:14px 16px"><div style="font-size:15px;line-height:1.6">下載畫面範圍的'+(MAP.style==='real'?'航照、':'')+'地形與步道，沒訊號也能看。</div><div class="lb" style="margin-top:4px">約 '+cnt.n+' 張圖磚、'+cnt.mb+' MB・縮放 '+cnt.z0+'–'+cnt.z1+'</div><button class="btn p tap" id="dlarea" style="width:100%;margin-top:12px"'+(cnt.n>2500?' disabled':'')+'>'+ic(I.dl,19,2.2)+(cnt.n>2500?'範圍太大，請先放大地圖':'下載這個範圍')+'</button></div>'
   +(function(){var s=trailsAllState();if(!s)return '';return '<div class="sec">內建步道</div><div class="cd" style="padding:14px 16px"><div style="font-size:15px;line-height:1.6">全台登山步道與山頭，共 '+s.n+' 區、約 '+s.mb.toFixed(1)+' MB。</div><div class="lb" style="margin-top:4px">資料日期 '+esc(s.v)+'・每月自動更新</div><button class="btn '+(s.got?'s':'p')+' tap" id="dlall" style="width:100%;margin-top:12px">'+(s.got?'已存到手機・重新下載':ic(I.dl,19,2.2)+'全部存到手機')+'</button></div>'})()
-  +'<div class="lb" style="margin-top:12px;line-height:1.6">地形資料：Mapzen Terrain Tiles（AWS 開放資料）。步道與其他山頭：© OpenStreetMap 貢獻者（ODbL）。百岳與小百岳座標整理自 baiyue.5164.at。</div>','layers');
+  +'<div class="lb" style="margin-top:12px;line-height:1.6">航照：內政部國土測繪中心。地形資料：Mapzen Terrain Tiles（AWS 開放資料）。步道與其他山頭：© OpenStreetMap 貢獻者（ODbL）。百岳與小百岳座標整理自 baiyue.5164.at。</div>','layers');
 }
 
 // ===== 離線下載 =====
@@ -1621,7 +1665,7 @@ function offlineTiles(){
  for(var z=z0;z<=z1;z++){var n=Math.pow(2,z);for(var x=Math.floor(b[0]*n);x<=Math.floor(b[2]*n);x++)for(var y=Math.floor(b[1]*n);y<=Math.floor(b[3]*n);y++)L.push([z,x,y])}
  return {L:L,z0:z0,z1:z1};
 }
-function offlineCount(){var o=offlineTiles();return {n:o.L.length,mb:Math.max(1,Math.round(o.L.length*.045)),z0:o.z0,z1:o.z1}}
+function offlineCount(){var o=offlineTiles();return {n:o.L.length,mb:Math.max(1,Math.round(o.L.length*(MAP.style==='real'?.065:.045))),z0:o.z0,z1:o.z1}}
 function areaTrailCells(){
  var W=256*Math.pow(2,MAP.z),hw=MAP.w/2/W,hh=MAP.h/2/W,b=[MAP.cx-hw,MAP.cy-hh,MAP.cx+hw,MAP.cy+hh],n=4096,L=[];
  for(var x=Math.floor(b[0]*n);x<=Math.floor(b[2]*n);x++)for(var y=Math.floor(b[1]*n);y<=Math.floor(b[3]*n);y++)L.push([x,y,x+'_'+y]);return L;
@@ -1639,7 +1683,7 @@ function downloadArea(){
   var todo=jb.cells?jb.cells.filter(function(c){return !OSM.cells[c[2]]}):null,p=jb.k9?localCell(jb.k9):(todo.length?osmFetch(todo):Promise.resolve());
   p.catch(function(){tfail++}).then(function(){done++;prog('步道 '+(tjobs.length-q.length)+' / '+tjobs.length);nx()})})()}
  var i=0,run=0;function next(){if(stop)return;if(i>=L.length){if(!run)trails();return}
-  var t=L[i++];run++;fetch(DEM_BASE+t[0]+'/'+t[1]+'/'+t[2]+'.png',{mode:'cors'}).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}).then(function(){run--;done++;prog('地形 '+Math.min(done,L.length)+' / '+L.length);next()})}
+  var t=L[i++];run++;Promise.all([fetch(DEM_BASE+t[0]+'/'+t[1]+'/'+t[2]+'.png',{mode:'cors'}).then(function(r){if(!r.ok)fail++}).catch(function(){fail++}),MAP.style==='real'?fetch(PHOTO_BASE+t[0]+'/'+t[2]+'/'+t[1],{mode:'cors'}).catch(function(){}):null]).then(function(){run--;done++;prog('地形 '+Math.min(done,L.length)+' / '+L.length);next()})}
  for(var k=0;k<6;k++)next();
 }
 function chunk(a,n){var r=[];for(var i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r}
@@ -1959,7 +2003,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#moda
 
 // ===== 啟動 =====
 (function init(){
- var ly=loadKV('layers',null);if(ly){MAP.fog=ly.fog!==false;MAP.trails=ly.trails!==false;if(ly.style==='real')setMapStyle('real')}
+ var ly=loadKV('layers',null);if(ly){MAP.fog=ly.fog!==false;MAP.trails=ly.trails!==false}setMapStyle(ly&&ly.style==='paper'?'paper':'real');
  MAP.filter='all';
  ['#mapv','#stage','#app'].forEach(function(s){var e=$(s);e.addEventListener('scroll',function(){if(e.scrollTop||e.scrollLeft){e.scrollTop=0;e.scrollLeft=0}})});
  mapInit();renderChips();updateScale();zoomHint();
