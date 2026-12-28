@@ -18,7 +18,12 @@ async function base(v,tz){var c=document.createElement('canvas');c.width=v.w*2;c
  var n=Math.pow(2,tz),s=256*Math.pow(2,v.z-tz),x0=v.cx*n-v.w/2/s,y0=v.cy*n-v.h/2/s,L=[];
  for(var ty=Math.floor(y0);ty<=Math.floor(y0+v.h/s);ty++)for(var tx=Math.floor(x0);tx<=Math.floor(x0+v.w/s);tx++)L.push([tx,ty]);
  var ims=await Promise.all(L.map(function(t){return tile(IMG+tz+'/'+t[1]+'/'+t[0])}));
- x.filter='saturate(1.22) brightness(1.1) contrast(1.04)';ims.forEach(function(im,i){if(im)x.drawImage(im,(L[i][0]-x0)*s,(L[i][1]-y0)*s,s+.5,s+.5)});x.filter='none';
+ ims.forEach(function(im,i){if(im)x.drawImage(im,(L[i][0]-x0)*s,(L[i][1]-y0)*s,s+.5,s+.5)});
+ // 校色：航照偏青、彩度低，拉回自然的綠與土色（海維持深藍）
+ var id=x.getImageData(0,0,c.width,c.height),D=id.data;for(var k=0;k<D.length;k+=4){var r=D[k],g=D[k+1],b=D[k+2],sea=b>r*1.25&&b>g*1.02&&r<70;
+  if(sea){D[k]=r*.8;D[k+1]=g*.92;D[k+2]=b*1.02;continue}
+  r=r*1.16+6;g=g*1.09+4;b=b*.80;var l=.3*r+.59*g+.11*b,S=1.38;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;var gm=function(v){v=Math.max(0,Math.min(255,v))/255;return 255*Math.pow(v,.9)};D[k]=gm(r);D[k+1]=gm(g);D[k+2]=gm(b)}
+ x.putImageData(id,0,0);
  // 地形陰影（AWS 地形圖磚）疊上去，讓山脈更立體
  var dz=Math.min(12,tz),dn=Math.pow(2,dz),ds=256*Math.pow(2,v.z-dz),dx0=v.cx*dn-v.w/2/ds,dy0=v.cy*dn-v.h/2/ds,DL=[];
  for(var ty=Math.floor(dy0);ty<=Math.floor(dy0+v.h/ds);ty++)for(var tx=Math.floor(dx0);tx<=Math.floor(dx0+v.w/ds);tx++)DL.push([tx,ty]);
@@ -53,7 +58,7 @@ async function scheme(k,v,B,big){var a=cv(v),c=a[0],x=a[1],W=v.w,H=v.h;var m=doc
   var cl=noise(c.width,c.height,big?11:7),cc=document.createElement('canvas');cc.width=c.width;cc.height=c.height;var q=cc.getContext('2d');q.fillStyle='rgba(236,240,244,.78)';q.fillRect(0,0,cc.width,cc.height);q.drawImage(cl,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,255,255,.25)';q.fillRect(0,0,cc.width,cc.height);
   var mm=document.createElement('canvas');mm.width=c.width;mm.height=c.height;var mq=mm.getContext('2d');mq.scale(2,2);maskTracks(mq,v,big?1400:600,big?6:12);PEAKS.forEach(function(p){if(GOT.indexOf(p[0])>=0){var r=P(v,p[1],p[2]);mq.save();mq.filter='blur(10px)';mq.fillStyle='#fff';mq.beginPath();mq.arc(r[0],r[1],Math.max(7,1200/mpp(v,23.7)),0,7);mq.fill();mq.restore()}});
   q.globalCompositeOperation='destination-out';q.drawImage(mm,0,0);x.setTransform(1,0,0,1,0,0);x.shadowColor='rgba(20,30,40,.35)';x.shadowBlur=18;x.shadowOffsetY=10;x.drawImage(cc,0,0);x.shadowColor='transparent';x.setTransform(2,0,0,2,0,0);tracksOn(x,v,'rgba(255,214,110,.95)',big?1.6:2.4);summits(x,v,big?4:7)}
- if(k==='C'){x.setTransform(1,0,0,1,0,0);x.drawImage(gray(B,1.0,null,.62),0,0);x.setTransform(2,0,0,2,0,0);
+ if(k==='C'){x.setTransform(1,0,0,1,0,0);x.drawImage(gray(B,1.0,null,.72),0,0);x.setTransform(2,0,0,2,0,0);
   var gs={};PEAKS.forEach(function(p){if(GOT.indexOf(p[0])>=0)gs[p[3]]=(gs[p[3]]||0)+1});mx.save();mx.filter='blur('+(big?4:14)+'px)';mx.fillStyle=mx.strokeStyle='#fff';Object.keys(gs).forEach(function(g){region(mx,v,g,big?7000:3500,'fill')});mx.restore();
   XP.forEach(function(p){if(XGOT.indexOf(p[0])>=0){var q=P(v,p[1],p[2]);mx.save();mx.filter='blur(3px)';mx.fillStyle='#fff';mx.beginPath();mx.arc(q[0],q[1],Math.max(4,2500/mpp(v,23.7)),0,7);mx.fill();mx.restore()}});comp(B);
   Object.keys(gs).forEach(function(g){var h=region(x,v,g,2500,'path');x.save();x.setLineDash([5,4]);x.strokeStyle='#fff';x.lineWidth=big?1.4:2;x.lineJoin='round';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=4;var b=2500/mpp(v,23.7);x.lineWidth=b*2+2;x.globalAlpha=.0;x.stroke();x.restore()});
