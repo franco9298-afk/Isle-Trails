@@ -22,7 +22,7 @@ async function base(v,tz){var c=document.createElement('canvas');c.width=v.w*2;c
  // 校色：航照偏青、彩度低，拉回自然的綠與土色（海維持深藍）
  var id=x.getImageData(0,0,c.width,c.height),D=id.data;for(var k=0;k<D.length;k+=4){var r=D[k],g=D[k+1],b=D[k+2],sea=b>r*1.25&&b>g*1.02&&r<70;
   if(sea){D[k]=r*.8;D[k+1]=g*.92;D[k+2]=b*1.02;continue}
-  r=r*1.16+6;g=g*1.09+4;b=b*.80;var l=.3*r+.59*g+.11*b,S=1.38;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;var gm=function(v){v=Math.max(0,Math.min(255,v))/255;return 255*Math.pow(v,.9)};D[k]=gm(r);D[k+1]=gm(g);D[k+2]=gm(b)}
+  var hi=tz>=12;r=hi?r*1.04+2:r*1.16+6;g=hi?g*1.02:g*1.09+4;b=hi?b*.93:b*.80;var l=.3*r+.59*g+.11*b,S=hi?1.1:1.38;r=l+(r-l)*S;g=l+(g-l)*S;b=l+(b-l)*S;var gm=function(v){v=Math.max(0,Math.min(255,v))/255;return 255*Math.pow(v,hi?.97:.9)};D[k]=gm(r);D[k+1]=gm(g);D[k+2]=gm(b)}
  x.putImageData(id,0,0);
  // 地形陰影（AWS 地形圖磚）疊上去，讓山脈更立體
  var dz=Math.min(12,tz),dn=Math.pow(2,dz),ds=256*Math.pow(2,v.z-dz),dx0=v.cx*dn-v.w/2/ds,dy0=v.cy*dn-v.h/2/ds,DL=[];
