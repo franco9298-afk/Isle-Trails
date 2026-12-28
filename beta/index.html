@@ -1752,7 +1752,7 @@ function openPeak(n,fly){
  var note='<div class="lb" style="margin-top:12px;line-height:1.6">地圖、座標與步道僅供參考。高山路線多需申請入園、入山或山屋，出發前請查詢官方公告與路況。</div>';
  var multi=(ROUTES_OF[p.n]||[]).length>1;
  openSheet(head+prog+acts+peakRoutesHTML(p)+info+note,'peak');
- if(multi){setSnap('mid',false);peakCompare(p,true);tipOnce('cmp','點地圖上的路線，可以對照下面的路線卡片')}else{peakCompare(p);if(fly!==false)centerAboveSheet(p.la,p.lo,Math.max(MAP.z,p.b?12.2:12.6))}
+ if(multi){setSnap('mid',false);peakCompare(p,true);tipOnce('cmp','點地圖上的線，對照下方路線卡')}else{peakCompare(p);if(fly!==false)centerAboveSheet(p.la,p.lo,Math.max(MAP.z,p.b?12.2:12.6))}
 }
 function openOsmPeak(p){
  SEL.peak=null;openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700">山頭・OpenStreetMap</div><h2 class="sf" style="margin:2px 0 0;font-size:26px;font-weight:900">'+esc(p.n)+'</h2><div style="font-size:13.5px;margin-top:3px">'+(p.e?num(p.e)+' m':'海拔未標示')+'<span class="lb" style="font-size:13.5px">'+distTxt(p)+'</span></div></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px"><button class="btn s tap" data-copy="'+p.la.toFixed(4)+', '+p.lo.toFixed(4)+'">'+ic(I.copy,18)+'複製座標</button><a class="btn s tap" href="https://www.google.com/maps/search/?api=1&query='+p.la+','+p.lo+'" target="_blank" rel="noopener">'+ic(I.nav,18)+'開啟導航</a></div><div class="lb" style="margin-top:12px;line-height:1.6">這座山不在百岳與小百岳清單中，不會蓋章，但走過一樣會解開迷霧。</div>','osm');
@@ -2222,9 +2222,9 @@ function peakRoutesHTML(p){
  return h+'</div>';
 }
 // 卡片上的登山口天氣：今天與最近的週末
-var WXC={};
+var WXC=loadKV('wxc',{});(function(){var n=Date.now();Object.keys(WXC).forEach(function(k){if(n-WXC[k].t>108e5)delete WXC[k]})})();
 function cardWx(){var els=[].slice.call(document.querySelectorAll('#sheetc .rcwx[data-wxla]'));if(!els.length)return;var keys={};els.forEach(function(e){keys[e.dataset.wxla+','+e.dataset.wxlo]=1});
- Object.keys(keys).forEach(function(k){var go=WXC[k]&&Date.now()-WXC[k].t<36e5?Promise.resolve(WXC[k]):fetch('https://api.open-meteo.com/v1/forecast?latitude='+k.split(',')[0]+'&longitude='+k.split(',')[1]+'&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var J=Array.isArray(j)?j[0]:j;if(!J||!J.daily)throw 0;WXC[k]={t:Date.now(),d:J.daily};return WXC[k]});
+ Object.keys(keys).forEach(function(k){var go=WXC[k]&&Date.now()-WXC[k].t<108e5&&new Date(WXC[k].t).getDate()===new Date().getDate()?Promise.resolve(WXC[k]):fetch('https://api.open-meteo.com/v1/forecast?latitude='+k.split(',')[0]+'&longitude='+k.split(',')[1]+'&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var J=Array.isArray(j)?j[0]:j;if(!J||!J.daily)throw 0;WXC[k]={t:Date.now(),d:J.daily};saveKV('wxc',WXC);return WXC[k]});
   go.then(function(v){var D=v.d,now=new Date(),wd=now.getDay(),sat=wd===6||wd===0?-1:6-wd,f=function(i,l){return '<span class="wxi">'+l+' '+ic(wxIcon(D.weather_code[i]),14,2)+'<b>'+Math.round(D.temperature_2m_max[i])+'°</b>'+(D.precipitation_probability_max[i]>=30?'<em>'+D.precipitation_probability_max[i]+'%</em>':'')+'</span>'};
    var h=f(0,'今天')+(sat>0&&sat<7?f(sat,'週六'):wd===6&&D.weather_code.length>1?f(1,'週日'):'');
    els.forEach(function(e){if(e.dataset.wxla+','+e.dataset.wxlo===k)e.innerHTML=h})}).catch(function(){els.forEach(function(e){if(e.dataset.wxla+','+e.dataset.wxlo===k)e.innerHTML='<span class="lb">天氣暫時無法取得</span>'})})})}
