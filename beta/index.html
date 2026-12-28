@@ -2093,7 +2093,7 @@ var GRADE_T=['','輕鬆','入門','中級','進階','困難'];
 var RCOL=['#E5483A','#2F7FD0','#E09A1A','#7B4FC0'];
 // 交通摘要：開車、公車、停車（比較卡最前面）
 function txShort(r){var t=r.th||{},bus=t.bus||'',m=bus.match(/「(.+?)」，步行約\s*(\d+)\s*公尺/),bs;
- if(m)bs=m[1]+'・走 '+m[2]+' m';else if(/無固定|沒有公車|無公車|建議開車|沒有直達/.test(bus))bs='沒有公車';else bs=(bus.split(/[，。；]/)[0]||'').slice(0,22);
+ var tw=r.trav&&bus.match(/「[^」]+」/g);if(tw&&tw.length>1)bs=tw[0]===tw[1]?tw[0].slice(1,-1)+'・上下車同一站':tw[0].slice(1,-1)+' 去・'+tw[1].slice(1,-1)+' 回';else if(m)bs=m[1]+'・走 '+m[2]+' m';else if(/無固定|沒有公車|無公車|建議開車|沒有直達/.test(bus))bs='沒有公車';else bs=(bus.split(/[，。；]/)[0]||'').slice(0,22);
  var pk=(t.park||'').replace(/（約\s*(\d+)\s*公尺）/,'・$1 m');pk=pk.replace(/^登山口周邊（(.+)）$/,'$1');
  return {road:(t.road||'').replace(/、/g,' / '),bus:bs,park:pk}}
 function peakRoutesHTML(p){
@@ -2106,7 +2106,7 @@ function peakRoutesHTML(p){
   return '<button class="rcc tap" data-route="'+r.id+'"><i class="rcbar" style="background:'+col+'"></i><div class="rch"><span class="rcn">'+(multi?'<b style="background:'+col+'">'+(ri+1)+'</b>':'')+esc(tit)+'</span><span class="chev">'+ic(I.chev,16,2.2)+'</span></div>'
    +(r.x&&!r.trav?'':'<div class="lb rcs">'+esc(r.x?r.sub.replace('進・',' 上山・').replace(/出$/,' 下山'):r.sub)+'</div>')
    +'<div class="rctx">'+(x.road?'<span>'+ic(RI.road,14,2.1)+esc(x.road)+'</span>':'')+(x.park?'<span>'+ic(RI.car,14,2.1)+esc(x.park)+'</span>':'')+'<span'+(x.bus==='沒有公車'?' class="no"':'')+'>'+ic(RI.bus,14,2.1)+esc(x.bus||'沒有公車資料')+'</span></div>'
-   +'<div class="rtstat"><span><b>'+(r.days>1?r.days+' 天':'單日')+'</b></span><span><b>'+r.km+'</b> km</span><span>爬升 <b>'+num(r.gain)+'</b> m</span><span>'+(r.end?'全程':'上山')+' <b>'+(t<1?Math.max(5,Math.round(t*12)*5)+'</b> 分':t+'</b> h')+'</span></div><div style="margin-top:4px;display:flex;align-items:center;gap:6px">'+grade(r.grade)+'<span class="lb" style="font-size:12px">'+GRADE_T[r.grade]+(r.nopermit?'・免申請':'')+(r.closed?'・步道封閉中':'')+'</span>'+(r.end?'<span class="rcend">縱走・'+esc(r.end.replace(/（.*）/,''))+' 出</span>':'')+'</div></button>'}).join('');
+   +'<div class="rtstat"><span><b>'+(r.days>1?r.days+' 天':'單日')+'</b></span><span><b>'+r.km+'</b> km</span><span>爬升 <b>'+num(r.gain)+'</b> m</span><span>'+(r.end?'全程':'上山')+' <b>'+(t<1?Math.max(5,Math.round(t*12)*5)+'</b> 分':t+'</b> h')+'</span></div><div style="margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px">'+grade(r.grade)+'<span class="lb" style="font-size:12px">'+GRADE_T[r.grade]+(r.nopermit?'・免申請':'')+(r.closed?'・步道封閉中':'')+'</span>'+(r.end?'<span class="rcend">縱走・'+esc(r.end.replace(/（.*）/,''))+' 出</span>':'')+'</div></button>'}).join('');
  return h+'</div>';
 }
 // 山頭頁：同一座山的所有路線一起畫在地圖上
