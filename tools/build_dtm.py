@@ -55,7 +55,7 @@ def route_points():
             except Exception:
                 pass
     # 小百岳路線（tools/xemit.py 產生）
-    for f in sorted(glob.glob(os.path.join(ROOT, 'routes', 'r_x[0-9][0-9][0-9].json'))):
+    for f in sorted(glob.glob(os.path.join(ROOT, 'routes', 'r_x[0-9][0-9][0-9]*.json'))):
         try:
             L = json.load(open(f, encoding='utf-8')).get('line', [])
             pts.append(None); pts.extend((la, lo) for lo, la in L[::4] + L[-1:])

@@ -113,6 +113,7 @@ def plan_one(fn):
         if t.get('amenity') == 'parking':
             nn, d = nearest(c, 120, lambda x: x in dist)
             if nn is not None: cands.append({'node': nn, 'name': t.get('name'), 'kind': 'parking', 'bonus': 150, 'c': c})
+    all_cands = None
     # 人工指定
     if ov.get('start'):
         S = ov['start']
@@ -133,7 +134,7 @@ def plan_one(fn):
                     if nn: fixed.append({'node': nn, 'name': t.get('name'), 'kind': 'override', 'bonus': 0, 'c': c})
             te = [x for x in fixed if x['kind'] == 'trail-end']
             if te: fixed = [max(te, key=lambda x: real.get(x['node'], 0))]
-        if fixed: cands = [dict(x, bonus=100000) for x in fixed]
+        if fixed: all_cands = cands; cands = [dict(x, bonus=100000) for x in fixed]
         else: print('  ! 找不到指定登山口', name, S, flush=True)
     best = None
     for cd in cands:
@@ -152,102 +153,139 @@ def plan_one(fn):
         if cd['kind'] == 'junction': score += 250
         if best is None or score < best[0]: best = (score, cd, road)
     if best is None: return {'n': name, 'ok': False, 'why': '找不到合適的登山口'}
+    def path_of(n_):
+        pth = [n_]
+        while pth[-1] != top: pth.append(prev[pth[-1]])
+        return pth
+    def road_of(n_):
+        x, road = n_, 0.0
+        while x != top:
+            p_ = prev[x]
+            for v, LL, f, hw in adj[x]:
+                if v == p_:
+                    if hw in CAR - {'track'}: road += LL
+                    break
+            x = p_
+        return road
+    def build(cd, road):
+        # 路徑（登山口 → 山頂）
+        path = [cd['node']]
+        while path[-1] != top: path.append(prev[path[-1]])
+        line = [coord[n] for n in path]
+        if hav(line[-1], P0) > 25: line.append(P0)
+        cum = [0.0]
+        for i in range(1, len(line)): cum.append(cum[-1] + hav(line[i - 1], line[i]))
+        L = cum[-1]
+        # 沿途地標
+        def along(c):
+            bi, bd = 0, 1e9
+            for i in range(0, len(line)):
+                d = hav(line[i], c)
+                if d < bd: bi, bd = i, d
+            return cum[bi], bd
+        wps = []
+        for t, c in pois:
+            n = t.get('name')
+            if not n or n == name or cd['name'] and n == cd['name']: continue
+            a, d = along(c)
+            if d > 45 or a < 150 or a > L - 120: continue
+            if t.get('amenity') == 'shelter' or '亭' in n: typ = 'view'
+            elif t.get('tourism') == 'viewpoint' or '觀景' in n or '展望' in n: typ = 'view'
+            elif t.get('natural') == 'peak': typ = 'view'
+            elif t.get('natural') == 'saddle' or t.get('information') in ('guidepost',) : typ = 'jct'
+            elif t.get('natural') in ('spring',) or t.get('amenity') == 'drinking_water': typ = 'water'
+            elif t.get('amenity') == 'place_of_worship' or t.get('historic'): typ = 'view'
+            elif t.get('natural') == 'cliff': typ = 'risk'
+            else: continue
+            if any(ch.isdigit() for ch in n) and ('K' in n or 'k' in n or '公里' in n): continue
+            wps.append({'n': n, 't': typ, 'a': a, 'c': c, 'pri': {'view': 2, 'jct': 1, 'water': 2, 'risk': 3}[typ] + (1 if t.get('natural') == 'peak' else 0)})
+        wps.sort(key=lambda w: (-w['pri'], w['a']))
+        keep = []
+        for w in wps:
+            if len(keep) >= 4: break
+            if all(abs(w['a'] - k['a']) > max(250, L * .12) for k in keep): keep.append(w)
+        keep.sort(key=lambda w: w['a'])
+        # 高度
+        samp, prof = [], []
+        step = 25
+        for i in range(len(line) - 1):
+            a, b = line[i], line[i + 1]; l = hav(a, b); n = max(1, int(l // step))
+            for s in range(n): f = s / n; samp.append((cum[i] + l * f, (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)))
+        samp.append((L, line[-1]))
+        hs = [elev(p[0], p[1]) for _, p in samp]
+        has_dem = sum(h is not None for h in hs) > len(hs) * .8
+        if has_dem:
+            last = next(h for h in hs if h is not None)
+            hs = [last := (h if h is not None else last) for h in hs]
+            k = 3; sm = [sum(hs[max(0, i - k):i + k + 1]) / len(hs[max(0, i - k):i + k + 1]) for i in range(len(hs))]
+            sm[-1] = D.get('e') or sm[-1]
+        else:
+            sm = [None] * len(hs)
+        def e_at(a):
+            if not has_dem: return None
+            for i in range(len(samp)):
+                if samp[i][0] >= a: return round(sm[i])
+            return round(sm[-1])
+        gain = loss = 0.0; steep = 0.0; run = 0.0
+        if has_dem:
+            for i in range(1, len(sm)):
+                dh = sm[i] - sm[i - 1]; dd = samp[i][0] - samp[i - 1][0] or 1
+                if dh > 0: gain += dh
+                else: loss -= dh
+                if abs(dh) / dd > .32: run += dd
+                else: steep = max(steep, run); run = 0
+            steep = max(steep, run)
+        # 交通：附近車道名稱、停車場、公車站
+        sc = coord[cd['node']]
+        road_name = None; rd = 1e9
+        for w in ways:
+            if w['tags'].get('highway') in CAR - {'track'} and w['tags'].get('name'):
+                for p in w['geometry'][::2]:
+                    d = hav(sc, (p['lon'], p['lat']))
+                    if d < rd: rd, road_name = d, w['tags']['name']
+        if rd > 600: road_name = None
+        park = None; pd = 1e9
+        for t, c in pois:
+            if t.get('amenity') == 'parking':
+                d = hav(sc, c)
+                if d < pd: pd, park = d, (t.get('name') or '停車場', round(d))
+        if pd > 700: park = None
+        bus = None; bd = 1e9
+        for t, c in pois:
+            if t.get('highway') == 'bus_stop' or t.get('public_transport') == 'platform':
+                d = hav(sc, c)
+                if d < bd and t.get('name'): bd, bus = d, (t['name'], round(d))
+        if bd > 1200: bus = None
+        steps_len = 0.0
+        out = {'n': name, 'ok': True, 'km': round(L / 1000, 2), 'road': round(road / 1000, 2), 'start': {'name': cd['name'], 'kind': cd['kind'], 'lon': round(sc[0], 6), 'lat': round(sc[1], 6), 'e': e_at(0)},
+               'peak': {'lon': pk['lon'], 'lat': pk['lat'], 'e': D.get('e')}, 'summit_gap': round(td),
+               'wps': [{'n': w['n'], 't': w['t'], 'k': round(w['a'] / 1000, 2), 'lon': round(w['c'][0], 6), 'lat': round(w['c'][1], 6), 'e': e_at(w['a'])} for w in keep],
+               'gain': round(gain), 'loss': round(loss), 'steep': round(steep), 'dem': has_dem,
+               'road_name': road_name, 'park': park, 'bus': bus, 'line': [[round(p[0], 6), round(p[1], 6)] for p in line[::max(1, len(line) // 400)]] + [[round(line[-1][0], 6), round(line[-1][1], 6)]],
+               'closed': bool(ov.get('closed')), 'prof': ([[round(samp[i][0] / 1000, 3), round(sm[i])] for i in range(0, len(samp), max(1, len(samp) // 240))] + [[round(L / 1000, 3), round(sm[-1])]]) if has_dem else None, 'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
+        return out
     _, cd, road = best
-    # 路徑（登山口 → 山頂）
-    path = [cd['node']]
-    while path[-1] != top: path.append(prev[path[-1]])
-    line = [coord[n] for n in path]
-    if hav(line[-1], P0) > 25: line.append(P0)
-    cum = [0.0]
-    for i in range(1, len(line)): cum.append(cum[-1] + hav(line[i - 1], line[i]))
-    L = cum[-1]
-    # 沿途地標
-    def along(c):
-        bi, bd = 0, 1e9
-        for i in range(0, len(line)):
-            d = hav(line[i], c)
-            if d < bd: bi, bd = i, d
-        return cum[bi], bd
-    wps = []
-    for t, c in pois:
-        n = t.get('name')
-        if not n or n == name or cd['name'] and n == cd['name']: continue
-        a, d = along(c)
-        if d > 45 or a < 150 or a > L - 120: continue
-        if t.get('amenity') == 'shelter' or '亭' in n: typ = 'view'
-        elif t.get('tourism') == 'viewpoint' or '觀景' in n or '展望' in n: typ = 'view'
-        elif t.get('natural') == 'peak': typ = 'view'
-        elif t.get('natural') == 'saddle' or t.get('information') in ('guidepost',) : typ = 'jct'
-        elif t.get('natural') in ('spring',) or t.get('amenity') == 'drinking_water': typ = 'water'
-        elif t.get('amenity') == 'place_of_worship' or t.get('historic'): typ = 'view'
-        elif t.get('natural') == 'cliff': typ = 'risk'
-        else: continue
-        if any(ch.isdigit() for ch in n) and ('K' in n or 'k' in n or '公里' in n): continue
-        wps.append({'n': n, 't': typ, 'a': a, 'c': c, 'pri': {'view': 2, 'jct': 1, 'water': 2, 'risk': 3}[typ] + (1 if t.get('natural') == 'peak' else 0)})
-    wps.sort(key=lambda w: (-w['pri'], w['a']))
-    keep = []
-    for w in wps:
-        if len(keep) >= 4: break
-        if all(abs(w['a'] - k['a']) > max(250, L * .12) for k in keep): keep.append(w)
-    keep.sort(key=lambda w: w['a'])
-    # 高度
-    samp, prof = [], []
-    step = 25
-    for i in range(len(line) - 1):
-        a, b = line[i], line[i + 1]; l = hav(a, b); n = max(1, int(l // step))
-        for s in range(n): f = s / n; samp.append((cum[i] + l * f, (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)))
-    samp.append((L, line[-1]))
-    hs = [elev(p[0], p[1]) for _, p in samp]
-    has_dem = sum(h is not None for h in hs) > len(hs) * .8
-    if has_dem:
-        last = next(h for h in hs if h is not None)
-        hs = [last := (h if h is not None else last) for h in hs]
-        k = 3; sm = [sum(hs[max(0, i - k):i + k + 1]) / len(hs[max(0, i - k):i + k + 1]) for i in range(len(hs))]
-        sm[-1] = D.get('e') or sm[-1]
-    else:
-        sm = [None] * len(hs)
-    def e_at(a):
-        if not has_dem: return None
-        for i in range(len(samp)):
-            if samp[i][0] >= a: return round(sm[i])
-        return round(sm[-1])
-    gain = loss = 0.0; steep = 0.0; run = 0.0
-    if has_dem:
-        for i in range(1, len(sm)):
-            dh = sm[i] - sm[i - 1]; dd = samp[i][0] - samp[i - 1][0] or 1
-            if dh > 0: gain += dh
-            else: loss -= dh
-            if abs(dh) / dd > .32: run += dd
-            else: steep = max(steep, run); run = 0
-        steep = max(steep, run)
-    # 交通：附近車道名稱、停車場、公車站
-    sc = coord[cd['node']]
-    road_name = None; rd = 1e9
-    for w in ways:
-        if w['tags'].get('highway') in CAR - {'track'} and w['tags'].get('name'):
-            for p in w['geometry'][::2]:
-                d = hav(sc, (p['lon'], p['lat']))
-                if d < rd: rd, road_name = d, w['tags']['name']
-    if rd > 600: road_name = None
-    park = None; pd = 1e9
-    for t, c in pois:
-        if t.get('amenity') == 'parking':
-            d = hav(sc, c)
-            if d < pd: pd, park = d, (t.get('name') or '停車場', round(d))
-    if pd > 700: park = None
-    bus = None; bd = 1e9
-    for t, c in pois:
-        if t.get('highway') == 'bus_stop' or t.get('public_transport') == 'platform':
-            d = hav(sc, c)
-            if d < bd and t.get('name'): bd, bus = d, (t['name'], round(d))
-    if bd > 1200: bus = None
-    steps_len = 0.0
-    out = {'n': name, 'ok': True, 'km': round(L / 1000, 2), 'road': round(road / 1000, 2), 'start': {'name': cd['name'], 'kind': cd['kind'], 'lon': round(sc[0], 6), 'lat': round(sc[1], 6), 'e': e_at(0)},
-           'peak': {'lon': pk['lon'], 'lat': pk['lat'], 'e': D.get('e')}, 'summit_gap': round(td),
-           'wps': [{'n': w['n'], 't': w['t'], 'k': round(w['a'] / 1000, 2), 'lon': round(w['c'][0], 6), 'lat': round(w['c'][1], 6), 'e': e_at(w['a'])} for w in keep],
-           'gain': round(gain), 'loss': round(loss), 'steep': round(steep), 'dem': has_dem,
-           'road_name': road_name, 'park': park, 'bus': bus, 'line': [[round(p[0], 6), round(p[1], 6)] for p in line[::max(1, len(line) // 400)]] + [[round(line[-1][0], 6), round(line[-1][1], 6)]],
-           'closed': bool(ov.get('closed')), 'prof': ([[round(samp[i][0] / 1000, 3), round(sm[i])] for i in range(0, len(samp), max(1, len(samp) // 240))] + [[round(L / 1000, 3), round(sm[-1])]]) if has_dem else None, 'rels': sorted(set(r['tags'].get('name', '') for r in rels if r['tags'].get('name'))) [:6]}
+    out = build(cd, road)
+    # 其他登山口：要有名字、從不同方向上山（和已選路線共用的路段不到一半）、單程 0.4–10 公里
+    chosen = [set(path_of(cd['node']))]; heads = [coord[cd['node']]]; alts = []
+    pool = []
+    for c2 in (all_cands or cands):
+        n_ = c2['node']; L2 = real.get(n_, 0)
+        if not c2.get('name') or c2['kind'] not in ('trailhead', 'parking', 'override') or L2 < 400 or L2 > 10000: continue
+        if c2['kind'] == 'parking' and not any(k in c2['name'] for k in ('登山', '步道', '古道')): continue
+        r2 = road_of(n_)
+        if r2 > L2 * .6: continue
+        pool.append((dist[n_] - c2['bonus'] * .5 + r2 * .8, c2, r2))
+    pool.sort(key=lambda x: x[0])
+    for sc2, c2, r2 in pool:
+        if len(alts) >= 2: break
+        pth = path_of(c2['node']); ps = set(pth)
+        if any(hav(coord[c2['node']], h) < 500 for h in heads): continue
+        if any(len(ps & ch) > len(ps) * .5 for ch in chosen): continue
+        try: o2 = build(c2, r2)
+        except Exception as e: print('  alt fail', name, e, flush=True); continue
+        alts.append(o2); chosen.append(ps); heads.append(coord[c2['node']])
+    out['alts'] = alts
     return out
 
 def main():

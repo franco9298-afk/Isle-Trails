@@ -15,9 +15,8 @@ def th_name(peak, st):
     if any(k in n for k in ('登山口', '步道口', '入口', '登山步道')): return n
     return peak + '登山口（' + n + '）'
 n_ok = 0
-for name, rid in IDS.items():
-    r = plan.get(name)
-    if not r or not r.get('ok') or not r.get('prof'): continue
+def emit(rid, name, r):
+    global n_ok
     st = r['start']; pk = r['peak']
     wp = [{'n': th_name(name, st), 'lon': st['lon'], 'lat': st['lat'], 'src': 'osm', 'k': 0}]
     wp += [{'n': w['n'], 'lon': w['lon'], 'lat': w['lat'], 'src': 'osm', 'k': w['k']} for w in r['wps']]
@@ -29,6 +28,12 @@ for name, rid in IDS.items():
     json.dump(out, open(os.path.join(DIR, 'r_%s.json' % rid), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     idx['routes'][rid] = {'ok': True, 'km': r['km'], 'gain': r['gain'], 'notes': len(notes)}
     n_ok += 1
+for name, rid in IDS.items():
+    r = plan.get(name)
+    if not r or not r.get('ok') or not r.get('prof'): continue
+    emit(rid, name, r)
+    for ai, a in enumerate(r.get('alts') or []):
+        if a.get('prof'): emit(rid + 'bc'[ai], name, a)
 idx['v'] = datetime.date.today().isoformat() + 'x'
 json.dump(idx, open(ip, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('emitted', n_ok, '/', len(IDS))
