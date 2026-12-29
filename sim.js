@@ -1,6 +1,6 @@
 // ---------- 路程模擬（真實 3D 地形・四種視角） ----------
 var SIM=null;
-var SIMV=[{k:'cine',n:'電影運鏡',i:'<rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>'},{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'}];
+var SIMV=[{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'}];
 // 畫質自動：先用最高，這支手機跑不動時自動降級並記住；省電固定用最低
 function simAutoQ(){if(loadKV('simsave',false)===true)return 'lo';var q=loadKV('simautoq','hi');return SIMQ[q]?q:'hi'}
 var SIM_SPD=[{k:3,n:'慢'},{k:8,n:'中'},{k:20,n:'快'}]; // 每秒前進的模擬步行分鐘
@@ -252,7 +252,7 @@ function simOpen(m){
  if(!gl){$('#smloadt').innerHTML='這台裝置不支援 3D 繪圖，無法顯示模擬。<br><button class="btn s tap" style="margin-top:14px" onclick="simClose()">返回路線</button>';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
- SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:'tp',mode:SIMV.some(function(v){return v.k===loadKV('simview3','cine')})?loadKV('simview3','cine'):'cine',wxOn:loadKV('simwx',false)===true,meOn:loadKV('simme',true)!==false,orbDone:{},s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
+ SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:'tp',mode:SIMV.some(function(v){return v.k===loadKV('simview4','over')})?loadKV('simview4','over'):'over',wxOn:loadKV('simwx',false)===true,meOn:loadKV('simme',true)!==false,orbDone:{},s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
  var tok=SIM.token;SIM.view=SIM.mode==='cine'?'tp':SIM.mode;simCamReset(SIM,true);simUI();simGeoStart(SIM);if(SIM.wxOn)simWxLoad(SIM);
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
@@ -635,7 +635,7 @@ document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.clos
  if(b.dataset.sms){SIM.spd=+b.dataset.sms;saveKV('simspd',SIM.spd);simMenuSync();haptic(4);return}
  if(b.id==='smtime'){SIM.timeOn=!SIM.timeOn;saveKV('simtime2',SIM.timeOn);SIM.nh='';simMenuSync();simFrame();haptic(6);return}
  if(b.id==='smdep'){var i0=(SIM_DEP.indexOf(SIM.dep)+1)%SIM_DEP.length;SIM.dep=SIM_DEP[i0];saveKV('simdep',SIM.dep);simMenuSync();simFrame();return}
- if(b.dataset.smv){var k=b.dataset.smv;SIM.mode=k;SIM.cn=null;SIM.orbit=null;SIM.view=k==='cine'?'tp':k;simCamReset(SIM,true);saveKV('simview3',k);simMenuSync();haptic(6);simKick();simFrame();return}
+ if(b.dataset.smv){var k=b.dataset.smv;SIM.mode=k;SIM.cn=null;SIM.orbit=null;SIM.view=k==='cine'?'tp':k;simCamReset(SIM,true);saveKV('simview4',k);simMenuSync();haptic(6);simKick();simFrame();return}
  if(b.id!=='smmn'&&!$('#smmp').hidden)simMenu(false);
  if(b.id==='smx'){simClose();return}
  if(b.id==='smplay'){simSetPlay(!SIM.play);haptic(6);return}
@@ -905,9 +905,9 @@ function simCine(S){var g=S.g,s=S.s,me=simAt(s),hMe=simH(g,me[0],me[1]),now=perf
 // 樹木在鏡頭與山友之間自動變透明
 function simClrU(gl,u,S,C){if(!u.uClr)return;var on=S.view==='tp'&&C.me;gl.uniform1f(u.uClr,on?1:0);if(on){gl.uniform3fv(u.uCe,C.eye);gl.uniform3fv(u.uMe,[C.me[0],C.me[1]+1.1*C.ex,C.me[2]])}}
 // 登頂時停下來環景一圈（約 11 秒），山名標籤會一起出現
-function simOrbitTick(S,ts){if(S.orbit){if(performance.now()/1000-S.orbit.t0>S.orbit.dur){S.orbit=null;if(S.cn){S.cn.cut=true;S.cn.t0=performance.now()/1000}return false}return true}
- if(S.mode!=='cine'||!S.A||!S.play)return false;for(var i=0;i<S.A.length;i++){var a=S.A[i];if(a.w.t==='peak'&&!S.orbDone[i]&&S.s>=a.s-3&&S.s<=a.s+60){S.orbDone[i]=1;simOrbitStart(S);return true}}return false}
-function simOrbitStart(S){S.orbit={t0:performance.now()/1000,dur:12,a0:(S.hd||0)+Math.PI};if(S.cn)S.cn.cut=true;simBanner('山頂 360° 環景','看看四周的山，標籤是山名與海拔','peak');simKick()}
+function simOrbitTick(S,ts){if(S.orbit){if(performance.now()/1000-S.orbit.t0>S.orbit.dur){S.orbit=null;if(S.orbView){S.view=S.orbView;S.orbView=null;S.rbW=0;simCamReset(S,true)}if(S.cn){S.cn.cut=true;S.cn.t0=performance.now()/1000}return false}return true}
+ if(!S.A||!S.play)return false;for(var i=0;i<S.A.length;i++){var a=S.A[i];if(a.w.t==='peak'&&!S.orbDone[i]&&S.s>=a.s-3&&S.s<=a.s+60){S.orbDone[i]=1;simOrbitStart(S);return true}}return false}
+function simOrbitStart(S){if(!S.orbit)S.orbView=S.view;S.view='tp';S.rbW=0;S.orbit={t0:performance.now()/1000,dur:12,a0:(S.hd||0)+Math.PI};if(S.cn)S.cn.cut=true;simBanner('山頂 360° 環景','看看四周的山，標籤是山名與海拔','peak');simKick()}
 function simOrbitGo(S){if(!S||!S.A)return;var best=null;S.A.forEach(function(a,i){if(a.w.t==='peak'&&(!best||a.w.e>best.w.e))best=a});if(!best)return;simSeek(best.s);S.hd=null;simOrbitStart(S)}
 
 // ---------- 依預報天氣：雲量、能見度、降雨（Open-Meteo 逐時，16 天內） ----------
