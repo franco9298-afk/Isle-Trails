@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pillow osmium requests
-      - run: python3 tools/build_trails.py
+      - run: python3 tools/build_trails.py && python3 tools/prune_trails.py
       - name: 臺灣 OSM 整包資料（加快路線校正）
         run: python3 tools/osm_local.py
         env:

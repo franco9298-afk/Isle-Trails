@@ -107,7 +107,7 @@ def keep_line(name, t, inrel, pts):
     if name:
         if STREET.search(name) and not TRAILY.search(name): return False
         return sac != '' or TRAILY.search(name) is not None or length_m(pts) >= 200
-    if sac not in ('', 'strolling') and length_m(pts) >= 150: return True
+    # 沒有名字的路段：只留百岳、小百岳路線經過的
     return on_route(pts)
 
 def build_cell(x, y):
