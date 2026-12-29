@@ -2,7 +2,7 @@
 1. 沒有名字的路段只留百岳、小百岳路線經過的
 2. 跟其他步道都不相連、整串加起來不到 2 公里的零碎段全部移除（路線上的除外）
 可以單獨執行，直接整理 trails/ 裡現有的格子。"""
-import json, os, glob, math, sys
+import json, os, glob, math, sys, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_trails import on_route, length_m
@@ -62,7 +62,7 @@ def main():
             idx['cells'][k] = {'n': len(c['l']), 'p': len(c['p']), 'kb': round(len(s.encode()) / 1024)}
         else:
             os.remove(f); idx['cells'].pop(k, None)
-    idx['kb'] = sum(v['kb'] for v in idx['cells'].values())
+    idx['kb'] = sum(v['kb'] for v in idx['cells'].values()); idx['v'] = datetime.date.today().isoformat() + '-p'
     json.dump(idx, open(idx_p, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(f'unnamed dropped {drop_unnamed}, isolated dropped {drop_iso}, kept {sum(len(c["l"]) for c in cells.values())}')
 
