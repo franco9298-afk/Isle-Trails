@@ -148,12 +148,6 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .field:focus{border-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.stys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sty{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 8px 10px;border-radius:16px;background:var(--card);border:2px solid transparent;text-align:left;color:var(--ink);box-shadow:0 1px 0 var(--line)}
-.sty img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:10px;margin-bottom:6px;background:var(--sea)}
-.sty b{font-size:15.5px;font-weight:800;padding:0 2px}.sty .lb{font-size:12px;padding:0 2px;line-height:1.35}
-.sty.on{border-color:var(--seal)}.sty.on b{color:var(--seal)}
-.sty:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 body.real #stage{background:#4F859F}
 body.real #stage.tilt{background:linear-gradient(#bcd3e2,#dfe8ec 40%)}
 body.real #stage.tilt::after{background:linear-gradient(#bcd3e2 22%,transparent)}
@@ -413,7 +407,7 @@ body.real .m.grp:not(.lit) .gb{background:color-mix(in srgb,var(--card) 74%,tran
    <button id="scancel" class="tap" type="button" hidden style="font-size:15.5px;font-weight:500;color:var(--seal);padding:0 4px;height:46px">取消</button>
   </div>
   <div id="chips" role="toolbar" aria-label="篩選"></div>
-  <div id="ctl"><button id="b3d" class="t3 tap" aria-label="切換 3D 視角">3D</button><button id="bloc" class="tap" aria-label="顯示我的位置"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.6L13 21z"/></svg></button><button id="blay" class="tap" aria-label="圖層與離線"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button></div>
+  <div id="ctl"><button id="b3d" class="t3 tap" aria-label="切換 3D 視角">3D</button><button id="bloc" class="tap" aria-label="顯示我的位置"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 3L3 10.5l7.5 2.6L13 21z"/></svg></button><button id="blay" class="tap" aria-label="地圖設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button></div>
   <svg id="compass" width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><circle cx="20" cy="26" r="15" fill="var(--card)" fill-opacity=".85" stroke="var(--ink)" stroke-width=".8"/><path d="M20 12 L23 26 L20 40 L17 26 Z" fill="var(--card)" stroke="var(--ink)" stroke-width=".8"/><path d="M20 12 L23 26 L17 26 Z" fill="var(--seal)"/><text x="20" y="8" text-anchor="middle" font-size="8" font-weight="700" fill="var(--ink)" font-family="Noto Serif TC,serif">北</text></svg>
   <div id="scale"><i></i><span></span></div>
   <div id="nextc" hidden><button class="tap" id="nextgo"><span class="nxk">下一座</span><span class="nxt"></span></button><button class="tap" id="nextx" aria-label="今天不再顯示"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -470,7 +464,7 @@ body.real .m.grp:not(.lit) .gb{background:color-mix(in srgb,var(--card) 74%,tran
 
 <script>
 {
-var APP_VER="v21・2026/12/28";var DATA={"b":[["玉山",23.47,120.957,3952,1,"yu"],["雪山主峰",24.383,121.232,3886,2,"xue"],["玉山東峰",23.471,120.965,3869,3,"yu"],["玉山北峰",23.488,120.959,3858,4,"yu"],["玉山南峰",23.447,120.959,3844,5,"yu"],["秀姑巒山",23.497,121.057,3825,6,"xg"],["馬博拉斯山",23.52,121.067,3785,7,"xg"],["南湖大山",24.362,121.439,3742,8,"nh"],["東小南山",23.439,120.963,3711,9,"yu"],["中央尖山",24.31,121.416,3705,10,"nh"],["雪山北峰",24.415,121.24,3703,11,"xue"],["關山",23.228,120.912,3668,12,"da"],["大水窟山",23.474,121.038,3642,13,"xg"],["南湖大山東峰",24.366,121.451,3632,14,"nh"],["東郡大山",23.627,121.092,3619,15,"zd"],["奇萊北峰",24.118,121.335,3607,16,"qi"],["向陽山",23.284,120.992,3603,17,"nan2"],["大劍山",24.341,121.201,3594,18,"xue"],["雲峰",23.354,120.976,3564,19,"nan2"],["奇萊主山",24.086,121.323,3560,20,"qi"],["馬利加南山",23.522,121.117,3546,21,"xg"],["南湖北山",24.384,121.437,3536,22,"nh"],["大雪山",24.331,121.121,3530,23,"xue"],["品田山",24.428,121.267,3524,24,"xue"],["玉山西峰",23.472,120.934,3518,25,"yu"],["頭鷹山",24.36,121.141,3510,26,"xue"],["三叉山",23.297,121.029,3496,27,"nan2"],["大霸尖山",24.458,121.258,3492,28,"xue"],["南湖大山南峰",24.348,121.435,3475,29,"nh"],["東巒大山",23.649,121.082,3468,30,"zd"],["無明山",24.255,121.385,3451,31,"nh"],["巴巴山",24.342,121.438,3449,32,"nh"],["馬西山",23.484,121.174,3443,33,"xg"],["合歡山北峰",24.182,121.282,3422,34,"he"],["合歡山東峰",24.136,121.281,3421,35,"he"],["小霸尖山",24.456,121.252,3418,36,"xue"],["合歡山主峰",24.143,121.271,3417,37,"he"],["南玉山",23.429,120.925,3383,38,"yu"],["畢祿山",24.214,121.347,3371,39,"qi"],["卓社大山",23.835,121.116,3369,40,"zd"],["奇萊南峰",24.061,121.28,3358,41,"qi"],["南雙頭山",23.346,121.011,3356,42,"nan2"],["能高山南峰",23.965,121.278,3349,43,"zd"],["志佳陽大山",24.36,121.248,3345,44,"xue"],["白姑大山",24.203,121.109,3342,45,"zd"],["八通關山",23.49,121.01,3335,46,"xg"],["新康山",23.317,121.128,3331,47,"xg"],["丹大山",23.6,121.213,3325,48,"zd"],["桃山",24.433,121.305,3325,49,"xue"],["佳陽山",24.307,121.188,3314,50,"xue"],["火石山",24.382,121.175,3310,51,"xue"],["池有山",24.431,121.288,3303,52,"xue"],["伊澤山",24.47,121.244,3297,53,"xue"],["卑南主山",23.051,120.874,3295,54,"da"],["干卓萬山",23.876,121.139,3284,55,"zd"],["太魯閣大山",24.079,121.421,3283,56,"qi"],["轆轆山",23.391,120.998,3279,57,"nan2"],["喀西帕南山",23.463,121.193,3276,58,"xg"],["內嶺爾山",23.579,121.196,3275,59,"zd"],["鈴鳴山",24.244,121.352,3272,60,"qi"],["郡大山",23.577,120.963,3265,61,"yu"],["能高山",23.992,121.26,3262,62,"zd"],["萬東山西峰",23.852,121.186,3258,63,"zd"],["劍山",24.295,121.17,3253,64,"xue"],["屏風山",24.149,121.343,3250,65,"qi"],["小關山",23.152,120.876,3249,66,"da"],["義西請馬至山",23.587,121.153,3245,67,"zd"],["牧山",23.863,121.16,3241,68,"zd"],["玉山前峰",23.476,120.918,3239,69,"yu"],["石門山",24.152,121.285,3237,70,"he"],["無雙山",23.591,121.057,3231,71,"zd"],["塔關山",23.252,120.941,3222,72,"da"],["馬比杉山",24.348,121.486,3211,73,"nh"],["達芬尖山",23.433,121.013,3208,74,"nan2"],["雪山東峰",24.389,121.272,3201,75,"xue"],["南華山",24.039,121.286,3184,76,"qi"],["關山嶺山",23.271,120.959,3176,77,"da"],["海諾南山",23.186,120.911,3174,78,"da"],["中雪山",24.336,121.078,3173,79,"xue"],["閂山",24.259,121.31,3168,80,"qi"],["甘薯峰",24.29,121.39,3158,81,"nh"],["合歡山西峰",24.178,121.245,3145,82,"he"],["審馬陣山",24.38,121.417,3141,83,"nh"],["喀拉業山",24.45,121.321,3133,84,"xue"],["庫哈諾辛山",23.263,120.9,3115,85,"da"],["加利山",24.459,121.216,3112,86,"xue"],["白石山",23.907,121.275,3110,87,"zd"],["磐石山",24.105,121.388,3106,88,"qi"],["帕托魯山",24.099,121.467,3101,89,"qi"],["北大武山",22.627,120.761,3092,90,"da"],["西巒大山",23.694,120.947,3081,91,"yu"],["塔芬山",23.406,121.027,3070,92,"nan2"],["立霧主山",24.125,121.446,3069,93,"qi"],["安東軍山",23.873,121.266,3068,94,"zd"],["光頭山",23.939,121.273,3060,95,"zd"],["羊頭山",24.209,121.38,3035,96,"qi"],["布拉克桑山",23.233,121.079,3026,97,"da"],["盆駒山",23.548,121.032,3022,98,"xg"],["六順山",23.725,121.24,2999,99,"zd"],["鹿山",23.451,120.989,2981,100,"yu"]],"x":[["大屯山",1093,25.179,121.522],["七星山",1118,25.171,121.553],["大武崙山",231,25.159,121.71],["槓子寮山",162,25.143,121.776],["觀音山",611,25.136,121.427],["基隆山",586,25.119,121.849],["大師岩",142,25.134,121.51],["紅淡山",208,25.119,121.752],["大崙頭山",475,25.109,121.585],["劍潭山",153,25.084,121.529],["五分山",758,25.071,121.781],["姜子寮山",728,25.053,121.73],["瑪陵尖",231,25.109,121.699],["汐止大尖山",461,25.051,121.668],["南港山",374,25.026,121.586],["土庫岳",388,25.023,121.636],["大棟山",405,24.996,121.384],["南勢角山",304,24.969,121.496],["二格山",678,24.967,121.62],["天上山",426,24.946,121.456],["鳶山",321,24.927,121.345],["獅仔頭山",857,24.905,121.491],["金面山",665,24.866,121.335],["虎頭山",252,25.017,121.331],["東眼山",1218,24.825,121.418],["溪洲山",576,24.824,121.277],["石門山(桃園)",550,24.81,121.229],["石牛山",670,24.794,121.253],["十八尖山",130,24.793,120.985],["飛鳳山",424,24.766,121.112],["李棟山",1913,24.693,121.304],["獅頭山",490,24.644,121.007],["五指山",1061,24.641,121.096],["鵝公髻山",1578,24.61,121.076],["向天湖山",1253,24.567,121.027],["仙山",964,24.543,120.953],["加里山",2220,24.511,121.012],["火炎山",601,24.377,120.731],["關刀山",888,24.375,120.811],["馬那邦山",1406,24.367,120.914],["鐵砧山",236,24.356,120.655],["稍來山",2305,24.237,120.972],["聚興山",500,24.22,120.743],["頭嵙山",858,24.179,120.8],["南觀音山",317,24.173,120.741],["三汀山",480,24.139,120.753],["暗影山",995,24.138,120.818],["大橫屏山",1205,24.075,120.829],["八仙山",2366,24.154,121.012],["阿罩霧山",249,24.061,120.714],["九份二山",1174,23.935,120.842],["橫山",443,23.889,120.632],["貓囒山",1016,23.881,120.908],["集集大山",1386,23.855,120.838],["松柏坑山",431,23.821,120.642],["後尖山",1004,23.814,120.898],["鳳凰山",1696,23.692,120.806],["水社大山",2058,23.842,120.968],["金柑樹山",2091,23.641,120.814],["石壁山",1749,23.604,120.725],["大尖山",1300,23.59,120.623],["梨子腳山",1176,23.567,120.608],["獨立山",840,23.537,120.608],["大塔山",2663,23.536,120.809],["大凍山(嘉義)",1976,23.498,120.72],["大湖尖山",1311,23.487,120.638],["文峰山",1256,23.495,120.634],["紅毛埤山",150,23.48,120.492],["大凍山(台南)",1237,23.311,120.523],["崁頭山",840,23.266,120.505],["三腳南山",1184,23.241,120.592],["尖凍山",1073,23.478,120.612],["西阿里關山",971,23.183,120.641],["桶頭山",604,23.405,120.58],["竹子尖山",1109,23.176,120.566],["藤枝山",1563,23.062,120.738],["廍亭山",1043,23.056,120.623],["刣牛湖山",798,23.048,120.523],["烏山",729,23.056,120.53],["鳴海山",1408,22.955,120.69],["旗尾山",306,22.897,120.497],["尾寮山",1426,22.857,120.676],["東藤枝山",1804,23.075,120.765],["大崗山",284,22.841,120.345],["大社觀音山",172,22.727,120.374],["笠頂山",657,22.65,120.644],["壽山",330,22.642,120.266],["棚集山",898,22.508,120.658],["女仍山",805,22.195,120.785],["里龍山",1059,22.164,120.733],["大山母山",325,21.968,120.779],["灣坑頭山",616,24.975,121.91],["三角崙山",1028,24.859,121.73],["鵲子山",679,24.85,121.767],["三星山",2352,24.509,121.564],["萬里得山",518,22.068,120.842],["卡拉寶山",2395,24.177,121.399],["祖輪山",1599,24.221,121.508],["太巴六九山",1061,22.808,121.031],["立霧山",1276,24.178,121.642],["初音山",904,23.971,121.531],["鯉魚山",600,23.919,121.521],["火燒山",274,22.653,121.483],["月眉山",613,23.825,121.552],["八里灣山",922,23.545,121.489],["萬人山",881,23.232,121.317],["都蘭山",1190,22.895,121.188],["龜山島山",398,24.842,121.953],["太麻里山",1340,22.643,120.952],["加奈美山",779,22.432,120.91],["巴塱衛山",326,22.323,120.878],["新城山",1440,24.132,121.604],["紅頭山",548,22.053,121.535],["雲台山",248,26.15,119.923],["太武山",252,24.462,118.418],["蛇頭山",20,23.554,119.549]]};
+var APP_VER="v22・2026/12/29";var DATA={"b":[["玉山",23.47,120.957,3952,1,"yu"],["雪山主峰",24.383,121.232,3886,2,"xue"],["玉山東峰",23.471,120.965,3869,3,"yu"],["玉山北峰",23.488,120.959,3858,4,"yu"],["玉山南峰",23.447,120.959,3844,5,"yu"],["秀姑巒山",23.497,121.057,3825,6,"xg"],["馬博拉斯山",23.52,121.067,3785,7,"xg"],["南湖大山",24.362,121.439,3742,8,"nh"],["東小南山",23.439,120.963,3711,9,"yu"],["中央尖山",24.31,121.416,3705,10,"nh"],["雪山北峰",24.415,121.24,3703,11,"xue"],["關山",23.228,120.912,3668,12,"da"],["大水窟山",23.474,121.038,3642,13,"xg"],["南湖大山東峰",24.366,121.451,3632,14,"nh"],["東郡大山",23.627,121.092,3619,15,"zd"],["奇萊北峰",24.118,121.335,3607,16,"qi"],["向陽山",23.284,120.992,3603,17,"nan2"],["大劍山",24.341,121.201,3594,18,"xue"],["雲峰",23.354,120.976,3564,19,"nan2"],["奇萊主山",24.086,121.323,3560,20,"qi"],["馬利加南山",23.522,121.117,3546,21,"xg"],["南湖北山",24.384,121.437,3536,22,"nh"],["大雪山",24.331,121.121,3530,23,"xue"],["品田山",24.428,121.267,3524,24,"xue"],["玉山西峰",23.472,120.934,3518,25,"yu"],["頭鷹山",24.36,121.141,3510,26,"xue"],["三叉山",23.297,121.029,3496,27,"nan2"],["大霸尖山",24.458,121.258,3492,28,"xue"],["南湖大山南峰",24.348,121.435,3475,29,"nh"],["東巒大山",23.649,121.082,3468,30,"zd"],["無明山",24.255,121.385,3451,31,"nh"],["巴巴山",24.342,121.438,3449,32,"nh"],["馬西山",23.484,121.174,3443,33,"xg"],["合歡山北峰",24.182,121.282,3422,34,"he"],["合歡山東峰",24.136,121.281,3421,35,"he"],["小霸尖山",24.456,121.252,3418,36,"xue"],["合歡山主峰",24.143,121.271,3417,37,"he"],["南玉山",23.429,120.925,3383,38,"yu"],["畢祿山",24.214,121.347,3371,39,"qi"],["卓社大山",23.835,121.116,3369,40,"zd"],["奇萊南峰",24.061,121.28,3358,41,"qi"],["南雙頭山",23.346,121.011,3356,42,"nan2"],["能高山南峰",23.965,121.278,3349,43,"zd"],["志佳陽大山",24.36,121.248,3345,44,"xue"],["白姑大山",24.203,121.109,3342,45,"zd"],["八通關山",23.49,121.01,3335,46,"xg"],["新康山",23.317,121.128,3331,47,"xg"],["丹大山",23.6,121.213,3325,48,"zd"],["桃山",24.433,121.305,3325,49,"xue"],["佳陽山",24.307,121.188,3314,50,"xue"],["火石山",24.382,121.175,3310,51,"xue"],["池有山",24.431,121.288,3303,52,"xue"],["伊澤山",24.47,121.244,3297,53,"xue"],["卑南主山",23.051,120.874,3295,54,"da"],["干卓萬山",23.876,121.139,3284,55,"zd"],["太魯閣大山",24.079,121.421,3283,56,"qi"],["轆轆山",23.391,120.998,3279,57,"nan2"],["喀西帕南山",23.463,121.193,3276,58,"xg"],["內嶺爾山",23.579,121.196,3275,59,"zd"],["鈴鳴山",24.244,121.352,3272,60,"qi"],["郡大山",23.577,120.963,3265,61,"yu"],["能高山",23.992,121.26,3262,62,"zd"],["萬東山西峰",23.852,121.186,3258,63,"zd"],["劍山",24.295,121.17,3253,64,"xue"],["屏風山",24.149,121.343,3250,65,"qi"],["小關山",23.152,120.876,3249,66,"da"],["義西請馬至山",23.587,121.153,3245,67,"zd"],["牧山",23.863,121.16,3241,68,"zd"],["玉山前峰",23.476,120.918,3239,69,"yu"],["石門山",24.152,121.285,3237,70,"he"],["無雙山",23.591,121.057,3231,71,"zd"],["塔關山",23.252,120.941,3222,72,"da"],["馬比杉山",24.348,121.486,3211,73,"nh"],["達芬尖山",23.433,121.013,3208,74,"nan2"],["雪山東峰",24.389,121.272,3201,75,"xue"],["南華山",24.039,121.286,3184,76,"qi"],["關山嶺山",23.271,120.959,3176,77,"da"],["海諾南山",23.186,120.911,3174,78,"da"],["中雪山",24.336,121.078,3173,79,"xue"],["閂山",24.259,121.31,3168,80,"qi"],["甘薯峰",24.29,121.39,3158,81,"nh"],["合歡山西峰",24.178,121.245,3145,82,"he"],["審馬陣山",24.38,121.417,3141,83,"nh"],["喀拉業山",24.45,121.321,3133,84,"xue"],["庫哈諾辛山",23.263,120.9,3115,85,"da"],["加利山",24.459,121.216,3112,86,"xue"],["白石山",23.907,121.275,3110,87,"zd"],["磐石山",24.105,121.388,3106,88,"qi"],["帕托魯山",24.099,121.467,3101,89,"qi"],["北大武山",22.627,120.761,3092,90,"da"],["西巒大山",23.694,120.947,3081,91,"yu"],["塔芬山",23.406,121.027,3070,92,"nan2"],["立霧主山",24.125,121.446,3069,93,"qi"],["安東軍山",23.873,121.266,3068,94,"zd"],["光頭山",23.939,121.273,3060,95,"zd"],["羊頭山",24.209,121.38,3035,96,"qi"],["布拉克桑山",23.233,121.079,3026,97,"da"],["盆駒山",23.548,121.032,3022,98,"xg"],["六順山",23.725,121.24,2999,99,"zd"],["鹿山",23.451,120.989,2981,100,"yu"]],"x":[["大屯山",1093,25.179,121.522],["七星山",1118,25.171,121.553],["大武崙山",231,25.159,121.71],["槓子寮山",162,25.143,121.776],["觀音山",611,25.136,121.427],["基隆山",586,25.119,121.849],["大師岩",142,25.134,121.51],["紅淡山",208,25.119,121.752],["大崙頭山",475,25.109,121.585],["劍潭山",153,25.084,121.529],["五分山",758,25.071,121.781],["姜子寮山",728,25.053,121.73],["瑪陵尖",231,25.109,121.699],["汐止大尖山",461,25.051,121.668],["南港山",374,25.026,121.586],["土庫岳",388,25.023,121.636],["大棟山",405,24.996,121.384],["南勢角山",304,24.969,121.496],["二格山",678,24.967,121.62],["天上山",426,24.946,121.456],["鳶山",321,24.927,121.345],["獅仔頭山",857,24.905,121.491],["金面山",665,24.866,121.335],["虎頭山",252,25.017,121.331],["東眼山",1218,24.825,121.418],["溪洲山",576,24.824,121.277],["石門山(桃園)",550,24.81,121.229],["石牛山",670,24.794,121.253],["十八尖山",130,24.793,120.985],["飛鳳山",424,24.766,121.112],["李棟山",1913,24.693,121.304],["獅頭山",490,24.644,121.007],["五指山",1061,24.641,121.096],["鵝公髻山",1578,24.61,121.076],["向天湖山",1253,24.567,121.027],["仙山",964,24.543,120.953],["加里山",2220,24.511,121.012],["火炎山",601,24.377,120.731],["關刀山",888,24.375,120.811],["馬那邦山",1406,24.367,120.914],["鐵砧山",236,24.356,120.655],["稍來山",2305,24.237,120.972],["聚興山",500,24.22,120.743],["頭嵙山",858,24.179,120.8],["南觀音山",317,24.173,120.741],["三汀山",480,24.139,120.753],["暗影山",995,24.138,120.818],["大橫屏山",1205,24.075,120.829],["八仙山",2366,24.154,121.012],["阿罩霧山",249,24.061,120.714],["九份二山",1174,23.935,120.842],["橫山",443,23.889,120.632],["貓囒山",1016,23.881,120.908],["集集大山",1386,23.855,120.838],["松柏坑山",431,23.821,120.642],["後尖山",1004,23.814,120.898],["鳳凰山",1696,23.692,120.806],["水社大山",2058,23.842,120.968],["金柑樹山",2091,23.641,120.814],["石壁山",1749,23.604,120.725],["大尖山",1300,23.59,120.623],["梨子腳山",1176,23.567,120.608],["獨立山",840,23.537,120.608],["大塔山",2663,23.536,120.809],["大凍山(嘉義)",1976,23.498,120.72],["大湖尖山",1311,23.487,120.638],["文峰山",1256,23.495,120.634],["紅毛埤山",150,23.48,120.492],["大凍山(台南)",1237,23.311,120.523],["崁頭山",840,23.266,120.505],["三腳南山",1184,23.241,120.592],["尖凍山",1073,23.478,120.612],["西阿里關山",971,23.183,120.641],["桶頭山",604,23.405,120.58],["竹子尖山",1109,23.176,120.566],["藤枝山",1563,23.062,120.738],["廍亭山",1043,23.056,120.623],["刣牛湖山",798,23.048,120.523],["烏山",729,23.056,120.53],["鳴海山",1408,22.955,120.69],["旗尾山",306,22.897,120.497],["尾寮山",1426,22.857,120.676],["東藤枝山",1804,23.075,120.765],["大崗山",284,22.841,120.345],["大社觀音山",172,22.727,120.374],["笠頂山",657,22.65,120.644],["壽山",330,22.642,120.266],["棚集山",898,22.508,120.658],["女仍山",805,22.195,120.785],["里龍山",1059,22.164,120.733],["大山母山",325,21.968,120.779],["灣坑頭山",616,24.975,121.91],["三角崙山",1028,24.859,121.73],["鵲子山",679,24.85,121.767],["三星山",2352,24.509,121.564],["萬里得山",518,22.068,120.842],["卡拉寶山",2395,24.177,121.399],["祖輪山",1599,24.221,121.508],["太巴六九山",1061,22.808,121.031],["立霧山",1276,24.178,121.642],["初音山",904,23.971,121.531],["鯉魚山",600,23.919,121.521],["火燒山",274,22.653,121.483],["月眉山",613,23.825,121.552],["八里灣山",922,23.545,121.489],["萬人山",881,23.232,121.317],["都蘭山",1190,22.895,121.188],["龜山島山",398,24.842,121.953],["太麻里山",1340,22.643,120.952],["加奈美山",779,22.432,120.91],["巴塱衛山",326,22.323,120.878],["新城山",1440,24.132,121.604],["紅頭山",548,22.053,121.535],["雲台山",248,26.15,119.923],["太武山",252,24.462,118.418],["蛇頭山",20,23.554,119.549]]};
 // ===== 印章系統 =====
 var GROUPS={
  xue:{s:'雪山',n:'雪山群峰',p:'雪霸國家公園',c:'#B23A2E',f:'hex'},
@@ -599,7 +593,7 @@ function avatarSVG(a,sz){
  return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 100 100" role="img" aria-label="印章字頭像 '+esc(ch)+'"><rect width="100" height="100" fill="#FBF7EF"/><g transform="translate(7 7)" filter="url(#ink2)">'+frame(a.f||'chop',a.c||'#B23A2E')+'<text x="43" y="'+(ch.length>1?54:58)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="'+(a.c||'#B23A2E')+'" font-family="Noto Serif TC,serif">'+esc(ch)+'</text></g></svg>';
 }
 
-// ===== 地圖引擎：紙本地形 + 迷霧 + 步道 =====
+// ===== 地圖引擎：實景航照 + 迷霧 + 步道 =====
 var DB=(window.__DATA_BASE||''); // 資料資料夾位置（測試版放在子資料夾時指向上一層）
 var DEM_BASE=(window.__DEM_BASE||'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/');
 var OVERPASS=(window.__OVERPASS||'https://overpass-api.de/api/interpreter');
@@ -806,24 +800,7 @@ function styleReal(E,NW,NH,mpp,z,plainSea){
  }
  cx0.putImageData(out,0,0);return c0;
 }
-function styleE(E,NW,NH,mpp,z,plainSea){
- if(MAP.style==='real')return styleReal(E,NW,NH,mpp,z,plainSea);
- var ex=z<8?3.2:z<10?2.2:z<12?1.6:1.25,iv=contourIv(z),dark=MAP.dark,P=dark?PAL_D:PAL_L,c0=document.createElement('canvas');c0.width=NW;c0.height=NH;var cx0=c0.getContext('2d'),out=cx0.createImageData(NW,NH),o=out.data;
- var Lx=-.5,Ly=-.5,Lz=.707,sea=dark?[30,42,42]:[214,223,218],seaLn=dark?[44,60,60]:[189,203,197],ink=dark?[205,190,165]:[58,51,43],sep=dark?[170,140,100]:[128,92,56];
- for(var y=0;y<NH;y++)for(var x=0;x<NW;x++){
-  var i=y*NW+x,e=E[i],k=i*4,xl=x>0?i-1:i,xr=x<NW-1?i+1:i,yu=y>0?i-NW:i,yd=y<NH-1?i+NW:i;
-  if(e<=0){var land=E[xl]>0||E[xr]>0||E[yu]>0||E[yd]>0;
-   var c=land?ink:(!plainSea&&((y+((x>>3)&1)*3)%7===0)&&((x+y*3)%22<11)?seaLn:sea);o[k]=c[0];o[k+1]=c[1];o[k+2]=c[2];o[k+3]=255;continue}
-  var dzdx=(E[xr]-E[xl])/((xr-xl)||1)/mpp*ex,dzdy=(E[yd]-E[yu])/((yd-yu)||1)/mpp*ex,nl=Math.sqrt(dzdx*dzdx+dzdy*dzdy+1);
-  var sh=(-dzdx*Lx-dzdy*Ly+Lz)/nl;sh=Math.max(0,Math.min(1,sh));
-  var c=pal(e,P),m=dark?(.55+.75*sh):(.66+.48*sh);
-  var r=c[0]*m,g=c[1]*m,b=c[2]*m;
-  var a0=Math.floor(e/iv),ar=Math.floor(E[xr]/iv),ad=Math.floor(E[yd]/iv);
-  if(a0!==ar||a0!==ad){var mj=Math.floor(e/(iv*5))!==Math.floor(Math.max(E[xr],E[yd])/(iv*5))||Math.floor(e/(iv*5))!==Math.floor(Math.min(E[xr],E[yd])/(iv*5));var al=mj?.72:.38;r=r*(1-al)+sep[0]*al;g=g*(1-al)+sep[1]*al;b=b*(1-al)+sep[2]*al}
-  o[k]=r;o[k+1]=g;o[k+2]=b;o[k+3]=255;
- }
- cx0.putImageData(out,0,0);return c0;
-}
+function styleE(E,NW,NH,mpp,z,plainSea){return styleReal(E,NW,NH,mpp,z,plainSea)}
 
 // ---------- draw ----------
 function visibleWorldBox(){
@@ -872,35 +849,13 @@ function unlockShade(W,PW,PH){ulBuild();var dpr=MAP.dpr,L=ulLit();if(ulC.width!=
 }
 var fogPat=null;
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
-function setMapStyle(s){if(MAP.style===s)return;MAP.style=s;document.body.classList.toggle('real',s==='real');TC.clear();BASE.c=null;fogPat=null;refreshMarkers();req()}
-function makeFogPat(){
- if(MAP.style==='real'){var S=256,c=document.createElement('canvas');c.width=c.height=S;var x=c.getContext('2d'),rnd=mulberry(7);
-  x.fillStyle=MAP.dark?'rgba(14,20,28,.3)':'rgba(236,240,244,.22)';x.fillRect(0,0,S,S);
-  for(var i=0;i<46;i++){var px=rnd()*S,py=rnd()*S,rr=18+rnd()*48,al=(MAP.dark?.04:.07)+rnd()*.09;
-   for(var ox=-S;ox<=S;ox+=S)for(var oy=-S;oy<=S;oy+=S){var g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,rr);g.addColorStop(0,MAP.dark?'rgba(40,50,64,'+al+')':'rgba(255,255,255,'+al+')');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(px+ox-rr,py+oy-rr,rr*2,rr*2)}}
-  fogPat=ctxO.createPattern(c,'repeat');return}
- var c=document.createElement('canvas');c.width=c.height=12;var x=c.getContext('2d');
- x.fillStyle=MAP.dark?'rgba(29,26,22,.62)':'rgba(246,240,227,.6)';x.fillRect(0,0,12,12);
- x.strokeStyle=MAP.dark?'rgba(190,175,150,.22)':'rgba(140,124,98,.34)';x.lineWidth=.8;x.beginPath();x.moveTo(0,12);x.lineTo(12,0);x.moveTo(-6,6);x.lineTo(6,-6);x.moveTo(6,18);x.lineTo(18,6);x.stroke();
- fogPat=ctxO.createPattern(c,'repeat');
-}
+function setMapStyle(s){s='real';if(MAP.style===s)return;MAP.style=s;document.body.classList.toggle('real',s==='real');TC.clear();BASE.c=null;fogPat=null;refreshMarkers();req()}
 var fogC=document.createElement('canvas'),fogX=fogC.getContext('2d');
 function drawOverlay(){
  var dpr=MAP.dpr,PW=MAP.PW,PH=MAP.PH,W=worldPx();
  ctxO.setTransform(1,0,0,1,0,0);ctxO.clearRect(0,0,cvO.width,cvO.height);ctxO.setTransform(dpr,0,0,dpr,0,0);
  var rad=Math.max(3.5,200/mPerPx(23.7));
- if(MAP.fog&&MAP.style!=='real'){
-  if(fogC.width!==cvO.width||fogC.height!==cvO.height){fogC.width=cvO.width;fogC.height=cvO.height}
-  if(!fogPat)makeFogPat();
-  fogX.setTransform(1,0,0,1,0,0);fogX.clearRect(0,0,fogC.width,fogC.height);fogX.setTransform(dpr,0,0,dpr,0,0);
-  fogX.globalCompositeOperation='source-over';fogX.fillStyle=fogPat;fogX.fillRect(0,0,PW,PH);
-  fogX.globalCompositeOperation='destination-out';fogX.lineCap='round';fogX.lineJoin='round';
-  var tr=explorePaths();
-  for(var pass=0;pass<2;pass++){fogX.lineWidth=rad*2*(pass?1:1.5);fogX.strokeStyle=pass?'rgba(0,0,0,1)':'rgba(0,0,0,.45)';fogX.fillStyle=fogX.strokeStyle;
-   for(var i=0;i<tr.length;i++){var p=tr[i];if(p.length<4){if(p.length===2){var q=worldToPlane(p[0],p[1]);fogX.beginPath();fogX.arc(q[0]+PW/2,q[1]+PH/2,rad*(pass?1:1.5),0,7);fogX.fill()}continue}
-    fogX.beginPath();pathTo(fogX,p,PW,PH);fogX.stroke()}}
-  ctxO.setTransform(1,0,0,1,0,0);ctxO.drawImage(fogC,0,0);ctxO.setTransform(dpr,0,0,dpr,0,0);
- }
+
  // OSM trails
  if(MAP.trails&&MAP.z>=10.8){
   ctxO.strokeStyle=MAP.style==='real'?(MAP.dark?'rgba(255,214,120,.92)':'rgba(255,226,120,.95)'):(MAP.dark?'rgba(226,196,150,.9)':'rgba(92,64,38,.88)');ctxO.lineWidth=MAP.z>=14?2.2:MAP.z>=12.5?1.7:1.2;ctxO.setLineDash(MAP.z>=12?[5,3.5]:[3,3]);ctxO.lineCap='butt';
@@ -1088,7 +1043,7 @@ function osmPost(q,i){i=i||0;var url=OVERPASS_ALT[i];
 }
 // 線上補抓的步道也只留真正的登山步道：街巷、沒名字又沒有登山分級的小路不畫
 var TR_STREET=/(巷|弄|街|路|大道|車道|道路|停車場|通道|走廊|人行道|騎樓|廣場|校園)$/,TR_TRAIL=/步道|古道|山徑|登山|稜線|縱走|林道|健行|親山|小徑|路線|支線/;
-function trailKeep(t){var n=t['name:zh']||t.name||'',sac=t.sac_scale||'';if((t.access==='private'||t.access==='no')&&t.foot!=='yes'&&t.foot!=='designated')return false;if(n)return !(TR_STREET.test(n)&&!TR_TRAIL.test(n));return sac!==''&&sac!=='strolling'}
+function trailKeep(t){var n=t['name:zh']||t.name||'',sac=t.sac_scale||'';if((t.access==='private'||t.access==='no')&&t.foot!=='yes'&&t.foot!=='designated')return false;if(n)return !(TR_STREET.test(n)&&!TR_TRAIL.test(n));return false}
 function osmFetch(cells){
  var n=4096,X0=Infinity,Y0=Infinity,X1=-1,Y1=-1;cells.forEach(function(c){X0=Math.min(X0,c[0]);Y0=Math.min(Y0,c[1]);X1=Math.max(X1,c[0]);Y1=Math.max(Y1,c[1])});
  var bb=y2lat((Y1+1)/n).toFixed(5)+','+x2lon(X0/n).toFixed(5)+','+y2lat(Y0/n).toFixed(5)+','+x2lon((X1+1)/n).toFixed(5);
@@ -1138,10 +1093,7 @@ function drawBase(W,PW,PH){
  if(TC._ok||MAP.style==='real')return;ctxB.save();ctxB.strokeStyle=MAP.dark?'rgba(205,190,165,.75)':'rgba(58,51,43,.7)';ctxB.lineWidth=MAP.z<9?1.1:1.6;ctxB.lineJoin='round';ctxB.beginPath();
  COAST.forEach(function(c,i){var px=(lon2x(c[1])-MAP.cx)*W+PW/2,py=(lat2y(c[0])-MAP.cy)*W+PH/2;i?ctxB.lineTo(px,py):ctxB.moveTo(px,py)});ctxB.closePath();ctxB.stroke();ctxB.restore();
 }
-function stylePreview(st){
- if(!BASE.E)buildBase();var s0=MAP.style;MAP.style=st;var c=styleE(BASE.E,BASE.NW,BASE.NH,BASE.mpp*.55,9,true);MAP.style=s0;
- var o=document.createElement('canvas');o.width=240;o.height=150;var x=o.getContext('2d'),sx=BASE.NW*.36,sy=BASE.NH*.30,sw=BASE.NW*.42;x.imageSmoothingQuality='high';x.drawImage(c,sx,sy,sw,sw*150/240,0,0,240,150);return o.toDataURL('image/jpeg',.86);
-}
+
 
 // ===== 島嶼山行：路線資料（第一批 10 條百岳路線） =====
 // 文字為依公開資訊自行整理改寫；k = 距起點公里數、e = 海拔（公尺）、m = 由上一點到此點的官方建議時間（分鐘，上坡方向）
@@ -1760,7 +1712,8 @@ function openOsmPeak(p){
 var SAC={hiking:'一般步道',mountain_hiking:'登山步道',demanding_mountain_hiking:'困難登山路線',alpine_hiking:'高山路線',demanding_alpine_hiking:'困難高山路線',difficult_alpine_hiking:'極困難高山路線'};
 function openTrail(l){
  SEL.trail=l;SEL.peak=null;refreshMarkers();haptic(6);var L=trailLen(l);
- openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700;color:#6B4F32">步道・OpenStreetMap</div><h2 class="sf" style="margin:2px 0 0;font-size:26px;font-weight:900">'+(l.n?esc(l.n):'未命名步道')+'</h2><div style="font-size:13.5px;margin-top:4px">這一段約 '+(L>=1000?(L/1000).toFixed(2)+' km':Math.round(L)+' m')+(l.sac?'<span class="lb" style="font-size:13.5px">・'+(SAC[l.sac]||l.sac)+'</span>':'')+'</div></div><div class="lb" style="margin-top:12px;line-height:1.6">步道線條由 OpenStreetMap 志工繪製，可能不完整或與現況不同，請搭配官方資訊與離線軌跡使用。</div>','trail');
+ var nr=null;if(!l.n){var mi=Math.floor(l.p.length/4)*2,mla=y2lat(l.p[mi+1]),mlo=x2lon(l.p[mi]),bd=2500;ROUTES.forEach(function(r){r.wp.forEach(function(w){var d=hav(mla,mlo,w.lat,w.lon);if(d<bd){bd=d;nr=r}})})}
+ openSheet('<div style="padding-right:30px"><div class="lb" style="font-weight:700;color:#6B4F32">步道・OpenStreetMap</div><h2 class="sf" style="margin:2px 0 0;font-size:26px;font-weight:900">'+(l.n?esc(l.n):nr?esc(nr.name)+'路線路段':'登山路線路段')+'</h2>'+(nr?'<button class="btn s tap" data-route="'+nr.id+'" style="margin-top:12px">'+ic(RI.route,17,2)+'看「'+esc(nr.x?(nr.tt||nr.sub):nr.name)+'」路線</button>':'')+'<div style="font-size:13.5px;margin-top:4px">這一段約 '+(L>=1000?(L/1000).toFixed(2)+' km':Math.round(L)+' m')+(l.sac?'<span class="lb" style="font-size:13.5px">・'+(SAC[l.sac]||l.sac)+'</span>':'')+'</div></div><div class="lb" style="margin-top:12px;line-height:1.6">步道線條由 OpenStreetMap 志工繪製，可能不完整或與現況不同，請搭配官方資訊與離線軌跡使用。</div>','trail');
  req();
 }
 function openGroup(g){
@@ -1772,13 +1725,12 @@ function openGroup(g){
 }
 function openLayers(){
  var z=Math.floor(MAP.z),cnt=offlineCount();
- openSheet('<h2 class="sf" style="margin:0 0 12px;font-size:21px;font-weight:900">圖層與離線</h2>'
-  +'<div class="sec" style="margin-top:0">地圖風格</div><div class="stys">'+[['real','實景','真實航照與地形'],['paper','紙本地圖','手繪等高線與印章']].map(function(s){return '<button class="sty tap'+((MAP.style||'real')===s[0]?' on':'')+'" data-style="'+s[0]+'" aria-pressed="'+((MAP.style||'real')===s[0])+'"><img src="'+stylePreviewC(s[0])+'" alt=""><b>'+s[1]+'</b><span class="lb">'+s[2]+'</span></button>'}).join('')+'</div>'
-  +'<div class="cd" style="overflow:hidden;margin-top:14px">'
-  +'<button class="row tap" data-tog="fog" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15.5px">迷霧</div><div class="lb">'+(MAP.style==='real'?'沒去過的地方低彩度，登頂的山群與走過的路恢復色彩':'還沒走過的地方以鉛筆線覆蓋')+'</div></div><span class="sw'+(MAP.fog?' on':'')+'"></span></button>'
+ openSheet('<h2 class="sf" style="margin:0 0 12px;font-size:21px;font-weight:900">地圖設定</h2>'
+  +'<div class="cd" style="overflow:hidden">'
+  +'<button class="row tap" data-tog="fog" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15.5px">迷霧</div><div class="lb">沒去過的地方低彩度，登頂的山群與走過的路恢復色彩</div></div><span class="sw'+(MAP.fog?' on':'')+'"></span></button>'
   +'<button class="row tap" data-tog="trails" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15.5px">登山步道</div><div class="lb">'+(LOCAL.idx?'內建全台步道，放大地圖就會出現':'放大地圖時從 OpenStreetMap 載入')+'</div></div><span class="sw'+(MAP.trails?' on':'')+'"></span></button>'
   +'<button class="row tap" data-tog="tilt" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:15.5px">3D 傾斜視角</div><div class="lb">從山的側面看地形</div></div><span class="sw'+(MAP.tilt?' on':'')+'"></span></button></div>'
-  +'<div class="sec">離線地圖</div><div class="cd" style="padding:14px 16px"><div style="font-size:15.5px;line-height:1.6">下載畫面範圍的'+(MAP.style==='real'?'航照、':'')+'地形與步道，沒訊號也能看。</div><div class="lb" style="margin-top:4px">約 '+cnt.n+' 張圖磚、'+cnt.mb+' MB・縮放 '+cnt.z0+'–'+cnt.z1+'</div><button class="btn p tap" id="dlarea" style="width:100%;margin-top:12px"'+(cnt.n>2500?' disabled':'')+'>'+ic(I.dl,19,2.2)+(cnt.n>2500?'範圍太大，請先放大地圖':'下載這個範圍')+'</button></div>'
+  +'<div class="sec">離線地圖</div><div class="cd" style="padding:14px 16px"><div style="font-size:15.5px;line-height:1.6">下載畫面範圍的航照、地形與步道，沒訊號也能看。</div><div class="lb" style="margin-top:4px">約 '+cnt.n+' 張圖磚、'+cnt.mb+' MB・縮放 '+cnt.z0+'–'+cnt.z1+'</div><button class="btn p tap" id="dlarea" style="width:100%;margin-top:12px"'+(cnt.n>2500?' disabled':'')+'>'+ic(I.dl,19,2.2)+(cnt.n>2500?'範圍太大，請先放大地圖':'下載這個範圍')+'</button></div>'
   +(function(){var s=trailsAllState();if(!s)return '';return '<div class="sec">內建步道</div><div class="cd" style="padding:14px 16px"><div style="font-size:15.5px;line-height:1.6">全台登山步道與山頭，共 '+s.n+' 區、約 '+s.mb.toFixed(1)+' MB。</div><div class="lb" style="margin-top:4px">資料日期 '+esc(s.v)+'・每月自動更新</div><button class="btn '+(s.got?'s':'p')+' tap" id="dlall" style="width:100%;margin-top:12px">'+(s.got?'已存到手機・重新下載':ic(I.dl,19,2.2)+'全部存到手機')+'</button></div>'})()
   +'<div class="lb" style="margin-top:12px;line-height:1.6">航照：內政部國土測繪中心。地形資料：Mapzen Terrain Tiles（AWS 開放資料）。步道與其他山頭：© OpenStreetMap 貢獻者（ODbL）。百岳與小百岳座標整理自 baiyue.5164.at。</div>','layers');
 }
@@ -1811,7 +1763,6 @@ function downloadArea(){
  for(var k=0;k<6;k++)next();
 }
 function chunk(a,n){var r=[];for(var i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r}
-var PREV={};function stylePreviewC(s){var k=s+(MAP.dark?'d':'l');return PREV[k]||(PREV[k]=stylePreview(s))}
 function trailsAllState(){if(!LOCAL.idx)return null;var ks=Object.keys(LOCAL.idx.cells);return {n:ks.length,mb:Math.max(.1,LOCAL.idx.kb/1024),v:LOCAL.idx.v,got:loadKV('trailsAll')===LOCAL.idx.v}}
 function downloadAllTrails(){
  var ks=Object.keys(LOCAL.idx.cells),done=0,fail=0,stop=false;
@@ -2071,8 +2022,7 @@ document.addEventListener('click',function(e){
  if(d.want){if(WANT[d.want])delete WANT[d.want];else{WANT[d.want]=Date.now();toast('已加入想去清單')}saveKV('want',WANT);haptic(8);openPeak(d.want,false);renderChips();return}
  if(d.trails){var p=PEAK_BY[d.trails];closeSheet();MAP.trails=true;flyTo(p.la,p.lo,13.4,function(){osmMaybeLoad()});toast('載入附近的登山步道…',1800);return}
  if(d.copy){(navigator.clipboard?navigator.clipboard.writeText(d.copy):Promise.reject()).then(function(){toast('已複製座標 '+d.copy)},function(){toast(d.copy)});return}
- if(d.style){setMapStyle(d.style);saveKV('layers',{fog:MAP.fog,trails:MAP.trails,style:d.style});document.querySelectorAll('.sty').forEach(function(b){var on=b.dataset.style===d.style;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});var fl=document.querySelector('[data-tog=fog] .lb');if(fl)fl.textContent='還沒走過的地方'+(d.style==='real'?'以雲霧遮蓋':'以鉛筆線覆蓋');toast(d.style==='real'?'已切換為擬真地形':'已切換為紙本地圖',1400);return}
- if(d.tog){if(d.tog==='fog')MAP.fog=!MAP.fog;if(d.tog==='trails'){MAP.trails=!MAP.trails;if(MAP.trails)osmMaybeLoad()}if(d.tog==='tilt')setTilt(!MAP.tilt);saveKV('layers',{fog:MAP.fog,trails:MAP.trails,style:MAP.style||'paper'});t.querySelector('.sw').classList.toggle('on');req();zoomHint();return}
+ if(d.tog){if(d.tog==='fog')MAP.fog=!MAP.fog;if(d.tog==='trails'){MAP.trails=!MAP.trails;if(MAP.trails)osmMaybeLoad()}if(d.tog==='tilt')setTilt(!MAP.tilt);saveKV('layers',{fog:MAP.fog,trails:MAP.trails});t.querySelector('.sw').classList.toggle('on');req();zoomHint();return}
  if(d.lk){LS.kind=d.lk;LS.grp='all';if(d.lk==='x'&&LS.sort==='r')LS.sort='r';saveKV('ls',LS);renderList();return}
  if(d.lg){LS.grp=d.lg;saveKV('ls',LS);renderList();return}
  if(d.ls){LS.st=d.ls;saveKV('ls',LS);renderList();return}
@@ -2137,7 +2087,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#moda
 
 // ===== 啟動 =====
 (function init(){
- var ly=loadKV('layers',null);if(ly){MAP.fog=ly.fog!==false;MAP.trails=ly.trails!==false}setMapStyle(ly&&ly.style==='paper'?'paper':'real');
+ var ly=loadKV('layers',null);if(ly){MAP.fog=ly.fog!==false;MAP.trails=ly.trails!==false}setMapStyle('real');
  MAP.filter='all';
  ['#mapv','#stage','#app'].forEach(function(s){var e=$(s);e.addEventListener('scroll',function(){if(e.scrollTop||e.scrollLeft){e.scrollTop=0;e.scrollLeft=0}})});
  mapInit();renderChips();updateScale();zoomHint();setTimeout(function(){var sp=$('#splash');if(sp){sp.classList.add('off');setTimeout(function(){sp.remove()},600)}},350);setTimeout(renderNext,1200);$('#nextgo').onclick=function(){if(NEXTP)openPeak(NEXTP.p.n)};$('#nextx').onclick=function(){saveKV('nextx',today());renderNext();toast('今天不再顯示推薦',1400)};
