@@ -99,7 +99,7 @@ var SIM_TR_VS='attribute vec3 aB;attribute vec4 aC;attribute vec3 aK;uniform mat
  +'void main(){vec3 b=vec3(aB.x,aB.y*uEx,aB.z);vec3 tc=uCam-b;vec3 fw=normalize(vec3(tc.x,0.,tc.z));vec3 rt=vec3(fw.z,0.,-fw.x);float w=aC.z*(aC.w<0.?.40:.24);'
  +'vec3 p=b+rt*aC.x*w+vec3(0.,aC.y*aC.z,0.);vQ=aC.xy;vK=aK;vW=p;vB=aB.xz;vS=aC.w;vRt=rt;vFw=fw;gl_Position=uM*vec4(p,1.);}';
 var SIM_TR_FS='precision highp float;varying vec2 vQ;varying vec3 vK;varying vec3 vW;varying vec2 vB;varying float vS;varying vec3 vRt;varying vec3 vFw;uniform vec3 uCam,uAmb,uLd,uHd;uniform float uEx,uDay,uFog,uShOn,uHead,uAT;uniform vec4 uShR;uniform sampler2D uSh;'+SIM_COM+SIM_AF
- +'void main(){float x=vQ.x,y=vQ.y,sd=abs(vS),al,nx,tr=0.;'
+ +'uniform vec3 uCe,uMe;uniform float uClr;float clrK(vec3 p){vec3 ab=uMe-uCe;float t=clamp(dot(p-uCe,ab)/max(dot(ab,ab),1e-3),0.,1.);float d=length(p-uCe-ab*t);return smoothstep(1.6,4.2,d);}void main(){if(uClr>0.){float ck=clrK(vW);if(ck<.999&&fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)>ck)discard;}float x=vQ.x,y=vQ.y,sd=abs(vS),al,nx,tr=0.;'
  +'if(vS>0.){float yy=(y-.07)/.93;if(y<.07){al=smoothstep(.075,.045,abs(x));tr=1.;nx=x/.075;}else{float ti=5.+floor(sd*4.),ph=fract(yy*ti+sd*5.);float bump=.70+.30*smoothstep(0.,.8,ph)*(1.-smoothstep(.8,1.,ph));'
  +'float w=pow(max(1.-yy,0.),1.05)*bump*.96+.015;w*=.86+.28*n2(vec2(yy*20.,sd*53.));al=smoothstep(0.,.07,w-abs(x));nx=clamp(x/max(w,.05),-1.,1.);}}'
  +'else{vec2 q=vec2(x,y);float d=min(length((q-vec2(0.,.64))/vec2(.94,.36)),min(length((q-vec2(-.38,.50))/vec2(.56,.28)),length((q-vec2(.38,.52))/vec2(.56,.28))));float r=1.-.16*n2(q*8.+sd*17.);'
@@ -405,12 +405,14 @@ function simAnim(S,dt){var c=S.cs,g=S.tg,v=S.vel,C=SIMCAM[S.view],moving=false;
  if(!S.drag){if(Math.abs(v.yaw)>1e-4||Math.abs(v.el)>1e-4){g.yaw+=v.yaw*dt;g.el+=v.el*dt;var k=Math.exp(-dt*5);v.yaw*=k;v.el*=k;moving=true}else{v.yaw=0;v.el=0}}
  g.el=Math.max(C.lo,Math.min(C.hi,g.el));g.zoom=Math.max(C.z0,Math.min(C.z1,g.zoom));
  var f=1-Math.exp(-dt*16);['yaw','el','zoom'].forEach(function(k2){var d=g[k2]-c[k2];if(Math.abs(d)>(k2==='zoom'?1e-3:2e-4)){c[k2]+=d*f;moving=true}else c[k2]=g[k2]});
- var th=simHeading(S,S.s);if(S.hd==null)S.hd=th;var dh=Math.atan2(Math.sin(th-S.hd),Math.cos(th-S.hd));if(Math.abs(dh)>2e-3){S.hd+=dh*(1-Math.exp(-dt*(S.play?2.2:9)));moving=true}else S.hd=th;
+ var th=simHeading(S,S.s);if(S.hd==null)S.hd=th;var dh=Math.atan2(Math.sin(th-S.hd),Math.cos(th-S.hd));if(Math.abs(dh)>2e-3){S.hd+=dh*(1-Math.exp(-dt*(S.play?(S.mode==='cine'?.7:2.2):9)));moving=true}else S.hd=th;
  return moving}
 // 統一的繪製迴圈：播放、手勢或動畫還在進行就繼續
 function simKick(){var S=SIM;if(!S||!S.g||S.loop)return;S.loop=true;S.last=0;
- function step(ts){var S2=SIM;if(!S2||S2!==S){return}var dt=S.last?Math.min(.1,(ts-S.last)/1000):1/60;S.last=ts;
-  if(S.play&&!simOrbitTick(S,ts)){var t2=simT(S.s)+dt*S.spd,ns=simSofT(t2);if(ns<=S.s+.01)ns=S.s+dt*S.spd*40;S.s=Math.min(S.path.len,ns)}
+ function step(ts){var S2=SIM;if(!S2||S2!==S){return}var dt=S.last?Math.min(.25,(ts-S.last)/1000):1/60;S.last=ts;
+  var hold=simOrbitTick(S,ts);
+  if(S.play&&!hold&&S.mode==='cine'){S.s=Math.min(S.path.len,S.s+dt*S.spd*S.path.len/Math.max(1,simT(S.path.len)))}
+  else if(S.play&&!hold){var t2=simT(S.s)+dt*S.spd,ns=simSofT(t2);if(ns<=S.s+.01)ns=S.s+dt*S.spd*40;S.s=Math.min(S.path.len,ns)}
   var mv=simAnim(S,dt);simFrame();
   // 畫質自動：連續很卡就降一級（省電模式不動）
   if(S.last&&S.q!=='lo'&&(S.play||S.drag)){var fr=(ts-(S.pts||ts));S.pts=ts;if(fr>0&&fr<1000){S.slow=(S.slow||0)*.95+(fr>48?1:0)*.05*20;if(S.slow>12){S.q=S.q==='hi'?'mid':'lo';if(loadKV('simsave',false)!==true)saveKV('simautoq',S.q);S.slow=0;S.tr&&(S.tr.sid=null)}}}else S.pts=ts;
@@ -477,7 +479,7 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
   gl.uniformMatrix4fv(pq.u.uM,false,M);gl.uniform1f(pq.u.uEx,C.ex);gl.uniform3fv(pq.u.uCam,C.eye);simAtmU(gl,pq.u,A);gl.uniform3fv(pq.u.uAmb,amb);gl.uniform3fv(pq.u.uLd,ld);gl.uniform1f(pq.u.uDay,L.day);gl.uniform1f(pq.u.uFog,C.fog);
   var useI=inn&&inn.shTex&&inn.shKey===S.shKey;gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,S.shOn?(useI?inn.shTex:S.shTex||S.white):S.white);gl.uniform1i(pq.u.uSh,2);gl.uniform1f(pq.u.uShOn,S.shOn&&(useI||S.shTex)?1:0);gl.uniform4fv(pq.u.uShR,useI?inn.shR:(S.shR||[0,0,1,1]));gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER,S.tr.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,S.tr.ib);gl.enableVertexAttribArray(t1);gl.enableVertexAttribArray(t2);gl.enableVertexAttribArray(t3);
-  gl.uniform3fv(pq.u.uHd,hd);gl.uniform1f(pq.u.uHead,head);gl.vertexAttribPointer(t1,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(t2,4,gl.FLOAT,false,40,12);gl.vertexAttribPointer(t3,3,gl.FLOAT,false,40,28);gl.uniform1f(pq.u.uAT,PP?.5:.06);if(!PP)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.drawElements(gl.TRIANGLES,S.tr.n,gl.UNSIGNED_SHORT,0);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+  gl.uniform3fv(pq.u.uHd,hd);gl.uniform1f(pq.u.uHead,head);simClrU(gl,pq.u,S,C);gl.vertexAttribPointer(t1,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(t2,4,gl.FLOAT,false,40,12);gl.vertexAttribPointer(t3,3,gl.FLOAT,false,40,28);gl.uniform1f(pq.u.uAT,PP?.5:.06);if(!PP)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.drawElements(gl.TRIANGLES,S.tr.n,gl.UNSIGNED_SHORT,0);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   gl.disableVertexAttribArray(t1);gl.disableVertexAttribArray(t2);gl.disableVertexAttribArray(t3)}
  // 雲海
  if(S.fxCloud&&S.cloudOk){var pc=S.pC;gl.useProgram(pc.p);var c1=gl.getAttribLocation(pc.p,'aQ');gl.bindBuffer(gl.ARRAY_BUFFER,S.cqb);gl.enableVertexAttribArray(c1);gl.vertexAttribPointer(c1,2,gl.FLOAT,false,0,0);
@@ -593,7 +595,7 @@ function simMenuHTML(){var S=SIM,sv=loadKV('simsave',false)===true,pk=S.A&&S.A.s
   +sw('smsave',sv,'省電','關掉光暈與立體樹木')+'</div>'}
 function simPlayIc(on){return on?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'}
 function simSetPlay(on){var S=SIM;if(!S||!S.g)return;if(on&&S.s>=S.path.len-1){S.s=0;S.passed={}}S.play=on;$('#smplay').innerHTML=simPlayIc(on);$('#smplay').setAttribute('aria-label',on?'暫停':'播放');if(on)simKick()}
-function simSeek(s){var S=SIM;if(!S||!S.g)return;var old=S.s;S.s=Math.max(0,Math.min(S.path.len,s));if(S.s<old-5){S.passed={}}else{S.A.forEach(function(a,i){if(a.s<=S.s)S.passed['a'+i]=1});S.days.forEach(function(B,j){if(B.s<=S.s)S.passed['d'+j]=1})}if(Math.abs(S.s-old)>150)S.hd=null;simFrame()}
+function simSeek(s){var S=SIM;if(!S||!S.g)return;var old=S.s;S.s=Math.max(0,Math.min(S.path.len,s));if(S.s<old-5){S.passed={}}else{S.A.forEach(function(a,i){if(a.s<=S.s)S.passed['a'+i]=1});S.days.forEach(function(B,j){if(B.s<=S.s)S.passed['d'+j]=1})}if(Math.abs(S.s-old)>150)S.hd=null;if(Math.abs(S.s-old)>30&&S.cn)S.cn.cut=true;simFrame()}
 function simClose(){var S=SIM;if(!S)return;simGeoStop(S);if(typeof histPop==='function')setTimeout(function(){histPop('sim')},0);S.play=false;S.loop=false;cancelAnimationFrame(S.raf);SIM=null;simBannerOff();$('#sim').hidden=true;document.body.classList.remove('simon');
  try{var gl=S.gl;[S.vb,S.ib,S.qb,S.rb,S.cqb,S.fvb,S.fib,S.tr&&S.tr.vb,S.tr&&S.tr.ib,S.inner&&S.inner.vb,S.inner&&S.inner.ib].forEach(function(b){if(b)gl.deleteBuffer(b)});[S.imgTex,S.farTex,S.farSh,S.tsTex,S.blank,S.white,S.shTex,S.cmTex,S.inner&&S.inner.shTex,S.det&&S.det.tex].forEach(function(x){if(x)gl.deleteTexture(x)});[S.pT,S.pS,S.pR,S.pC,S.pTr].forEach(function(p){if(p)gl.deleteProgram(p.p)});if(S.shRaf)cancelAnimationFrame(S.shRaf);simPostFree(S);if(S.skyTex)gl.deleteTexture(S.skyTex);if(S.hk)Object.keys(S.hk).forEach(function(k){gl.deleteBuffer(S.hk[k].b)});[S.pPB,S.pPL,S.pPC,S.pHk,S.pCS,S.pT3];if(S.t3)gl.deleteBuffer(S.t3.vb);[].forEach(function(p){if(p)gl.deleteProgram(p.p)})}catch(e){}}
 function simVwRender(){if(SIM&&!$('#smmp').hidden)$('#smmp').innerHTML=simMenuHTML()}
@@ -753,7 +755,7 @@ function simContact(S,M,C,X,Z,R,A){var gl=S.gl;if(!S.pCS)S.pCS=simProg(gl,SIM_CS
 // --- 近處 3D 樹（高畫質）：針葉三層錐、闊葉球冠，雙面著色 ---
 var SIM_T3_VS='attribute vec3 aP;attribute vec3 aN;attribute vec3 aK;attribute vec2 aB;uniform mat4 uM;uniform float uEx;varying vec3 vN;varying vec3 vW;varying vec3 vK;varying vec2 vB;void main(){vec3 p=vec3(aP.x,aP.y*uEx,aP.z);vW=p;vN=aN;vK=aK;vB=aB;gl_Position=uM*vec4(p,1.);}';
 var SIM_T3_FS='precision highp float;varying vec3 vN;varying vec3 vW;varying vec3 vK;varying vec2 vB;uniform vec3 uCam,uAmb,uLd,uHd;uniform float uEx,uDay,uFog,uShOn,uHead;uniform vec4 uShR;uniform sampler2D uSh;'+'$COM$'+'$AF$'
- +'void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float sh=mix(1.,texture2D(uSh,(vB-uShR.xy)*uShR.zw).r,uShOn);float d=max(dot(n,uLd),0.)*sh,wr=max(dot(-n,uLd),0.)*sh*.25;vec3 v=normalize(uCam-vW);float rim=pow(1.-abs(dot(n,v)),2.5);'
+ +'uniform vec3 uCe,uMe;uniform float uClr;float clrK(vec3 p){vec3 ab=uMe-uCe;float t=clamp(dot(p-uCe,ab)/max(dot(ab,ab),1e-3),0.,1.);float d=length(p-uCe-ab*t);return smoothstep(1.6,4.2,d);}void main(){if(uClr>0.){float ck=clrK(vW);if(ck<.999&&fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)>ck)discard;}vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float sh=mix(1.,texture2D(uSh,(vB-uShR.xy)*uShR.zw).r,uShOn);float d=max(dot(n,uLd),0.)*sh,wr=max(dot(-n,uLd),0.)*sh*.25;vec3 v=normalize(uCam-vW);float rim=pow(1.-abs(dot(n,v)),2.5);'
  +'float nz=.80+.26*n2(vW.xz*1.7+vW.y*.9)+.16*n2(vW.xz*6.3+vW.y*5.1);vec3 c=vK*nz*(gl_FrontFacing?1.:.7);vec3 lit=c*(uAmb*(.42+.34*max(n.y,0.))+uSunC*(.95*d+wr))*uDay+c*skyc(vec3(n.x,max(n.y,.2),n.z))*rim*.18*uDay;'
  +'float dist=length(vW-uCam);if(uHead>0.){vec3 dv=normalize(vW-uCam);lit+=c*vec3(1.,.92,.76)*uHead*exp(-dist/40.)*smoothstep(.55,.92,dot(dv,uHd))*1.4;}gl_FragColor=vec4(tm(mix(lit,fcol(vW),af(vW,dist))),1.);}';
 function simT3Build(S,T){var gl=S.gl,out=[],tmp=[];
@@ -772,7 +774,7 @@ function simT3Build(S,T){var gl=S.gl,out=[],tmp=[];
     function nn(p){return Nn(p[0]/rx,(p[1]-cy)/ry,p[2]/rx)}tri(P(A[0],A[1],A[2]),P(B[0],B[1],B[2]),P(C2[0],C2[1],C2[2]),nn(A),nn(B),nn(C2),c0,X,Z,c1,c1);tri(P(A[0],A[1],A[2]),P(C2[0],C2[1],C2[2]),P(D[0],D[1],D[2]),nn(A),nn(C2),nn(D),c0,X,Z,c1,c0)}}});
  var F=new Float32Array(out);if(!S.t3)S.t3={vb:gl.createBuffer()};gl.bindBuffer(gl.ARRAY_BUFFER,S.t3.vb);gl.bufferData(gl.ARRAY_BUFFER,F,gl.STATIC_DRAW);S.t3.n=F.length/11}
 function simT3Draw(S,M,C,U){if(!S.t3||!S.t3.n)return;var gl=S.gl;if(!S.pT3)S.pT3=simProg(gl,SIM_T3_VS,SIM_T3_FS.replace('$COM$',SIM_COM).replace('$AF$',SIM_AF));var p=S.pT3;gl.useProgram(p.p);
- gl.uniformMatrix4fv(p.u.uM,false,M);gl.uniform1f(p.u.uEx,C.ex);gl.uniform3fv(p.u.uCam,C.eye);simAtmU(gl,p.u,U.A);gl.uniform3fv(p.u.uAmb,U.amb);gl.uniform3fv(p.u.uLd,U.ld);gl.uniform3fv(p.u.uHd,U.hd);gl.uniform1f(p.u.uDay,U.day);gl.uniform1f(p.u.uFog,C.fog);gl.uniform1f(p.u.uHead,U.head);
+ gl.uniformMatrix4fv(p.u.uM,false,M);gl.uniform1f(p.u.uEx,C.ex);gl.uniform3fv(p.u.uCam,C.eye);simAtmU(gl,p.u,U.A);gl.uniform3fv(p.u.uAmb,U.amb);gl.uniform3fv(p.u.uLd,U.ld);gl.uniform3fv(p.u.uHd,U.hd);gl.uniform1f(p.u.uDay,U.day);gl.uniform1f(p.u.uFog,C.fog);gl.uniform1f(p.u.uHead,U.head);simClrU(gl,p.u,S,C);
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,U.shTex||S.white);gl.uniform1i(p.u.uSh,2);gl.uniform1f(p.u.uShOn,U.shTex?1:0);gl.uniform4fv(p.u.uShR,U.shR||[0,0,1,1]);gl.activeTexture(gl.TEXTURE0);
  var L=['aP','aN','aK','aB'].map(function(n){return gl.getAttribLocation(p.p,n)}),O=[0,12,24,36],Z=[3,3,3,2];gl.bindBuffer(gl.ARRAY_BUFFER,S.t3.vb);L.forEach(function(l,i){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,Z[i],gl.FLOAT,false,44,O[i])});
  gl.disable(gl.CULL_FACE);gl.drawArrays(gl.TRIANGLES,0,S.t3.n);L.forEach(function(l){gl.disableVertexAttribArray(l)})}
@@ -871,31 +873,41 @@ function simHikerDraw(S,M,C,U){if(!S.hk2)return;var gl=S.gl,me=C.me,X=me[0],Z=me
  R.end()}
 
 // ---------- 電影運鏡：跟拍、側拍、空拍、迎面，沿路自動切換；登頂自動 360° 環景 ----------
-var CINE=[{k:'follow',d:10},{k:'drone',d:8.5},{k:'side',d:7.5},{k:'follow',d:9},{k:'front',d:6.5},{k:'drone',d:7}];
-function simShotCam(S,k,u,me,hMe,ang){var g=S.g,c=S.cs,z=c.zoom,fx=Math.cos(ang),fz=Math.sin(ang),eye,ctr,cl=3,fov=58;
- if(k==='follow'){var D=12.5*z,el=.25+c.el-.30;eye=[me[0]-fx*D*Math.cos(el),hMe+1.3+D*Math.sin(el),me[1]-fz*D*Math.cos(el)];ctr=[me[0]+fx*3,hMe+1.25,me[1]+fz*3];fov=56}
- else if(k==='side'){var sd=(S.cn&&S.cn.sd)||1,a=ang+sd*(Math.PI/2+(-.3+.6*u)),D2=24*z;eye=[me[0]+Math.cos(a)*D2,hMe+2.2+D2*.16,me[1]+Math.sin(a)*D2];ctr=[me[0]+fx*2,hMe+1.1,me[1]+fz*2];fov=46}
- else if(k==='front'){var D3=15*z*(1-.25*u);eye=[me[0]+fx*D3,hMe+1.2+D3*.17,me[1]+fz*D3];ctr=[me[0],hMe+1.15,me[1]];fov=50}
- else if(k==='drone'){var D4=210*z*(1-.18*u),el4=.6;eye=[me[0]-fx*D4*Math.cos(el4),hMe+D4*Math.sin(el4),me[1]-fz*D4*Math.cos(el4)];ctr=[me[0]+fx*35,hMe,me[1]+fz*35];cl=26;fov=52}
- else{var oa=(S.orbit?S.orbit.a0:0)+u*Math.PI*2+c.yaw,D5=46*z;eye=[me[0]+Math.cos(oa)*D5,hMe+7+D5*.12,me[1]+Math.sin(oa)*D5];ctr=[me[0],hMe+4,me[1]];cl=5;fov=64}
- // 鏡頭不鑽進山裡；被山擋住就抬高
- eye[1]=Math.max(eye[1],simH(g,eye[0],eye[2])+cl);for(var t=0;t<(k==='drone'?6:3);t++){var blk=false;for(var q=1;q<10;q++){var f=q/10,x=eye[0]+(ctr[0]-eye[0])*f,zq=eye[2]+(ctr[2]-eye[2])*f,y=eye[1]+(ctr[1]-eye[1])*f;if(simH(g,x,zq)>y-.8){blk=true;break}}if(!blk)break;eye[1]+=Math.max(4,Math.hypot(eye[0]-ctr[0],eye[2]-ctr[2])*.18)}
- return {eye:eye,ctr:ctr,fov:fov}}
+var CINE=[{k:'follow',d:13},{k:'side',d:9},{k:'follow',d:11},{k:'drone',d:9},{k:'follow',d:12},{k:'front',d:8}];
+// 每種鏡頭的目標位置（不含遮擋處理）；鏡頭內只做很慢的移動
+function simShotCam(S,k,u,me,hMe,ang){var c=S.cs,z=c.zoom,fx=Math.cos(ang),fz=Math.sin(ang),eye,ctr,cl=2.5,fov=58;
+ if(k==='follow'){var D=11*z,el=Math.max(.12,.24+c.el-.30);eye=[me[0]-fx*D*Math.cos(el),hMe+1.4+D*Math.sin(el),me[1]-fz*D*Math.cos(el)];ctr=[me[0]+fx*3.5,hMe+1.25,me[1]+fz*3.5];fov=55}
+ else if(k==='side'){var sd=(S.cn&&S.cn.sd)||1,a=ang+sd*(Math.PI*.42+(-.12+.24*u)),D2=17*z;eye=[me[0]+Math.cos(a)*D2,hMe+2.4+D2*.14,me[1]+Math.sin(a)*D2];ctr=[me[0]+fx*1.5,hMe+1.1,me[1]+fz*1.5];fov=48}
+ else if(k==='front'){var D3=12*z;eye=[me[0]+fx*D3,hMe+1.6+D3*.16,me[1]+fz*D3];ctr=[me[0],hMe+1.15,me[1]];fov=50}
+ else if(k==='drone'){var D4=130*z,el4=.55;eye=[me[0]-fx*D4*Math.cos(el4),hMe+D4*Math.sin(el4),me[1]-fz*D4*Math.cos(el4)];ctr=[me[0]+fx*25,hMe,me[1]+fz*25];cl=20;fov=50}
+ else{var oa=(S.orbit?S.orbit.a0:0)+u*Math.PI*2+c.yaw,D5=40*z;eye=[me[0]+Math.cos(oa)*D5,hMe+6+D5*.12,me[1]+Math.sin(oa)*D5];ctr=[me[0],hMe+4,me[1]];cl=4;fov=64}
+ return {eye:eye,ctr:ctr,fov:fov,cl:cl}}
+// 視線被山擋住時要抬高多少（只看地形；樹木改成在鏡頭與山友之間自動透明）
+function simLift(S,eye,ctr){var g=S.g,L=0,dd=Math.hypot(eye[0]-ctr[0],eye[2]-ctr[2]);for(var t=0;t<8;t++){var blk=false;for(var q=1;q<12;q++){var f=q/12,x=eye[0]+(ctr[0]-eye[0])*f,zq=eye[2]+(ctr[2]-eye[2])*f,y=eye[1]+L+(ctr[1]-eye[1]-L)*f;if(simH(g,x,zq)>y-1){blk=true;break}}if(!blk)break;L+=Math.max(2,dd*.12)}return L}
 function simCine(S){var g=S.g,s=S.s,me=simAt(s),hMe=simH(g,me[0],me[1]),now=performance.now()/1000,cn=S.cn;if(S.hd==null)S.hd=simHeading(S,s);
- if(!cn){cn=S.cn={i:0,t0:now,bl:1,prev:null,k:'follow',sd:1}}
+ if(!cn){cn=S.cn={i:0,t0:now,k:'follow',sd:1,lt:now,cut:true,bl:1}}
+ var dt=Math.min(.1,Math.max(0,now-cn.lt));cn.lt=now;
  var k,u;if(S.orbit){k='orbit';u=Math.min(1,(now-S.orbit.t0)/S.orbit.dur)}
  else if(S.mode!=='cine'){k='follow';u=0}
- else{var sh=CINE[cn.i];if(S.play&&now-cn.t0>sh.d){cn.prev=cn.last;cn.i=(cn.i+1)%CINE.length;cn.t0=now;cn.bt=now;cn.sd=-cn.sd;sh=CINE[cn.i]}k=sh.k;u=S.play?Math.min(1,(now-cn.t0)/sh.d):0}
- if(cn.k!==k&&!cn.bt){cn.prev=cn.last;cn.bt=now}cn.k=k;
- var cur=simShotCam(S,k,u,me,hMe,S.hd+S.cs.yaw),b=cn.bt?Math.min(1,(now-cn.bt)/1.9):1,e=b*b*(3-2*b);cn.bl=b;if(b>=1)cn.bt=0;
- var eye=cur.eye,ctr=cur.ctr,fov=cur.fov;if(cn.prev&&b<1){var P=cn.prev,L=function(a,c){return a.map(function(v,i){return v+(c[i]-v)*e})};eye=L(P.eye,eye);ctr=L(P.ctr,ctr);fov=P.fov+(fov-P.fov)*e}
- cn.last={eye:eye.slice(),ctr:ctr.slice(),fov:fov};
- var fx=Math.cos(S.hd),fz=Math.sin(S.hd),dist=Math.hypot(eye[0]-me[0],eye[2]-me[1]),fog=g.far?30000:Math.max(8000,g.ext*.7);
- return {eye:eye,ctr:ctr,near:dist>120?3:.7,far:g.far?g.far.R*2.3:fog*2.6,fov:fov,fog:fog,ex:1,me:[me[0],hMe,me[1]],fwd:[fx,fz]}}
+ else{var sh=CINE[cn.i];if(S.play&&now-cn.t0>sh.d){cn.i=(cn.i+1)%CINE.length;cn.t0=now;cn.sd=-cn.sd;sh=CINE[cn.i]}k=sh.k;u=Math.min(1,(now-cn.t0)/sh.d)}
+ if(cn.k!==k){cn.k=k;cn.cut=true}
+ var T=simShotCam(S,k,u,me,hMe,S.hd+S.cs.yaw),lf=simLift(S,T.eye,T.ctr);
+ // 換鏡頭直接切；同一個鏡頭內，鏡頭相對於山友的位置平滑變化（不會落後山友，也不會一閃一閃）
+ var M3=[me[0],hMe,me[1]],rel=function(P){return [P[0]-M3[0],P[1]-M3[1],P[2]-M3[2]]};var Te=rel(T.eye),Tc=rel(T.ctr);
+ if(cn.cut||!cn.oe){cn.oe=Te;cn.oc=Tc;cn.fov=T.fov;cn.lf=lf;cn.cut=false}
+ else{var fe=1-Math.exp(-dt*(S.drag?8:3)),fc=1-Math.exp(-dt*5),fl=1-Math.exp(-dt*(lf>cn.lf?2.4:.7));
+  for(var i=0;i<3;i++){cn.oe[i]+=(Te[i]-cn.oe[i])*fe;cn.oc[i]+=(Tc[i]-cn.oc[i])*fc}cn.fov+=(T.fov-cn.fov)*fe;cn.lf+=(lf-cn.lf)*fl}
+ var eye=[M3[0]+cn.oe[0],M3[1]+cn.oe[1]+cn.lf,M3[2]+cn.oe[2]],ctr=[M3[0]+cn.oc[0],M3[1]+cn.oc[1],M3[2]+cn.oc[2]];eye[1]=Math.max(eye[1],simH(g,eye[0],eye[2])+T.cl);
+ cn.eye=eye;cn.T=Te;
+ cn.bl=Math.hypot(Te[0]-cn.oe[0],Te[1]-cn.oe[1],Te[2]-cn.oe[2])>.05?0:1;
+ var fx=Math.cos(S.hd),fz=Math.sin(S.hd),fog=g.far?30000:Math.max(8000,g.ext*.7);
+ return {eye:eye,ctr:ctr,near:k==='drone'?2:.8,far:g.far?g.far.R*2.3:fog*2.6,fov:cn.fov,fog:fog,ex:1,me:[me[0],hMe,me[1]],fwd:[fx,fz]}}
+// 樹木在鏡頭與山友之間自動變透明
+function simClrU(gl,u,S,C){if(!u.uClr)return;var on=S.view==='tp'&&C.me;gl.uniform1f(u.uClr,on?1:0);if(on){gl.uniform3fv(u.uCe,C.eye);gl.uniform3fv(u.uMe,[C.me[0],C.me[1]+1.1*C.ex,C.me[2]])}}
 // 登頂時停下來環景一圈（約 11 秒），山名標籤會一起出現
-function simOrbitTick(S,ts){if(S.orbit){if(performance.now()/1000-S.orbit.t0>S.orbit.dur){S.orbit=null;if(S.cn){S.cn.prev=S.cn.last;S.cn.bt=performance.now()/1000;S.cn.t0=S.cn.bt}return false}return true}
- if(S.mode!=='cine'||!S.A)return false;for(var i=0;i<S.A.length;i++){var a=S.A[i];if(a.w.t==='peak'&&!S.orbDone[i]&&S.s>=a.s-3&&S.s<=a.s+60){S.orbDone[i]=1;simOrbitStart(S);return true}}return false}
-function simOrbitStart(S){var me=simAt(S.s);S.orbit={t0:performance.now()/1000,dur:11,a0:(S.hd||0)+Math.PI};if(S.cn){S.cn.prev=S.cn.last;S.cn.bt=S.orbit.t0}simBanner('山頂 360° 環景','看看四周的山，標籤是山名與海拔','peak');simKick()}
+function simOrbitTick(S,ts){if(S.orbit){if(performance.now()/1000-S.orbit.t0>S.orbit.dur){S.orbit=null;if(S.cn){S.cn.cut=true;S.cn.t0=performance.now()/1000}return false}return true}
+ if(S.mode!=='cine'||!S.A||!S.play)return false;for(var i=0;i<S.A.length;i++){var a=S.A[i];if(a.w.t==='peak'&&!S.orbDone[i]&&S.s>=a.s-3&&S.s<=a.s+60){S.orbDone[i]=1;simOrbitStart(S);return true}}return false}
+function simOrbitStart(S){S.orbit={t0:performance.now()/1000,dur:12,a0:(S.hd||0)+Math.PI};if(S.cn)S.cn.cut=true;simBanner('山頂 360° 環景','看看四周的山，標籤是山名與海拔','peak');simKick()}
 function simOrbitGo(S){if(!S||!S.A)return;var best=null;S.A.forEach(function(a,i){if(a.w.t==='peak'&&(!best||a.w.e>best.w.e))best=a});if(!best)return;simSeek(best.s);S.hd=null;simOrbitStart(S)}
 
 // ---------- 依預報天氣：雲量、能見度、降雨（Open-Meteo 逐時，16 天內） ----------
