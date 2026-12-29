@@ -249,7 +249,7 @@ function simOpen(m){
  var el=$('#sim');if(el.hidden&&typeof histPush==='function')histPush('sim');el.hidden=false;document.body.classList.add('simon');
  var cv=$('#smgl'),gl=null;try{gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl')}catch(e){}
  $('#smttl').textContent=m.r.name;$('#smload').hidden=false;$('#smload .spin').hidden=false;$('#smloadt').textContent='正在建立 3D 地形…';
- if(!gl){$('#smloadt').textContent='這台裝置不支援 3D 繪圖，無法顯示模擬。';$('#smload .spin').hidden=true;return}
+ if(!gl){$('#smloadt').innerHTML='這台裝置不支援 3D 繪圖，無法顯示模擬。<br><button class="btn s tap" style="margin-top:14px" onclick="simClose()">返回路線</button>';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
  SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:SIMV.some(function(v){return v.k===loadKV('simview2','tp')})?loadKV('simview2','tp'):'tp',s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
