@@ -9,6 +9,41 @@
  "orientation": "portrait",
  "background_color": "#F4EDE0",
  "theme_color": "#F4EDE0",
+ "shortcuts": [
+  {
+   "name": "開始記錄",
+   "short_name": "記錄",
+   "url": "./?a=rec",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "集章冊",
+   "short_name": "集章",
+   "url": "./?a=stamps",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "地圖設定與離線地圖",
+   "short_name": "離線地圖",
+   "url": "./?a=off",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
  "icons": [
   {
    "src": "icon-192.png",

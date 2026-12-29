@@ -1,6 +1,6 @@
 // ---------- 路程模擬（真實 3D 地形・四種視角） ----------
 var SIM=null;
-var SIMV=[{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'}];
+var SIMV=[{k:'cine',n:'電影運鏡',i:'<rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="M15.5 10.5l5-3v9l-5-3z"/>'},{k:'tp',n:'第三人稱',i:'<circle cx="12" cy="5.2" r="2.3"/><path d="M9.2 21l1.3-6.2-2-2.3.9-4h5.2l.9 4-2 2.3 1.3 6.2M8.5 12.5l-2 1.8M15.5 12.5l2 1.8"/>'},{k:'drone',n:'空拍',i:'<rect x="9" y="10" width="6" height="4" rx="1.4"/><path d="M9 11L5.5 8M15 11l3.5-3M9 13l-3.5 3M15 13l3.5 3"/><circle cx="5" cy="7.5" r="2.2"/><circle cx="19" cy="7.5" r="2.2"/><circle cx="5" cy="16.5" r="2.2"/><circle cx="19" cy="16.5" r="2.2"/>'},{k:'over',n:'俯瞰',i:'<path d="M3 7.5l6-2.5 6 2.5 6-2.5v11.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 5v11.5M15 7.5V19"/>'}];
 // 畫質自動：先用最高，這支手機跑不動時自動降級並記住；省電固定用最低
 function simAutoQ(){if(loadKV('simsave',false)===true)return 'lo';var q=loadKV('simautoq','hi');return SIMQ[q]?q:'hi'}
 var SIM_SPD=[{k:3,n:'慢'},{k:8,n:'中'},{k:20,n:'快'}]; // 每秒前進的模擬步行分鐘
@@ -235,7 +235,7 @@ function simPath(m,g){
   for(var k=1;k<=n;k++){P.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n]);D.push(d0+L*k/n)}}
  var len=D[D.length-1],sc=m.len/(len||1);for(var i2=0;i2<D.length;i2++)D[i2]*=sc; // 以路線模型的長度為準
  return {P:P,D:D,len:m.len}}
-function simAnchors(m){var A=[],pf=paceF(),t=0;
+function simAnchors(m){var A=[],pf=m.track?1:paceF(),t=0;
  m.wps.forEach(function(w,i){var s=m.built&&w.bk!=null?w.bk*1000:m.cum[Math.min(i,m.cum.length-1)];if(i)t+=(w.m||0)*pf;if(A.length&&s<A[A.length-1].s)s=A[A.length-1].s;A.push({s:s,km:w.k,t:t,w:w,i:i})});
  A[A.length-1].s=Math.max(A[A.length-1].s,m.len);
  // 多個航點擠在同一位置時，依官方里程在前後不同位置之間分開
@@ -252,8 +252,8 @@ function simOpen(m){
  if(!gl){$('#smloadt').innerHTML='這台裝置不支援 3D 繪圖，無法顯示模擬。<br><button class="btn s tap" style="margin-top:14px" onclick="simClose()">返回路線</button>';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
- SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:SIMV.some(function(v){return v.k===loadKV('simview2','tp')})?loadKV('simview2','tp'):'tp',s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
- var tok=SIM.token;simCamReset(SIM,true);simUI();
+ SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:'tp',mode:SIMV.some(function(v){return v.k===loadKV('simview3','cine')})?loadKV('simview3','cine'):'cine',wxOn:loadKV('simwx',false)===true,meOn:loadKV('simme',true)!==false,orbDone:{},s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
+ var tok=SIM.token;SIM.view=SIM.mode==='cine'?'tp':SIM.mode;simCamReset(SIM,true);simUI();simGeoStart(SIM);if(SIM.wxOn)simWxLoad(SIM);
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
   if(!g.dem)simFitPath(g,SIM.path,m);
@@ -388,7 +388,7 @@ var SIMCAM={fp:{el:0,lo:-.65,hi:.55,z0:.45,z1:2.6},tp:{el:.30,lo:.02,hi:1.35,z0:
 function simCamReset(S,snap){var c=SIMCAM[S.view];S.tg={yaw:0,el:c.el,zoom:1};S.vel={yaw:0,el:0};if(snap||!S.cs)S.cs={yaw:0,el:c.el,zoom:1}}
 function simHeading(S,s){var g=S.g,len=S.path.len,me=simAt(s),ax=0,az=0,cnt=0;for(var d=30;d<=160;d+=26){var q=simAt(Math.min(len,s+d));ax+=q[0];az+=q[1];cnt++}
  ax/=cnt;az/=cnt;var dx=ax-me[0],dz=az-me[1];if(Math.hypot(dx,dz)<1){var bk=simAt(Math.max(0,s-80));dx=me[0]-bk[0];dz=me[1]-bk[1]}return Math.atan2(dz,dx)}
-function simCam(S){var g=S.g,s=S.s,len=S.path.len,v=S.view,EX={fp:1,tp:1,drone:1.25,over:1.45}[v],me=simAt(s),hMe=simH(g,me[0],me[1]),c=S.cs;
+function simCam(S){if(S.orbit||S.mode==='cine')return simCine(S);var g=S.g,s=S.s,len=S.path.len,v=S.view,EX={fp:1,tp:1,drone:1.25,over:1.45}[v],me=simAt(s),hMe=simH(g,me[0],me[1]),c=S.cs;
  if(S.hd==null)S.hd=simHeading(S,s);
  var ang=S.hd+c.yaw,fx=Math.cos(ang),fz=Math.sin(ang),eye,ctr,near,far,fov,fog,me3=[me[0],hMe*EX,me[1]];
  if(v==='fp'){var eh=g.cell>60?7:g.cell>30?4:2.2,ey=hMe+eh,ahead=simAt(Math.min(len,s+90)),ay=simH(g,ahead[0],ahead[1]),dd=90,base=Math.atan2(ay+eh*.6-ey,dd)*.7;
@@ -410,12 +410,12 @@ function simAnim(S,dt){var c=S.cs,g=S.tg,v=S.vel,C=SIMCAM[S.view],moving=false;
 // 統一的繪製迴圈：播放、手勢或動畫還在進行就繼續
 function simKick(){var S=SIM;if(!S||!S.g||S.loop)return;S.loop=true;S.last=0;
  function step(ts){var S2=SIM;if(!S2||S2!==S){return}var dt=S.last?Math.min(.1,(ts-S.last)/1000):1/60;S.last=ts;
-  if(S.play){var t2=simT(S.s)+dt*S.spd,ns=simSofT(t2);if(ns<=S.s+.01)ns=S.s+dt*S.spd*40;S.s=Math.min(S.path.len,ns)}
+  if(S.play&&!simOrbitTick(S,ts)){var t2=simT(S.s)+dt*S.spd,ns=simSofT(t2);if(ns<=S.s+.01)ns=S.s+dt*S.spd*40;S.s=Math.min(S.path.len,ns)}
   var mv=simAnim(S,dt);simFrame();
   // 畫質自動：連續很卡就降一級（省電模式不動）
   if(S.last&&S.q!=='lo'&&(S.play||S.drag)){var fr=(ts-(S.pts||ts));S.pts=ts;if(fr>0&&fr<1000){S.slow=(S.slow||0)*.95+(fr>48?1:0)*.05*20;if(S.slow>12){S.q=S.q==='hi'?'mid':'lo';if(loadKV('simsave',false)!==true)saveKV('simautoq',S.q);S.slow=0;S.tr&&(S.tr.sid=null)}}}else S.pts=ts;
   if(S.play&&S.s>=S.path.len)simEnd();
-  if(S.play||mv||S.drag){S.raf=requestAnimationFrame(step)}else{S.loop=false}}
+  if(S.play||mv||S.drag||S.orbit||(S.mode==='cine'&&S.cn&&S.cn.bl<1)||simWildBusy(S)){S.raf=requestAnimationFrame(step)}else{S.loop=false}}
  S.raf=requestAnimationFrame(step)}
 function simEnd(){var S=SIM;simSetPlay(false);var last=S.A[S.A.length-1].w,ck=simClock(S.s);
  simBanner('抵達 '+last.n,(S.timeOn?(S.days.length?'第 '+ck.day+' 天 ':'')+simHM(ck.d):'總計約 '+fmtMin(simT(S.path.len)))+(last.t==='peak'?'・下山約 '+fmtMin(routeTime(S.m).down):''),'peak')}
@@ -440,12 +440,12 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  // 光色拉回中性，避免航照被天空染成藍綠
  if(!night){var kl=function(c,k,w){var l=c[0]*.2126+c[1]*.7152+c[2]*.0722;return c.map(function(v,i){return (l+(v-l)*k)*w[i]})};A.sunC=kl(A.sunC,.32,[1.02,1,.97]);amb=kl(amb,.35,[1,1,1])}
  A.hdr=PP&&PP.hdr?1:0;A.skyOn=SK?1:0;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,S.skyTex||S.blank);gl.activeTexture(gl.TEXTURE0);
- simShade(S,sp.alt,sp.az);
+ simShade(S,sp.alt,sp.az);var WX=simWxMod(S,C,A,ck);if(WX){L.day*=WX.dim}
  if(PP){gl.bindFramebuffer(gl.FRAMEBUFFER,PP.sc.f);gl.viewport(0,0,PP.w,PP.h)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height)}
  gl.clearColor(L.hz[0],L.hz[1],L.hz[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  // 天空
  gl.disable(gl.DEPTH_TEST);gl.useProgram(S.pS.p);gl.bindBuffer(gl.ARRAY_BUFFER,S.qb);var aq=gl.getAttribLocation(S.pS.p,'aQ');gl.enableVertexAttribArray(aq);gl.vertexAttribPointer(aq,2,gl.FLOAT,false,0,0);
- gl.uniformMatrix4fv(S.pS.u.uInv,false,m4inv(M));simAtmU(gl,S.pS.u,A);gl.uniform1f(S.pS.u.uSunA,altD>-3?1:0);gl.uniform1f(S.pS.u.uStar,altD<-8?1:0);gl.uniform1f(S.pS.u.uCld,Q.sky&&S.fxCloud?1:0);gl.uniform1f(S.pS.u.uT,simT(S.s)*2);gl.uniform3fv(S.pS.u.uAmb,amb);gl.uniform1f(S.pS.u.uDay,Math.max(L.day,.05));
+ gl.uniformMatrix4fv(S.pS.u.uInv,false,m4inv(M));simAtmU(gl,S.pS.u,A);gl.uniform1f(S.pS.u.uSunA,altD>-3?1:0);gl.uniform1f(S.pS.u.uStar,altD<-8?1:0);gl.uniform1f(S.pS.u.uCld,(Q.sky&&S.fxCloud?1:0)*(WX?WX.cld:1));gl.uniform1f(S.pS.u.uT,simT(S.s)*2);gl.uniform3fv(S.pS.u.uAmb,amb);gl.uniform1f(S.pS.u.uDay,Math.max(L.day,.05));
  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(aq);
  // 地形
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CCW);
@@ -489,20 +489,21 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  // 3D 山友與腳下陰影
  if(S.view==='tp'){if(!S.hk)simHikerInit(S);var me0=C.me;simContact(S,M,C,me0[0],me0[2],.55,.42*Math.max(.35,L.day));gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);simHikerDraw(S,M,C,{A:A,amb:amb,ld:ld,day:L.day,head:head,alt:sp.alt,az:sp.az});gl.disable(gl.CULL_FACE)}
  // 路線
- var rw={fp:.22,tp:.22,drone:2.6,over:Math.max(7,S.g.ext/560)}[S.view],lift={fp:.12,tp:.12,drone:2.5,over:5}[S.view];if(S.rbW!==rw)simRibbon(S,rw,lift);
+ var rw=S.mode==='cine'&&S.cn&&S.cn.k==='drone'?1.4:{fp:.22,tp:.22,drone:2.6,over:Math.max(7,S.g.ext/560)}[S.view],lift={fp:.12,tp:.12,drone:2.5,over:5}[S.view];if(S.rbW!==rw)simRibbon(S,rw,lift);
  var pr=S.pR;gl.useProgram(pr.p);gl.bindBuffer(gl.ARRAY_BUFFER,S.rb);var b1=gl.getAttribLocation(pr.p,'aP'),b2=gl.getAttribLocation(pr.p,'aD');gl.enableVertexAttribArray(b1);gl.enableVertexAttribArray(b2);
  gl.vertexAttribPointer(b1,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(b2,2,gl.FLOAT,false,20,12);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-4);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  gl.uniformMatrix4fv(pr.u.uM,false,M);gl.uniform1f(pr.u.uEx,C.ex);gl.uniform1f(pr.u.uS,S.s);gl.uniform1f(pr.u.uDay,L.day);gl.uniform1f(pr.u.uFog,C.fog);gl.uniform1f(pr.u.uDash,{fp:0,tp:0,drone:60,over:Math.max(160,S.g.ext/70)}[S.view]);gl.uniform3fv(pr.u.uCam,C.eye);gl.uniform3fv(pr.u.uHz,L.hz);gl.uniform1f(pr.u.uA,S.view==='fp'?.55:1);gl.uniform1f(pr.u.uT,performance.now()/1000);gl.uniform1f(pr.u.uHdr,A.hdr);
  gl.drawArrays(gl.TRIANGLE_STRIP,0,S.rbN);gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.POLYGON_OFFSET_FILL);gl.disableVertexAttribArray(b1);gl.disableVertexAttribArray(b2);
+ simWildDraw(S,M,C,{A:A,amb:amb,ld:ld,day:L.day,head:head,alt:sp.alt,az:sp.az});simBeacon(S,M,C,{A:A,amb:amb,ld:ld,day:L.day,head:0});
  if(PP)simPostRun(S,cv.width,cv.height);
- simOverlay(S,odpr,W,H);simHud(ck,altD,night);
+ simOverlay(S,odpr,W,H);simOverlay2(S,odpr,W,H,WX);simHud(ck,altD,night);
  // 陰影還沒算完：下一幀繼續
  if(S.shMore){S.shMore=false;if(!S.loop&&!S.shRaf)S.shRaf=requestAnimationFrame(function(){S.shRaf=0;if(SIM===S)simFrame()})}
 }
 function simProj(S,X,Y,Z,W,H){var M=S.M,x=M[0]*X+M[4]*Y+M[8]*Z+M[12],y=M[1]*X+M[5]*Y+M[9]*Z+M[13],w=M[3]*X+M[7]*Y+M[11]*Z+M[15];if(w<=.1)return null;return [(x/w*.5+.5)*W,(1-(y/w*.5+.5))*H,w]}
 function simLOS(S,X,Y,Z,n){var g=S.g,e=S.C.eye,ex=S.C.ex;n=n||12;for(var k=1;k<n;k++){var f=(k/n)*(k/n);if(f>.97)break;var x=e[0]+(X-e[0])*f,y=e[1]+(Y-e[1])*f,z=e[2]+(Z-e[2])*f;if(simH(g,x,z)*ex>y+4)return false}return true}
 function simOverlay(S,dpr,W,H){var c=S.ov.getContext('2d'),A=S.A,ex=S.C.ex;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
- var rt=$('.smrow2').getBoundingClientRect(),rb=$('#smvw').getBoundingClientRect(),topLim=Math.max(rt.bottom,$('#smhud').getBoundingClientRect().bottom+38)+4,botLim=rb.top-6;
+ var rt=$('.smrow2').getBoundingClientRect(),rb=$('#smbot').getBoundingClientRect(),topLim=Math.max(rt.bottom,$('#smhud').getBoundingClientRect().bottom+38)+4,botLim=rb.top-6;
  var items=[];A.forEach(function(a){var ahead=a.s-S.s;if(S.view!=='over'&&(ahead<-30||ahead>(S.view==='fp'?6000:9000)))return;var p=simAt(a.s),h=simH(S.g,p[0],p[1]),pr=simProj(S,p[0],(h+(S.view==='over'?40:S.view==='drone'?18:6))*ex,p[1],W,H);if(!pr)return;
   if(pr[0]<-60||pr[0]>W+60||pr[1]<topLim||pr[1]>botLim)return;var vis=S.view==='over'||simLOS(S,p[0],(h+8)*ex,p[1]);items.push({a:a,x:pr[0],y:pr[1],d:pr[2],vis:vis,ahead:ahead})});
  items.sort(function(p,q){return q.d-p.d});var placed=[];
@@ -573,29 +574,32 @@ function simBanner(t,s,k){var b=$('#smal');if(!b)return;b.className='smal on'+(k
 function simBannerOff(){clearTimeout(simBanner.t);var b=$('#smal');if(b)b.className='smal';var n=$('#smnext');if(n)n.classList.remove('alert')}
 
 // 迷你剖面
-function simProfile(){var S=SIM,svg=$('#smprof'),W=svg.clientWidth||320,H=46,pr=S.m.prof,mx=pr[pr.length-1][0]||1,lo=Infinity,hi=-Infinity;pr.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
- S.pmax=mx;S.pw=W;var span=Math.max(200,hi-lo),pts=pr.map(function(p){return (p[0]/mx*W).toFixed(1)+','+(4+(1-(p[1]-lo)/span)*(H-8)).toFixed(1)}).join(' ');
- var ticks='';S.A.forEach(function(a,i){var x=simProfKm(a.s)/mx*W,c=SIMC[a.w.t]||'#6E6458';if(a.w.t==='peak'||a.w.t==='hut'||a.w.t==='risk'||a.w.t==='camp')ticks+='<circle cx="'+x.toFixed(1)+'" cy="'+(4+(1-(a.w.e-lo)/span)*(H-8)).toFixed(1)+'" r="2.6" fill="'+c+'" stroke="#fff" stroke-width="1"/>'});
- svg.setAttribute('viewBox','0 0 '+W+' '+H);
- svg.innerHTML='<polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="var(--smpf)"/><polyline points="'+pts+'" fill="none" stroke="var(--ink2)" stroke-width="1.4"/>'+ticks+'<g id="smpcur"><line x1="0" y1="0" x2="0" y2="'+H+'" stroke="#B23A2E" stroke-width="2"/><circle cx="0" cy="3" r="3.5" fill="#B23A2E"/></g>'}
 
 // --- 介面與操作 ---
 function simUI(){var S=SIM;
- simVwRender();
- $('#smspd').innerHTML=SIM_SPD.map(function(v){return '<button class="tap'+(S.spd===v.k?' on':'')+'" data-sms="'+v.k+'">'+v.n+'</button>'}).join('');
- $('#smdep').textContent='出發 '+S.dep;$('#smdep').hidden=!S.timeOn;var tb=$('#smtime');tb.setAttribute('aria-checked',S.timeOn?'true':'false');tb.classList.toggle('on',S.timeOn);$('#smplay').innerHTML=simPlayIc(false);$('#smplay').setAttribute('aria-label','播放');simBannerOff();simMenu(false);$('#smnote').hidden=true;S.nh='';
+ $('#smplay').innerHTML=simPlayIc(false);$('#smplay').setAttribute('aria-label','播放');simBannerOff();simMenu(false);$('#smnote').hidden=true;S.nh='';
  $('#smdate').textContent=(S.plan?'依行程 ':'')+(S.date.getMonth()+1)+'/'+S.date.getDate();
 }
+// 選單：視角、速度、時間與光線、天氣、我的位置、山頂環景、省電（畫面上只留播放與進度）
+function simMenuHTML(){var S=SIM,sv=loadKV('simsave',false)===true,pk=S.A&&S.A.some(function(a){return a.w.t==='peak'});
+ function sw(id,on,t,sub){return '<button id="'+id+'" class="tap smsw2'+(on?' on':'')+'" role="switch" aria-checked="'+on+'"><span><b>'+t+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</span><i class="smswk"></i></button>'}
+ return '<div class="smmh">視角</div><div class="smvg">'+SIMV.map(function(x){var on=S.mode===x.k;return '<button class="tap'+(on?' on':'')+'" data-smv="'+x.k+'" aria-pressed="'+on+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+x.i+'</svg><span>'+x.n+'</span></button>'}).join('')+'</div>'
+  +'<div class="smmh">播放速度</div><div id="smspd" class="seg">'+SIM_SPD.map(function(v){return '<button class="tap'+(S.spd===v.k?' on':'')+'" data-sms="'+v.k+'">'+v.n+'</button>'}).join('')+'</div>'
+  +'<div class="smmg">'+sw('smtime',S.timeOn,'時間與光線',S.timeOn?'依出發時間模擬日照':'固定白天')+(S.timeOn?'<button id="smdep" class="tap smmr"><span>出發時間</span><b>'+S.dep+'</b></button>':'')
+  +sw('smwx',S.wxOn,'依預報天氣',S.wxOn?(S.wxNote||'讀取預報中…'):'雲霧與雨會遮住部分地形')
+  +sw('smme',S.meOn,'我的位置','在 3D 裡標出你現在在哪')+'</div>'
+  +'<div class="smmg">'+(pk?'<button id="smorb" class="tap smmr"><span>山頂 360° 環景</span>'+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>':'')
+  +'<button id="smrst" class="tap smmr"><span>重設視角</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>'
+  +sw('smsave',sv,'省電','關掉光暈與立體樹木')+'</div>'}
 function simPlayIc(on){return on?'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>':'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'}
 function simSetPlay(on){var S=SIM;if(!S||!S.g)return;if(on&&S.s>=S.path.len-1){S.s=0;S.passed={}}S.play=on;$('#smplay').innerHTML=simPlayIc(on);$('#smplay').setAttribute('aria-label',on?'暫停':'播放');if(on)simKick()}
 function simSeek(s){var S=SIM;if(!S||!S.g)return;var old=S.s;S.s=Math.max(0,Math.min(S.path.len,s));if(S.s<old-5){S.passed={}}else{S.A.forEach(function(a,i){if(a.s<=S.s)S.passed['a'+i]=1});S.days.forEach(function(B,j){if(B.s<=S.s)S.passed['d'+j]=1})}if(Math.abs(S.s-old)>150)S.hd=null;simFrame()}
-function simClose(){var S=SIM;if(!S)return;if(typeof histPop==='function')setTimeout(function(){histPop('sim')},0);S.play=false;S.loop=false;cancelAnimationFrame(S.raf);SIM=null;simBannerOff();$('#sim').hidden=true;document.body.classList.remove('simon');
+function simClose(){var S=SIM;if(!S)return;simGeoStop(S);if(typeof histPop==='function')setTimeout(function(){histPop('sim')},0);S.play=false;S.loop=false;cancelAnimationFrame(S.raf);SIM=null;simBannerOff();$('#sim').hidden=true;document.body.classList.remove('simon');
  try{var gl=S.gl;[S.vb,S.ib,S.qb,S.rb,S.cqb,S.fvb,S.fib,S.tr&&S.tr.vb,S.tr&&S.tr.ib,S.inner&&S.inner.vb,S.inner&&S.inner.ib].forEach(function(b){if(b)gl.deleteBuffer(b)});[S.imgTex,S.farTex,S.farSh,S.tsTex,S.blank,S.white,S.shTex,S.cmTex,S.inner&&S.inner.shTex,S.det&&S.det.tex].forEach(function(x){if(x)gl.deleteTexture(x)});[S.pT,S.pS,S.pR,S.pC,S.pTr].forEach(function(p){if(p)gl.deleteProgram(p.p)});if(S.shRaf)cancelAnimationFrame(S.shRaf);simPostFree(S);if(S.skyTex)gl.deleteTexture(S.skyTex);if(S.hk)Object.keys(S.hk).forEach(function(k){gl.deleteBuffer(S.hk[k].b)});[S.pPB,S.pPL,S.pPC,S.pHk,S.pCS,S.pT3];if(S.t3)gl.deleteBuffer(S.t3.vb);[].forEach(function(p){if(p)gl.deleteProgram(p.p)})}catch(e){}}
-function simVwRender(){var S=SIM,v=$('#smvw');if(!v)return;v.innerHTML='<span class="smvi"></span>'+SIMV.map(function(x){var on=S.view===x.k;return '<button class="tap'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" data-smv="'+x.k+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+x.i+'</svg><span>'+x.n+'</span></button>'}).join('');simVwPos();requestAnimationFrame(simVwPos)}
-function simVwPos(){var v=$('#smvw'),b=$('#smbot');if(!v||!b||!SIM)return;v.style.bottom=(b.offsetHeight+(parseFloat(getComputedStyle(b).bottom)||10)+10)+'px';var on=v.querySelector('.on'),ind=v.querySelector('.smvi');if(on&&ind){ind.style.width=on.offsetWidth+'px';ind.style.transform='translateX('+on.offsetLeft+'px)'}}
-function simMenuSync(){var S=SIM,sv=loadKV('simsave',false)===true,b=$('#smsave');b.classList.toggle('on',sv);b.setAttribute('aria-checked',sv?'true':'false');
-}
-function simMenu(on){var p=$('#smmp'),b=$('#smmn');if(!p)return;if(on){simMenuSync();p.style.top=($('#smtop .smrow').getBoundingClientRect().bottom+8)+'px';p.hidden=false}else p.hidden=true;b.setAttribute('aria-expanded',on?'true':'false')}
+function simVwRender(){if(SIM&&!$('#smmp').hidden)$('#smmp').innerHTML=simMenuHTML()}
+function simVwPos(){}
+function simMenuSync(){simVwRender()}
+function simMenu(on){var p=$('#smmp'),b=$('#smmn');if(!p)return;if(on){p.innerHTML=simMenuHTML();p.style.top=($('#smtop .smrow').getBoundingClientRect().bottom+8)+'px';p.hidden=false}else p.hidden=true;b.setAttribute('aria-expanded',on?'true':'false')}
 // 手勢：單指拖曳轉視角、雙指捏合縮放與旋轉、雙指上下推改變俯仰、點兩下回正；滑鼠滾輪縮放
 (function(){var P={},last=null,tapT=0,tapX=0,tapY=0,moved=0;
  function pts(){return Object.keys(P).map(function(k){return P[k]})}
@@ -620,9 +624,16 @@ function simMenu(on){var p=$('#smmp'),b=$('#smmn');if(!p)return;if(on){simMenuSy
  document.addEventListener('wheel',function(e){var S=SIM;if(!S||!S.g||e.target!==S.ov)return;e.preventDefault();S.tg.zoom*=Math.exp(e.deltaY*(e.ctrlKey?.01:.0016));simKick()},{passive:false});
  // iOS Safari 的捏合手勢不要變成整頁縮放
  ['gesturestart','gesturechange'].forEach(function(n){document.addEventListener(n,function(e){if(SIM&&e.target&&e.target.closest&&e.target.closest('#sim'))e.preventDefault()},{passive:false})})})();
-document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],#smplay,#smx,#smdep,#smrst,#smtime,#smal,#smmn,#smsave');if(!b){if(!$('#smmp').hidden&&!e.target.closest('#smmp'))simMenu(false);return}
+document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.closest('[data-smv],[data-sms],#smplay,#smx,#smdep,#smrst,#smtime,#smal,#smmn,#smsave,#smwx,#smme,#smorb');if(!b){if(!$('#smmp').hidden&&!e.target.closest('#smmp'))simMenu(false);return}
  if(b.id==='smmn'){simMenu($('#smmp').hidden);haptic(6);return}
  if(b.id==='smsave'){var sv=!(loadKV('simsave',false)===true);saveKV('simsave',sv);SIM.q=simAutoQ();SIM.slow=0;SIM.tr&&(SIM.tr.sid=null);simMenuSync();simFrame();haptic(6);return}
+ if(b.id==='smwx'){SIM.wxOn=!SIM.wxOn;saveKV('simwx',SIM.wxOn);if(SIM.wxOn)simWxLoad(SIM);simMenuSync();simFrame();haptic(6);return}
+ if(b.id==='smme'){SIM.meOn=!SIM.meOn;saveKV('simme',SIM.meOn);if(SIM.meOn)simGeoStart(SIM,true);else simGeoStop(SIM);simMenuSync();simFrame();haptic(6);return}
+ if(b.id==='smorb'){simMenu(false);simOrbitGo(SIM);haptic(6);return}
+ if(b.dataset.sms){SIM.spd=+b.dataset.sms;saveKV('simspd',SIM.spd);simMenuSync();haptic(4);return}
+ if(b.id==='smtime'){SIM.timeOn=!SIM.timeOn;saveKV('simtime2',SIM.timeOn);SIM.nh='';simMenuSync();simFrame();haptic(6);return}
+ if(b.id==='smdep'){var i0=(SIM_DEP.indexOf(SIM.dep)+1)%SIM_DEP.length;SIM.dep=SIM_DEP[i0];saveKV('simdep',SIM.dep);simMenuSync();simFrame();return}
+ if(b.dataset.smv){var k=b.dataset.smv;SIM.mode=k;SIM.cn=null;SIM.orbit=null;SIM.view=k==='cine'?'tp':k;simCamReset(SIM,true);saveKV('simview3',k);simMenuSync();haptic(6);simKick();simFrame();return}
  if(b.id!=='smmn'&&!$('#smmp').hidden)simMenu(false);
  if(b.id==='smx'){simClose();return}
  if(b.id==='smplay'){simSetPlay(!SIM.play);haptic(6);return}
@@ -728,31 +739,10 @@ function simMeshCyl(V,N,r0,r1,y0,y1,seg,cap){for(var i=0;i<seg;i++){var a0=i/seg
   if(cap){V.push(0,y1,0,c1*r1,y1,s1*r1,c0*r1,y1,s0*r1);N.push(0,1,0,0,1,0,0,1,0)}}}
 function simMeshSph(V,N,r,cy,seg){for(var i=0;i<seg;i++)for(var j=0;j<seg/2;j++){var t0=j/(seg/2)*Math.PI,t1=(j+1)/(seg/2)*Math.PI,p0=i/seg*Math.PI*2,p1=(i+1)/seg*Math.PI*2;
   function pt(t,p){var x=Math.sin(t)*Math.cos(p),y=Math.cos(t),z=Math.sin(t)*Math.sin(p);V.push(x*r,cy+y*r,z*r);N.push(x,y,z)}pt(t0,p0);pt(t1,p0);pt(t1,p1);pt(t0,p0);pt(t1,p1);pt(t0,p1)}}
-function simHikerInit(S){var gl=S.gl;S.pHk=simProg(gl,SIM_HK_VS,SIM_HK_FS.replace('$COM$',SIM_COM).replace('$AF$',SIM_AF));
- function mk(f){var V=[],N=[];f(V,N);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);var A=new Float32Array(V.length*2);for(var i=0;i<V.length/3;i++){A[i*6]=V[i*3];A[i*6+1]=V[i*3+1];A[i*6+2]=V[i*3+2];A[i*6+3]=N[i*3];A[i*6+4]=N[i*3+1];A[i*6+5]=N[i*3+2]}gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW);return {b:b,n:V.length/3}}
- S.hk={leg:mk(function(V,N){simMeshCyl(V,N,.075,.065,-.46,0,10,false)}),shin:mk(function(V,N){simMeshCyl(V,N,.062,.05,-.46,0,10,false);simMeshBox(V,N,0,-.49,.05,.06,.04,.12)}),
-  torso:mk(function(V,N){simMeshCyl(V,N,.16,.18,0,.56,14,true)}),pack:mk(function(V,N){var a=V.length;simMeshCyl(V,N,.15,.16,.06,.48,12,false);var m=V.length;simMeshSph(V,N,.15,0,12);for(var k=m;k<V.length;k+=3){V[k+1]=Math.max(0,V[k+1])*.45+.48}for(var i=a;i<V.length;i+=3){V[i]*=1.05;V[i+2]=V[i+2]*.62-.22}var b=V.length;simMeshCyl(V,N,.06,.06,-.2,.2,10,true);for(var j=b;j<V.length;j+=3){var x=V[j],y=V[j+1];V[j]=y;V[j+1]=.60+x;V[j+2]-=.24;var nx=N[j],ny=N[j+1];N[j]=ny;N[j+1]=nx}}),
-  head:mk(function(V,N){simMeshSph(V,N,.11,0,14)}),cap:mk(function(V,N){simMeshSph(V,N,.118,.02,14);simMeshBox(V,N,0,.0,.12,.09,.012,.06)}),
-  arm:mk(function(V,N){simMeshCyl(V,N,.05,.045,-.30,0,8,false)}),fore:mk(function(V,N){simMeshCyl(V,N,.045,.04,-.28,0,8,false);simMeshSph(V,N,.045,-.3,8)}),
-  pole:mk(function(V,N){simMeshCyl(V,N,.012,.01,-1.15,0,6,false)})}}
 function m4T(x,y,z){return [1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]}function m4RY(a){var c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]}function m4RX(a){var c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]}function m4RZ(a){var c=Math.cos(a),s=Math.sin(a);return [c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]}
 // 單點陰影：從山友位置往太陽方向看有沒有被山擋住
 function simPtShadow(S,X,Z,alt,az){if(alt<.01)return 0;var g=S.g,h0=simH(g,X,Z)+1.5,ta=Math.tan(alt),sx=Math.sin(az),sz=-Math.cos(az),best=-1e9,d=20;
  while(d<14000){var v=simH(g,X+sx*d,Z+sz*d),sl=(v-h0)/d;if(sl>best)best=sl;if((g.maxH-h0)/d<ta-.03)break;d+=15+d*.08}var df=alt-Math.atan(best),t=Math.max(0,Math.min(1,(df+.012)/.045));return t*t*(3-2*t)}
-function simHikerDraw(S,M,C,U){if(!S.hk)return;var gl=S.gl,pr=S.pHk,me=C.me,X=me[0],Z=me[2],h=simH(S.g,X,Z),ex=C.ex,hd=S.hd||0,yaw=-hd+Math.PI/2,
-  ph=S.s/0.75*Math.PI,walk=S.play?1:.25,sw=Math.sin(ph)*.42*walk,sw2=Math.sin(ph+Math.PI)*.42*walk,bob=Math.abs(Math.cos(ph))*.025*walk;
- gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.uM,false,M);simAtmU(gl,pr.u,U.A);gl.uniform3fv(pr.u.uCam,C.eye);gl.uniform3fv(pr.u.uAmb,U.amb);gl.uniform3fv(pr.u.uLd,U.ld);gl.uniform1f(pr.u.uDay,U.day);gl.uniform1f(pr.u.uFog,C.fog);gl.uniform1f(pr.u.uEx,ex);gl.uniform1f(pr.u.uHead,U.head);
- if(S.hkShT==null||Math.abs(S.hkShS-S.s)>8||S.hkShK!==S.shKey){S.hkSh=simPtShadow(S,X,Z,U.alt,U.az);S.hkShS=S.s;S.hkShK=S.shKey}gl.uniform1f(pr.u.uSh,S.hkSh);S.hkShT=1;
- var a1=gl.getAttribLocation(pr.p,'aP'),a2=gl.getAttribLocation(pr.p,'aN');gl.enableVertexAttribArray(a1);gl.enableVertexAttribArray(a2);
- var base=m4mul(m4T(X,h*ex,Z),m4RY(yaw));
- function part(mesh,mat,col){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.vertexAttribPointer(a1,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(a2,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(pr.u.uW,false,m4mul(base,mat));gl.uniform3fv(pr.u.uCol,col);gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
- var hip=.93+bob,pant=[.11,.12,.14],jack=[.72,.15,.11],packc=[.86,.42,.10],skin=[.80,.62,.48],capc=[.16,.18,.20],boot=[.20,.15,.11];
- [[-.1,sw],[.1,sw2]].forEach(function(L){var kn=Math.max(0,-L[1])*.9+.12;var th=m4mul(m4T(L[0],hip,0),m4RX(L[1]));part(S.hk.leg,th,pant);part(S.hk.shin,m4mul(m4mul(th,m4T(0,-.46,0)),m4RX(kn)),boot)});
- var tor=m4mul(m4T(0,hip-.02,0),m4RX(.08*walk+.06));part(S.hk.torso,tor,jack);part(S.hk.pack,tor,packc);
- var hd2=m4mul(tor,m4T(0,.69,.02));part(S.hk.head,hd2,skin);part(S.hk.cap,hd2,capc);
- [[-.22,-sw],[.22,-sw2]].forEach(function(A2){var sh=m4mul(m4mul(tor,m4T(A2[0],.52,0)),m4mul(m4RX(A2[1]*.8-.15),m4RZ(A2[0]>0?-.12:.12)));part(S.hk.arm,sh,jack);var fo=m4mul(m4mul(sh,m4T(0,-.30,0)),m4RX(-.55));part(S.hk.fore,fo,skin);
-  part(S.hk.pole,m4mul(m4mul(fo,m4T(0,-.30,0)),m4RX(.55+A2[1]*.3)),[.55,.56,.6])});
- gl.disableVertexAttribArray(a1);gl.disableVertexAttribArray(a2)}
 // 山友腳下的接觸陰影
 var SIM_CS_VS='attribute vec2 aQ;uniform mat4 uM;uniform vec3 uC;uniform float uR,uEx;varying vec2 vQ;void main(){vQ=aQ;gl_Position=uM*vec4(uC.x+aQ.x*uR,uC.y*uEx+.05,uC.z+aQ.y*uR*.75,1.);}';
 var SIM_CS_FS='precision highp float;varying vec2 vQ;uniform float uA;void main(){float r=length(vQ);gl_FragColor=vec4(0.,0.,0.,uA*(1.-smoothstep(.25,1.,r)));}';
@@ -800,5 +790,192 @@ function simTreeShadow(S,alt,az){var T=S.trList;if(!T||!T.length||alt<.03){S.tsO
 function simLakes(S){var g=S.g,L=[];S.m.wps.forEach(function(w){if(L.length>=4)return;if(!(w.t==='lake'||(/[湖池]$/.test(w.n)&&w.t!=='hut')))return;var ll=[w.lon,w.lat],pts=S.m.ll,best=null;
   var q=g.toXZ(w.lat,w.lon);if(Math.abs(q[0])>g.W/2||Math.abs(q[1])>g.H/2)return;var lv=simHg(g.h,g.NX,g.x0,g.z0,g.cell,q[0],q[1],g.NY);L.push(q[0],q[1],w.t==='lake'?260:120,lv)});
  S.lakes=L;S.lakeN=L.length/4}
+
+// ===================== v24：模擬體驗 =====================
+// 共用：角色著色器（布料細紋、腳邊遮蔽、皮膚柔光、金屬反光、自發光）
+var SIM_HK2_FS='precision highp float;varying vec3 vN;varying vec3 vW;uniform vec3 uCol,uCam,uAmb,uLd;uniform float uDay,uSh,uFog,uEx,uHead,uEm,uMat,uBase;uniform vec3 uHd;'+'$COM$'+'$AF$'
+ +'void main(){vec3 n=normalize(vN),v=normalize(uCam-vW);float ndl=dot(n,uLd),d=max(ndl,0.)*uSh,wr=max((ndl+.4)/1.4,0.)*uSh;'
+ +'float cloth=step(uMat,.5),skin=step(.5,uMat)*step(uMat,1.5),metal=step(1.5,uMat);'
+ +'float fab=1.+cloth*((n2(vW.xz*36.+vW.y*44.)-.5)*.14+(n2(vec2(vW.x+vW.z,vW.y)*120.)-.5)*.07)+(1.-cloth)*(n2(vW.xz*9.+vW.y*7.)-.5)*.06;'
+ +'float ao=.70+.30*clamp((vW.y-uBase)/1.7,0.,1.);float rim=pow(1.-max(dot(n,v),0.),3.);'
+ +'float ex=mix(mix(14.,26.,skin),80.,metal),ks=mix(mix(.07,.16,skin),.7,metal);float sp=pow(max(dot(reflect(-uLd,n),v),0.),ex)*uSh*ks;'
+ +'vec3 c=uCol*fab;vec3 dif=mix(vec3(d),vec3(wr)*vec3(1.,.86,.8),skin*.6);'
+ +'vec3 lit=c*(uAmb*(.36+.32*max(n.y,0.))*ao+uSunC*dif*1.05)*uDay+uSunC*sp*uDay+skyc(vec3(n.x,max(n.y,.12),n.z))*rim*(.16+.2*metal)*uDay*ao;'
+ +'if(uHead>0.)lit+=c*.28*uHead;lit=mix(lit,uCol,uEm);'
+ +'float dist=length(vW-uCam);gl_FragColor=vec4(tm(mix(lit,fcol(vW),af(vW,dist)*(1.-uEm*.7))),1.);}';
+// 網格小工具：橢球、任意旋轉位移
+function hkEll(V,N,rx,ry,rz,cx,cy,cz,seg){var a=V.length;simMeshSph(V,N,1,0,seg||18);for(var i=a;i<V.length;i+=3){V[i]=V[i]*rx+cx;V[i+1]=V[i+1]*ry+cy;V[i+2]=V[i+2]*rz+cz;var nx=N[i]/rx,ny=N[i+1]/ry,nz=N[i+2]/rz,l=Math.hypot(nx,ny,nz)||1;N[i]=nx/l;N[i+1]=ny/l;N[i+2]=nz/l}}
+function hkXf(V,N,a,rx,rz,tx,ty,tz){var cx=Math.cos(rx||0),sx=Math.sin(rx||0),cz=Math.cos(rz||0),sz=Math.sin(rz||0);for(var i=a;i<V.length;i+=3){[[V,1],[N,0]].forEach(function(q){var A=q[0],x=A[i],y=A[i+1],z=A[i+2],y2=y*cx-z*sx,z2=y*sx+z*cx,x3=x*cz-y2*sz,y3=x*sz+y2*cz;A[i]=x3+(q[1]?tx||0:0);A[i+1]=y3+(q[1]?ty||0:0);A[i+2]=z2+(q[1]?tz||0:0)})}}
+function hkCyl(V,N,r0,r1,y0,y1,seg,cap,rx,rz,tx,ty,tz){var a=V.length;simMeshCyl(V,N,r0,r1,y0,y1,seg||14,cap);if(rx||rz||tx||ty||tz)hkXf(V,N,a,rx,rz,tx,ty,tz)}
+function hkBuf(gl,f){var V=[],N=[];f(V,N);var b=gl.createBuffer(),A=new Float32Array(V.length*2);for(var i=0;i<V.length/3;i++){A[i*6]=V[i*3];A[i*6+1]=V[i*3+1];A[i*6+2]=V[i*3+2];A[i*6+3]=N[i*3];A[i*6+4]=N[i*3+1];A[i*6+5]=N[i*3+2]}gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW);return {b:b,n:V.length/3}}
+function hkProg(S){if(!S.pHk2)S.pHk2=simProg(S.gl,SIM_HK_VS,SIM_HK2_FS.replace('$COM$',SIM_COM).replace('$AF$',SIM_AF));return S.pHk2}
+// 開始畫角色：設定共用 uniform，回傳畫零件的函式
+function hkBegin(S,M,C,U,base,sh){var gl=S.gl,pr=hkProg(S);gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.uM,false,M);simAtmU(gl,pr.u,U.A);gl.uniform3fv(pr.u.uCam,C.eye);gl.uniform3fv(pr.u.uAmb,U.amb);gl.uniform3fv(pr.u.uLd,U.ld);gl.uniform1f(pr.u.uDay,U.day);gl.uniform1f(pr.u.uFog,C.fog);gl.uniform1f(pr.u.uEx,C.ex);gl.uniform1f(pr.u.uHead,U.head||0);gl.uniform1f(pr.u.uSh,sh==null?1:sh);gl.uniform1f(pr.u.uBase,base);gl.uniform1f(pr.u.uEm,0);
+ var a1=gl.getAttribLocation(pr.p,'aP'),a2=gl.getAttribLocation(pr.p,'aN');gl.enableVertexAttribArray(a1);gl.enableVertexAttribArray(a2);
+ return {pr:pr,a1:a1,a2:a2,part:function(mesh,W,col,mat,em){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.vertexAttribPointer(a1,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(a2,3,gl.FLOAT,false,24,12);gl.uniformMatrix4fv(pr.u.uW,false,W);gl.uniform3fv(pr.u.uCol,col);gl.uniform1f(pr.u.uMat,mat||0);if(em!=null)gl.uniform1f(pr.u.uEm,em);gl.drawArrays(gl.TRIANGLES,0,mesh.n);if(em)gl.uniform1f(pr.u.uEm,0)},
+  end:function(){gl.disableVertexAttribArray(a1);gl.disableVertexAttribArray(a2)}}}
+
+// ---------- 高質感登山者：外套、背包（頂袋、睡墊、水壺、背帶）、帽簷、登山杖，走路有屈膝、擺手、上坡前傾 ----------
+var HKC={jack:[.56,.13,.085],jackD:[.40,.09,.06],pant:[.105,.115,.13],gait:[.15,.16,.16],boot:[.26,.17,.10],sole:[.06,.06,.06],pack:[.17,.23,.27],packA:[.80,.43,.11],strap:[.07,.075,.085],cap:[.62,.55,.40],skin:[.78,.58,.44],pole:[.24,.25,.27],grip:[.05,.05,.05],pad:[.72,.62,.30],bottle:[.20,.45,.62]};
+function simHikerInit(S){var gl=S.gl,B=function(f){return hkBuf(gl,f)};
+ S.hk2={
+  thigh:B(function(V,N){hkCyl(V,N,.088,.07,-.44,0,16,false);hkEll(V,N,.07,.07,.07,0,-.44,0,12)}),
+  shin:B(function(V,N){hkCyl(V,N,.066,.052,-.24,0,16,false)}),
+  gait:B(function(V,N){hkCyl(V,N,.064,.058,-.41,-.22,16,false)}),
+  boot:B(function(V,N){hkEll(V,N,.058,.052,.122,0,-.43,.035,16)}),
+  sole:B(function(V,N){simMeshBox(V,N,0,-.478,.038,.06,.012,.128)}),
+  pelvis:B(function(V,N){hkEll(V,N,.165,.105,.112,0,0,0,18)}),
+  belt:B(function(V,N){hkCyl(V,N,.182,.182,-.035,.03,20,false,0,0,0,.02,-.01)}),
+  torso:B(function(V,N){hkEll(V,N,.19,.27,.125,0,.27,0,24);hkEll(V,N,.2,.07,.115,0,.45,0,20)}),
+  zip:B(function(V,N){simMeshBox(V,N,0,.28,.118,.006,.2,.006)}),
+  collar:B(function(V,N){hkCyl(V,N,.072,.066,.49,.565,16,false)}),
+  hood:B(function(V,N){hkEll(V,N,.1,.05,.055,0,.53,-.085,14)}),
+  neck:B(function(V,N){hkCyl(V,N,.044,.042,.54,.62,12,false)}),
+  head:B(function(V,N){hkEll(V,N,.092,.106,.098,0,.7,.006,24);hkEll(V,N,.02,.026,.016,-.098,.7,0,8);hkEll(V,N,.02,.026,.016,.098,.7,0,8)}),
+  cap:B(function(V,N){var a=V.length;hkEll(V,N,.102,.068,.106,0,.735,-.004,22);for(var i=a;i<V.length;i+=3)if(V[i+1]<.735)V[i+1]=.735-(.735-V[i+1])*.35;hkCyl(V,N,.13,.13,.728,.736,24,true,0,0,0,0,.012)}),
+  shade:B(function(V,N){simMeshBox(V,N,0,.712,.097,.07,.013,.006)}),
+  pack:B(function(V,N){var a=V.length;hkEll(V,N,.165,.265,.1,0,.32,-.2,24);for(var i=a;i<V.length;i+=3){var kx=Math.abs(V[i])/.165;V[i]*=1+.12*(1-kx*kx)}[-1,1].forEach(function(g){simMeshBox(V,N,g*.152,.3,-.2,.006,.2,.03)})}),
+  lid:B(function(V,N){hkEll(V,N,.13,.055,.095,0,.575,-.215,20)}),
+  pocket:B(function(V,N){hkEll(V,N,.118,.135,.04,0,.24,-.315,16)}),
+  pad:B(function(V,N){hkCyl(V,N,.058,.058,-.17,.17,20,true,0,Math.PI/2,0,.055,-.215)}),
+  bottle:B(function(V,N){hkCyl(V,N,.034,.034,0,.19,12,true,0,0,.185,.08,-.2);hkCyl(V,N,.02,.02,.19,.22,10,true,0,0,.185,.08,-.2)}),
+  straps:B(function(V,N){[-1,1].forEach(function(k){var a=V.length;simMeshBox(V,N,0,0,0,.024,.15,.011);hkXf(V,N,a,-.12,k*.08,k*.095,.34,.122)});simMeshBox(V,N,0,.36,.132,.1,.009,.008)}),
+  arm:B(function(V,N){hkCyl(V,N,.058,.047,-.27,0,16,false);hkEll(V,N,.052,.06,.055,0,0,0,14);hkEll(V,N,.05,.05,.05,0,-.27,0,10)}),
+  fore:B(function(V,N){hkCyl(V,N,.049,.04,-.25,0,14,false)}),
+  glove:B(function(V,N){hkEll(V,N,.042,.052,.04,0,-.285,.005,12)}),
+  pole:B(function(V,N){hkCyl(V,N,.011,.009,-1.12,-.06,8,false);hkCyl(V,N,.04,.04,-1.03,-1.022,14,true)}),
+  grip:B(function(V,N){hkCyl(V,N,.019,.017,-.13,.05,10,true)})};
+ S.hk=S.hk2}
+function simHikerDraw(S,M,C,U){if(!S.hk2)return;var gl=S.gl,me=C.me,X=me[0],Z=me[2],h=simH(S.g,X,Z),ex=C.ex,hd=S.hd||0,yaw=-hd+Math.PI/2;
+ // 步伐：走過的距離決定步伐相位；暫停時慢慢停下來呼吸
+ var tgt=S.play&&!S.orbit?1:0;S.wk=(S.wk==null?tgt:S.wk)+(tgt-(S.wk||0))*.12;var wk=S.wk,now=performance.now()/1000;
+ var ph=S.s/1.35*Math.PI*2+(1-wk)*0,br=Math.sin(now*1.6)*.006*(1-wk);
+ var gr=0;try{gr=(simProfE(S.m,Math.min(S.path.len,S.s+8))-simProfE(S.m,Math.max(0,S.s-8)))/16}catch(e){}var lean=Math.max(-.12,Math.min(.34,gr*.55))*.9+.05;
+ if(S.hkShT==null||Math.abs(S.hkShS-S.s)>8||S.hkShK!==S.shKey){S.hkSh=simPtShadow(S,X,Z,U.alt,U.az);S.hkShS=S.s;S.hkShK=S.shKey}S.hkShT=1;
+ var R=hkBegin(S,M,C,U,h*ex,S.hkSh),P=R.part,K=S.hk2,c=HKC;
+ var base=m4mul(m4T(X,h*ex,Z),m4RY(yaw)),bob=Math.abs(Math.cos(ph))*.028*wk,py=Math.sin(ph)*.07*wk;
+ var pel=m4mul(base,m4mul(m4T(0,.925-bob*.6+br,0),m4RY(py)));P(K.pelvis,pel,c.pant);P(K.belt,pel,c.strap);
+ var leg=function(sg,p){var th=-Math.sin(p)*.38*wk+lean*.25,kn=.08+(.82*Math.max(0,Math.cos(p))*wk)+lean*.35*(1-wk*.5);
+  var hip=m4mul(pel,m4mul(m4T(sg*.088,-.02,0),m4mul(m4RX(th),m4RZ(-sg*.03))));P(K.thigh,hip,c.pant);
+  var knee=m4mul(hip,m4mul(m4T(0,-.44,0),m4RX(kn)));P(K.shin,knee,c.pant);P(K.gait,knee,c.gait);
+  var ank=m4mul(knee,m4RX(-(th+kn)*.85));P(K.boot,ank,c.boot);P(K.sole,ank,c.sole)};
+ leg(-1,ph);leg(1,ph+Math.PI);
+ var tor=m4mul(pel,m4mul(m4RY(-py*.7),m4mul(m4T(0,.03,0),m4RX(lean+.04*wk))));
+ P(K.torso,tor,c.jack);P(K.zip,tor,c.jackD);P(K.collar,tor,c.jackD);P(K.hood,tor,c.jack);P(K.straps,tor,c.strap);
+ P(K.pack,tor,c.pack);P(K.lid,tor,c.packA);P(K.pocket,tor,c.pack.map(function(v){return v*.8}));P(K.pad,tor,c.pad);P(K.bottle,tor,c.bottle);
+ var head=m4mul(tor,m4mul(m4T(0,0,0),m4RX(-lean*.55)));P(K.neck,head,c.skin,1);P(K.head,head,c.skin,1);P(K.cap,head,c.cap);P(K.shade,head,[.05,.06,.07],2);
+ var arm=function(sg,p){var sw=Math.sin(p)*.42*wk,sh=m4mul(tor,m4mul(m4T(sg*.205,.44,0),m4mul(m4RX(sw-.12-lean*.3),m4RZ(sg*.07))));P(K.arm,sh,c.jack);
+  var fo=m4mul(sh,m4mul(m4T(0,-.27,0),m4RX(-.62-wk*.1)));P(K.fore,fo,c.jack);P(K.glove,fo,c.strap);
+  var pl=m4mul(fo,m4mul(m4T(0,-.285,.01),m4RX(.62+lean*.4-sw*.35)));P(K.grip,pl,c.grip);P(K.pole,pl,c.pole,0)};
+ arm(-1,ph+Math.PI);arm(1,ph);
+ R.end()}
+
+// ---------- 電影運鏡：跟拍、側拍、空拍、迎面，沿路自動切換；登頂自動 360° 環景 ----------
+var CINE=[{k:'follow',d:10},{k:'drone',d:8.5},{k:'side',d:7.5},{k:'follow',d:9},{k:'front',d:6.5},{k:'drone',d:7}];
+function simShotCam(S,k,u,me,hMe,ang){var g=S.g,c=S.cs,z=c.zoom,fx=Math.cos(ang),fz=Math.sin(ang),eye,ctr,cl=3,fov=58;
+ if(k==='follow'){var D=12.5*z,el=.25+c.el-.30;eye=[me[0]-fx*D*Math.cos(el),hMe+1.3+D*Math.sin(el),me[1]-fz*D*Math.cos(el)];ctr=[me[0]+fx*3,hMe+1.25,me[1]+fz*3];fov=56}
+ else if(k==='side'){var sd=(S.cn&&S.cn.sd)||1,a=ang+sd*(Math.PI/2+(-.3+.6*u)),D2=24*z;eye=[me[0]+Math.cos(a)*D2,hMe+2.2+D2*.16,me[1]+Math.sin(a)*D2];ctr=[me[0]+fx*2,hMe+1.1,me[1]+fz*2];fov=46}
+ else if(k==='front'){var D3=15*z*(1-.25*u);eye=[me[0]+fx*D3,hMe+1.2+D3*.17,me[1]+fz*D3];ctr=[me[0],hMe+1.15,me[1]];fov=50}
+ else if(k==='drone'){var D4=210*z*(1-.18*u),el4=.6;eye=[me[0]-fx*D4*Math.cos(el4),hMe+D4*Math.sin(el4),me[1]-fz*D4*Math.cos(el4)];ctr=[me[0]+fx*35,hMe,me[1]+fz*35];cl=26;fov=52}
+ else{var oa=(S.orbit?S.orbit.a0:0)+u*Math.PI*2+c.yaw,D5=46*z;eye=[me[0]+Math.cos(oa)*D5,hMe+7+D5*.12,me[1]+Math.sin(oa)*D5];ctr=[me[0],hMe+4,me[1]];cl=5;fov=64}
+ // 鏡頭不鑽進山裡；被山擋住就抬高
+ eye[1]=Math.max(eye[1],simH(g,eye[0],eye[2])+cl);for(var t=0;t<(k==='drone'?6:3);t++){var blk=false;for(var q=1;q<10;q++){var f=q/10,x=eye[0]+(ctr[0]-eye[0])*f,zq=eye[2]+(ctr[2]-eye[2])*f,y=eye[1]+(ctr[1]-eye[1])*f;if(simH(g,x,zq)>y-.8){blk=true;break}}if(!blk)break;eye[1]+=Math.max(4,Math.hypot(eye[0]-ctr[0],eye[2]-ctr[2])*.18)}
+ return {eye:eye,ctr:ctr,fov:fov}}
+function simCine(S){var g=S.g,s=S.s,me=simAt(s),hMe=simH(g,me[0],me[1]),now=performance.now()/1000,cn=S.cn;if(S.hd==null)S.hd=simHeading(S,s);
+ if(!cn){cn=S.cn={i:0,t0:now,bl:1,prev:null,k:'follow',sd:1}}
+ var k,u;if(S.orbit){k='orbit';u=Math.min(1,(now-S.orbit.t0)/S.orbit.dur)}
+ else if(S.mode!=='cine'){k='follow';u=0}
+ else{var sh=CINE[cn.i];if(S.play&&now-cn.t0>sh.d){cn.prev=cn.last;cn.i=(cn.i+1)%CINE.length;cn.t0=now;cn.bt=now;cn.sd=-cn.sd;sh=CINE[cn.i]}k=sh.k;u=S.play?Math.min(1,(now-cn.t0)/sh.d):0}
+ if(cn.k!==k&&!cn.bt){cn.prev=cn.last;cn.bt=now}cn.k=k;
+ var cur=simShotCam(S,k,u,me,hMe,S.hd+S.cs.yaw),b=cn.bt?Math.min(1,(now-cn.bt)/1.9):1,e=b*b*(3-2*b);cn.bl=b;if(b>=1)cn.bt=0;
+ var eye=cur.eye,ctr=cur.ctr,fov=cur.fov;if(cn.prev&&b<1){var P=cn.prev,L=function(a,c){return a.map(function(v,i){return v+(c[i]-v)*e})};eye=L(P.eye,eye);ctr=L(P.ctr,ctr);fov=P.fov+(fov-P.fov)*e}
+ cn.last={eye:eye.slice(),ctr:ctr.slice(),fov:fov};
+ var fx=Math.cos(S.hd),fz=Math.sin(S.hd),dist=Math.hypot(eye[0]-me[0],eye[2]-me[1]),fog=g.far?30000:Math.max(8000,g.ext*.7);
+ return {eye:eye,ctr:ctr,near:dist>120?3:.7,far:g.far?g.far.R*2.3:fog*2.6,fov:fov,fog:fog,ex:1,me:[me[0],hMe,me[1]],fwd:[fx,fz]}}
+// 登頂時停下來環景一圈（約 11 秒），山名標籤會一起出現
+function simOrbitTick(S,ts){if(S.orbit){if(performance.now()/1000-S.orbit.t0>S.orbit.dur){S.orbit=null;if(S.cn){S.cn.prev=S.cn.last;S.cn.bt=performance.now()/1000;S.cn.t0=S.cn.bt}return false}return true}
+ if(S.mode!=='cine'||!S.A)return false;for(var i=0;i<S.A.length;i++){var a=S.A[i];if(a.w.t==='peak'&&!S.orbDone[i]&&S.s>=a.s-3&&S.s<=a.s+60){S.orbDone[i]=1;simOrbitStart(S);return true}}return false}
+function simOrbitStart(S){var me=simAt(S.s);S.orbit={t0:performance.now()/1000,dur:11,a0:(S.hd||0)+Math.PI};if(S.cn){S.cn.prev=S.cn.last;S.cn.bt=S.orbit.t0}simBanner('山頂 360° 環景','看看四周的山，標籤是山名與海拔','peak');simKick()}
+function simOrbitGo(S){if(!S||!S.A)return;var best=null;S.A.forEach(function(a,i){if(a.w.t==='peak'&&(!best||a.w.e>best.w.e))best=a});if(!best)return;simSeek(best.s);S.hd=null;simOrbitStart(S)}
+
+// ---------- 依預報天氣：雲量、能見度、降雨（Open-Meteo 逐時，16 天內） ----------
+function simWxLoad(S){if(S.wx||S.wxLoading||!S.g&&!S.m)return;var mid=S.m.ll[Math.floor(S.m.ll.length/2)],d=S.date,ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),dd=Math.round((new Date(d.toDateString())-new Date(new Date().toDateString()))/864e5);
+ if(dd>15||dd<0){S.wxNote='只能顯示 16 天內的預報';S.wx={none:1};simMenuSync();return}
+ S.wxLoading=true;fetch('https://api.open-meteo.com/v1/forecast?latitude='+mid[1].toFixed(3)+'&longitude='+mid[0].toFixed(3)+'&hourly=cloud_cover,precipitation,visibility,weather_code&timezone=Asia%2FTaipei&start_date='+ds+'&end_date='+ds).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var J=Array.isArray(j)?j[0]:j;if(!J||!J.hourly)throw 0;S.wx=J.hourly;S.wxLoading=false;S.wxNote='';if(SIM===S){simMenuSync();simFrame()}}).catch(function(){S.wxLoading=false;S.wx={none:1};S.wxNote='預報暫時無法取得';if(SIM===S)simMenuSync()})}
+function simWxMod(S,C,A,ck){if(!S.wxOn||!S.wx||S.wx.none||!S.wx.cloud_cover)return null;var hr=ck.d.getHours(),H=S.wx,cv=(H.cloud_cover[hr]||0)/100,pr=H.precipitation[hr]||0,vis=H.visibility&&H.visibility[hr]!=null?H.visibility[hr]:24000;
+ C.fog=Math.min(C.fog,Math.max(350,vis*1.15));A.sunC=A.sunC.map(function(v){return v*(1-.6*cv*cv)});
+ var note=(pr>=.2?'降雨 '+pr.toFixed(1)+' mm':'雲量 '+Math.round(cv*100)+'%')+'・能見度 '+(vis>=10000?Math.round(vis/1000):(vis/1000).toFixed(1))+' km';if(note!==S.wxNow){S.wxNow=note;var e=$('#smstat');if(e){e.textContent='預報 '+String(hr).padStart(2,'0')+' 時・'+note;e.hidden=false}}
+ return {cld:Math.min(1,.35+cv*.75),dim:1-.28*cv,rain:pr}}
+// 第二層畫面：降雨、你的位置、遇見的動物
+function simOverlay2(S,dpr,W,H,WX){var c=S.ov.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ if(WX&&WX.rain>=.2&&S.view!=='over'){var n=Math.min(220,40+WX.rain*45),t=performance.now()/1000;c.strokeStyle='rgba(225,232,240,.38)';c.lineWidth=1;c.beginPath();for(var i=0;i<n;i++){var x=((i*97.13+t*240*(1+i%3*.2))%(W+60))-30,y=((i*53.7+t*900*(1+i%5*.1))%(H+80))-40;c.moveTo(x,y);c.lineTo(x-4,y+16)}c.stroke();S.rainOn=true}else S.rainOn=false;
+ // 你的位置
+ if(S.meOn&&S.gp&&S.gp.X!=null){var h=simH(S.g,S.gp.X,S.gp.Z),p=simProj(S,S.gp.X,(h+(S.view==='over'?60:S.view==='drone'?30:8))*S.C.ex,S.gp.Z,W,H);if(p&&p[0]>10&&p[0]<W-10&&p[1]>60&&p[1]<H-60){var tx='你在這裡'+(S.gp.off>60?'・離路線 '+(S.gp.off>=1000?(S.gp.off/1000).toFixed(1)+' km':Math.round(S.gp.off/10)*10+' m'):''),tw=c.measureText(tx).width+20;c.font='700 12.5px "Noto Sans TC",-apple-system,sans-serif';tw=c.measureText(tx).width+22;
+  c.fillStyle='#2F6FA8';simRR(c,p[0]-tw/2,p[1]-38,tw,24,12);c.fill();c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='center';c.fillText(tx,p[0],p[1]-25.5);c.textAlign='left';c.beginPath();c.moveTo(p[0]-5,p[1]-14);c.lineTo(p[0]+5,p[1]-14);c.lineTo(p[0],p[1]-8);c.closePath();c.fillStyle='#2F6FA8';c.fill()}}
+ // 動物標籤
+ if(S.wild&&S.view==='tp'){c.font='700 12px "Noto Sans TC",-apple-system,sans-serif';S.wild.forEach(function(a){if(!a.vis||a.d>110)return;var p=simProj(S,a.X,(a.h+a.sp.lh)*S.C.ex,a.Z,W,H);if(!p||p[1]<70||p[1]>H-170)return;var tw=c.measureText(a.sp.n).width+20;c.globalAlpha=Math.max(.35,Math.min(1,(110-a.d)/40));c.fillStyle='rgba(251,247,239,.92)';simRR(c,p[0]-tw/2,p[1]-30,tw,22,11);c.fill();c.fillStyle='#4B6B2E';c.textBaseline='middle';c.textAlign='center';c.fillText(a.sp.n,p[0],p[1]-18.5);c.textAlign='left';c.globalAlpha=1})}}
+
+// ---------- 我的位置：定位已允許就自動顯示（不會主動跳出權限詢問，除非在選單打開） ----------
+function simGeoStart(S,ask){if(!S.meOn||S.geoW!=null||!navigator.geolocation)return;function go(){S.geoW=navigator.geolocation.watchPosition(function(p){simGeoSet(S,p.coords.latitude,p.coords.longitude)},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
+ if(typeof GEO!=='undefined'&&GEO.pos)setTimeout(function(){simGeoSet(S,GEO.pos.la,GEO.pos.lo)},0);
+ if(ask){go();return}try{navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted'&&SIM===S&&S.geoW==null)go()}).catch(function(){})}catch(e){}}
+function simGeoStop(S){if(S&&S.geoW!=null){try{navigator.geolocation.clearWatch(S.geoW)}catch(e){}S.geoW=null}if(S)S.gp=null}
+function simGeoSet(S,la,lo){if(SIM!==S||!S.g)return;var q=S.g.toXZ(la,lo),F=S.g.far,R=F?F.R:Math.max(S.g.W,S.g.H)/2;if(Math.abs(q[0])>R||Math.abs(q[1])>R){S.gp=null;return}var P=S.path.P,b=1e9;for(var i=0;i<P.length;i+=3){var d=Math.hypot(P[i][0]-q[0],P[i][1]-q[1]);if(d<b)b=d}S.gp={X:q[0],Z:q[1],off:b};simFrame()}
+// 3D 裡的定位光柱
+function simBeacon(S,M,C,U){if(!S.meOn||!S.gp||S.gp.X==null)return;var gl=S.gl;if(!S.bcn)S.bcn={col:hkBuf(gl,function(V,N){hkCyl(V,N,1,.6,0,1,24,false)}),disc:hkBuf(gl,function(V,N){hkCyl(V,N,1,1,0,.02,32,true)})};
+ var h=simH(S.g,S.gp.X,S.gp.Z),d=Math.hypot(C.eye[0]-S.gp.X,C.eye[2]-S.gp.Z),k=Math.max(1,d/60),t=performance.now()/1000,pu=.85+.15*Math.sin(t*3);
+ var R=hkBegin(S,M,C,U,h*C.ex,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.disable(gl.CULL_FACE);
+ R.part(S.bcn.col,m4mul(m4T(S.gp.X,h*C.ex,S.gp.Z),[.5*k,0,0,0,0,22*k,0,0,0,0,.5*k,0,0,0,0,1]),[.10*pu,.24*pu,.45*pu],0,1);
+ R.part(S.bcn.disc,m4mul(m4T(S.gp.X,h*C.ex+.15,S.gp.Z),[3*k*pu,0,0,0,0,1,0,0,0,0,3*k*pu,0,0,0,0,1]),[.08,.2,.4],0,1);
+ gl.depthMask(true);gl.disable(gl.BLEND);R.end();if(!S.bcnT){S.bcnT=setInterval(function(){if(SIM!==S){clearInterval(S.bcnT);return}if(!S.loop&&!S.play)simFrame()},120)}}
+
+// ---------- 野生動物：依真實海拔棲地，偶爾出現在步道旁 ----------
+var WILD=[{k:'sambar',n:'水鹿',lo:2000,hi:3700,w:3,lh:1.9,note:'台灣最大的鹿，常在高山草坡與森林邊緣活動'},{k:'muntjac',n:'山羌',lo:300,hi:2800,w:3,lh:.9,note:'體型小，常聽到牠像狗一樣的叫聲'},{k:'macaque',n:'台灣獼猴',lo:0,hi:2600,w:3,lh:1,note:'不要餵食，食物收在背包裡'},{k:'pheasant',n:'帝雉',lo:1800,hi:3300,w:2,lh:.75,note:'台灣特有種，清晨常在步道旁出現'},{k:'bear',n:'台灣黑熊',lo:1200,hi:3200,w:.35,lh:1.6,note:'遇到時慢慢後退、不要奔跑，讓牠知道你在'}];
+function simWildInit(S){var len=S.path.len,n=Math.max(2,Math.min(6,Math.round(len/2600))),seed=0,id=String(S.m.id||'');for(var i=0;i<id.length;i++)seed=(seed*31+id.charCodeAt(i))%100000;var rnd=function(){seed=(seed*9301+49297)%233280;return seed/233280},L=[];
+ for(var j=0;j<n;j++){var s=len*(.12+.8*(j+rnd()*.7)/n),e=simProfE(S.m,s),ok=WILD.filter(function(w){return e>=w.lo&&e<=w.hi});if(!ok.length)continue;var tw=ok.reduce(function(a,w){return a+w.w},0),r=rnd()*tw,sp=ok[0];for(var q=0;q<ok.length;q++){r-=ok[q].w;if(r<=0){sp=ok[q];break}}
+  var p=simAt(s),p2=simAt(Math.min(len,s+8)),dx=p2[0]-p[0],dz=p2[1]-p[1],l=Math.hypot(dx,dz)||1,side=rnd()<.5?-1:1,off=(sp.k==='pheasant'?5:sp.k==='macaque'?8:14)+rnd()*(sp.k==='bear'?40:18),X=p[0]-dz/l*off*side,Z=p[1]+dx/l*off*side;
+  L.push({sp:sp,s:s,X:X,Z:Z,h:simH(S.g,X,Z),yaw:rnd()*6.28,ph:rnd()*6,seen:false})}
+ S.wild=L;S.wm={}}
+function simWildBusy(S){return !!(S.wild&&S.wild.some(function(a){return a.vis&&a.d<120}))}
+function simWildMesh(S,k){if(S.wm[k])return S.wm[k];var gl=S.gl,B=function(f){return hkBuf(gl,f)},m={};
+ if(k==='sambar'||k==='muntjac'){var s=k==='sambar'?1:.52;m.body=B(function(V,N){hkEll(V,N,.26*s,.3*s,.62*s,0,1.08*s,0,20);hkEll(V,N,.2*s,.22*s,.18*s,0,1.1*s,-.52*s,14)});
+  m.leg=B(function(V,N){hkCyl(V,N,.055*s,.03*s,-.86*s,0,10,false);hkEll(V,N,.035*s,.04*s,.045*s,0,-.88*s,.01,8)});
+  m.neck=B(function(V,N){hkCyl(V,N,.14*s,.1*s,0,.42*s,14,false,-.62,0,0,0,0)});m.head=B(function(V,N){hkEll(V,N,.09*s,.1*s,.2*s,0,0,.1*s,14);hkEll(V,N,.04*s,.07*s,.02*s,-.08*s,.09*s,-.02,8);hkEll(V,N,.04*s,.07*s,.02*s,.08*s,.09*s,-.02,8)});
+  m.ant=B(function(V,N){[-1,1].forEach(function(g){hkCyl(V,N,.014*s,.008*s,0,.36*s,6,false,-.3,g*.35,g*.05*s,.1*s,-.02);hkCyl(V,N,.01*s,.006*s,0,.16*s,6,false,-1.0,g*.2,g*.1*s,.25*s,.04*s)})});
+  m.tail=B(function(V,N){hkEll(V,N,.05*s,.1*s,.04*s,0,1.15*s,-.66*s,8)});m.col=k==='sambar'?[.27,.20,.14]:[.50,.31,.17];m.s=s}
+ else if(k==='bear'){m.body=B(function(V,N){hkEll(V,N,.38,.38,.68,0,.72,0,22)});m.leg=B(function(V,N){hkCyl(V,N,.11,.1,-.55,0,12,false);hkEll(V,N,.11,.06,.14,0,-.56,.04,10)});m.neck=B(function(V,N){hkEll(V,N,.24,.24,.2,0,0,0,14)});
+  m.head=B(function(V,N){hkEll(V,N,.2,.19,.2,0,0,0,16);hkEll(V,N,.09,.08,.13,0,-.04,.18,12);hkEll(V,N,.06,.06,.03,-.14,.15,-.02,8);hkEll(V,N,.06,.06,.03,.14,.15,-.02,8)});m.chest=B(function(V,N){[-1,1].forEach(function(g){var a=V.length;simMeshBox(V,N,0,0,0,.035,.012,.14);hkXf(V,N,a,1.15,g*.55,g*.07,.88,.52)})});m.col=[.05,.05,.06];m.s=1}
+ else if(k==='macaque'){m.body=B(function(V,N){hkEll(V,N,.17,.22,.15,0,.3,0,18);hkEll(V,N,.18,.1,.2,0,.12,.04,14)});m.head=B(function(V,N){hkEll(V,N,.11,.11,.1,0,0,0,16)});m.face=B(function(V,N){hkEll(V,N,.07,.075,.04,0,-.01,.075,12)});
+  m.leg=B(function(V,N){hkCyl(V,N,.04,.032,-.24,0,10,false)});m.tail=B(function(V,N){hkCyl(V,N,.025,.015,0,.32,8,false,1.9,0,0,.12,-.14)});m.col=[.47,.41,.33];m.s=1}
+ else{m.body=B(function(V,N){hkEll(V,N,.1,.11,.19,0,.26,0,16)});m.head=B(function(V,N){hkEll(V,N,.05,.055,.06,0,0,0,12);hkEll(V,N,.012,.012,.03,0,-.01,.06,6)});m.face=B(function(V,N){hkEll(V,N,.03,.03,.02,-.035,.005,.02,8);hkEll(V,N,.03,.03,.02,.035,.005,.02,8)});
+  m.tail=B(function(V,N){var a=V.length;simMeshBox(V,N,0,0,0,.03,.006,.34);hkXf(V,N,a,-.28,0,0,.3,-.48)});m.bar=B(function(V,N){for(var i=0;i<5;i++){var a=V.length;simMeshBox(V,N,0,0,0,.032,.008,.012);hkXf(V,N,a,-.28,0,0,.31+.03*0-.0+0,-.24-i*.13)}});
+  m.leg=B(function(V,N){hkCyl(V,N,.012,.01,-.17,0,6,false)});m.col=[.09,.12,.22];m.s=1}
+ return S.wm[k]=m}
+function simWildDraw(S,M,C,U){if(S.view!=='tp'||!S.g||!S.path)return;if(!S.wild)simWildInit(S);if(!S.wild.length)return;var gl=S.gl,t=performance.now()/1000,me=C.me;gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);var R=null;
+ S.wild.forEach(function(a){a.d=Math.hypot(C.eye[0]-a.X,C.eye[2]-a.Z);var dm=Math.hypot(me[0]-a.X,me[2]-a.Z);a.vis=a.d<280;if(!a.vis)return;
+  if(!a.seen&&dm<60&&S.play){a.seen=true;simBanner('遇見'+a.sp.n,a.sp.note,'view')}
+  var look=dm<45?Math.atan2(me[0]-a.X,me[2]-a.Z):a.yaw;a.cy=(a.cy==null?look:a.cy)+Math.atan2(Math.sin(look-(a.cy||0)),Math.cos(look-(a.cy||0)))*.06;
+  if(!R)R=hkBegin(S,M,C,U,a.h*C.ex,1);var m=simWildMesh(S,a.sp.k),P=R.part,s=m.s,base=m4mul(m4T(a.X,a.h*C.ex,a.Z),m4RY(a.cy)),k=a.sp.k,tt=t+a.ph,graze=dm>30?(Math.sin(tt*.6)>.2?1:0):0;
+  if(k==='sambar'||k==='muntjac'){[[-1,.42],[1,.42],[-1,-.42],[1,-.42]].forEach(function(q){P(m.leg,m4mul(base,m4T(q[0]*.15*s,.92*s,q[1]*s)),m.col)});P(m.body,base,m.col);P(m.tail,base,m.col.map(function(v){return v*1.4}));
+   var nk=m4mul(base,m4mul(m4T(0,1.2*s,.5*s),m4RX(graze*.95-.05)));P(m.neck,nk,m.col);var hd=m4mul(nk,m4mul(m4T(0,.36*s,.24*s),m4RX(-graze*.5+.15+Math.sin(tt*2)*.03)));P(m.head,hd,m.col.map(function(v){return v*.85}));if(k==='sambar'||a.ph>3)P(m.ant,hd,[.42,.34,.24])}
+  else if(k==='bear'){[[-1,.36],[1,.36],[-1,-.36],[1,-.36]].forEach(function(q){P(m.leg,m4mul(base,m4T(q[0]*.22,.56,q[1])),m.col)});P(m.body,base,m.col);P(m.chest,base,[.82,.80,.72]);var bh=m4mul(base,m4mul(m4T(0,.9,.68),m4RX(.2+graze*.5)));P(m.neck,bh,m.col);P(m.head,m4mul(bh,m4T(0,.06,.16)),m.col)}
+  else if(k==='macaque'){P(m.body,base,m.col);P(m.tail,base,m.col);[-1,1].forEach(function(g){P(m.leg,m4mul(base,m4mul(m4T(g*.12,.38,.08),m4RX(-.9+Math.sin(tt*1.3+g)*.15))),m.col)});var mh=m4mul(base,m4mul(m4T(0,.6,.03),m4RY(Math.sin(tt*.7)*.5)));P(m.head,mh,m.col);P(m.face,mh,[.80,.45,.38],1)}
+  else{var hop=Math.max(0,Math.sin(tt*1.7))*.0;[-1,1].forEach(function(g){P(m.leg,m4mul(base,m4T(g*.04,.17,0)),[.65,.6,.55])});P(m.body,base,m.col);P(m.tail,base,m.col);P(m.bar,base,[.85,.85,.82]);var ph2=m4mul(base,m4mul(m4T(0,.36-graze*.12,.17+graze*.04),m4RX(graze*1.0)));P(m.head,ph2,m.col);P(m.face,ph2,[.75,.14,.12],1)}});
+ if(R)R.end();gl.disable(gl.CULL_FACE)}
+
+// ---------- 剖面加上分日與山屋標記，點一下會吸附到最近的標記 ----------
+function simProfile(){var S=SIM,svg=$('#smprof'),W=svg.clientWidth||320,H=46,pr=S.m.prof,mx=pr[pr.length-1][0]||1,lo=Infinity,hi=-Infinity;pr.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
+ S.pmax=mx;S.pw=W;var span=Math.max(200,hi-lo),Y=function(e){return 6+(1-(e-lo)/span)*(H-10)},pts=pr.map(function(p){return (p[0]/mx*W).toFixed(1)+','+Y(p[1]).toFixed(1)}).join(' ');
+ var ticks='',days='',snaps=[];
+ S.days.forEach(function(B,j){var x=simProfKm(B.s)/mx*W;snaps.push(B.s);days+='<line x1="'+x.toFixed(1)+'" y1="0" x2="'+x.toFixed(1)+'" y2="'+H+'" stroke="var(--ink2)" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/><text x="'+(x+4).toFixed(1)+'" y="10" font-size="9.5" font-weight="800" fill="var(--ink2)">D'+(j+2)+'</text>'});
+ if(S.days.length)days+='<text x="3" y="10" font-size="9.5" font-weight="800" fill="var(--ink2)">D1</text>';
+ S.A.forEach(function(a){var x=simProfKm(a.s)/mx*W,c=SIMC[a.w.t]||'#6E6458',y=Y(a.w.e);if(a.w.t==='hut'||a.w.t==='camp'){snaps.push(a.s);ticks+='<g transform="translate('+x.toFixed(1)+','+(y-1).toFixed(1)+')"><circle r="5.2" fill="'+c+'" stroke="#fff" stroke-width="1.3"/><path d="M-2.6 .4L0-2.2 2.6 .4M-1.8 0v2.2h3.6V0" fill="none" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></g>'}
+  else if(a.w.t==='peak'){snaps.push(a.s);ticks+='<path d="M'+x.toFixed(1)+' '+(y-6).toFixed(1)+'l4.6 7.6h-9.2z" fill="'+c+'" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>'}
+  else if(a.w.t==='risk')ticks+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+c+'" stroke="#fff" stroke-width="1"/>'});
+ S.snaps=snaps;svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ svg.innerHTML=days+'<polygon points="0,'+H+' '+pts+' '+W+','+H+'" fill="var(--smpf)"/><polyline points="'+pts+'" fill="none" stroke="var(--ink2)" stroke-width="1.4"/>'+ticks+'<g id="smpcur"><line x1="0" y1="0" x2="0" y2="'+H+'" stroke="#B23A2E" stroke-width="2"/><circle cx="0" cy="3" r="3.5" fill="#B23A2E"/></g>'}
+// 剖面點擊吸附：離山屋、山頂、分日點 12px 內就跳到那裡
+document.addEventListener('pointerup',function(e){var S=SIM;if(!S||!S.g||!S.snaps||!e.target.closest||!e.target.closest('#smprof'))return;var svg=$('#smprof'),r=svg.getBoundingClientRect(),x=e.clientX-r.left,best=null,bd=13;
+ S.snaps.forEach(function(s){var sx=simProfKm(s)/S.pmax*r.width,d=Math.abs(sx-x);if(d<bd){bd=d;best=s}});if(best!=null){simSeek(best+.5);haptic(5)}},true);
 
 var SIMOPEN_REAL=simOpen;
