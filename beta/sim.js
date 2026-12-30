@@ -429,7 +429,7 @@ function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInn
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  if(S.ov.width!==Math.round(W*odpr)||S.ov.height!==Math.round(H*odpr)){S.ov.width=Math.round(W*odpr);S.ov.height=Math.round(H*odpr)}
  var PP=simPostSetup(S,cv.width,cv.height);Q=SIMQ[S.q];
- var C=simCam(S),P=m4per(C.fov*Math.PI/180,W/H,C.near,C.far),Vw=m4look(C.eye,C.ctr,[0,1,0]),M=m4mul(P,Vw);S.M=M;S.C=C;
+ var C=simCam(S),P=m4per(C.fov*Math.PI/180,W/H,C.near,C.far);if(S.view==='tp')P[9]=-.2*(H>W?1:.4);var Vw=m4look(C.eye,C.ctr,[0,1,0]),M=m4mul(P,Vw);S.M=M;S.C=C;
  var ck=simClock(S.s),sp=S.timeOn?sunPos(ck.d,S.g.lat0,S.g.lon0):{alt:36*Math.PI/180,az:122*Math.PI/180},altD=sp.alt*180/Math.PI,L=simLight(altD),sun=[Math.sin(sp.az)*Math.cos(sp.alt),Math.sin(sp.alt),-Math.cos(sp.az)*Math.cos(sp.alt)];
  var night=altD<-4,head=night&&(S.view==='fp'||S.view==='tp')?1:0;S.night=night;
  // 光線：太陽光色、天空環境光、晨昏光暈；夜裡改成微弱的月光
@@ -989,5 +989,138 @@ function simProfile(){var S=SIM,svg=$('#smprof'),W=svg.clientWidth||320,H=46,pr=
 // 剖面點擊吸附：離山屋、山頂、分日點 12px 內就跳到那裡
 document.addEventListener('pointerup',function(e){var S=SIM;if(!S||!S.g||!S.snaps||!e.target.closest||!e.target.closest('#smprof'))return;var svg=$('#smprof'),r=svg.getBoundingClientRect(),x=e.clientX-r.left,best=null,bd=13;
  S.snaps.forEach(function(s){var sx=simProfKm(s)/S.pmax*r.width,d=Math.abs(sx-x);if(d<bd){bd=d;best=s}});if(best!=null){simSeek(best+.5);haptic(5)}},true);
+
+// ===================== v32：高質感登山者（單一平滑網格＋骨架蒙皮）=====================
+// 骨架：0 骨盆 1 胸 2 頭 3-5 左上臂/前臂/手 6-8 右 9-11 左大腿/小腿/腳 12-14 右 15/16 登山杖
+var HK3J=[[0,.95,0],[0,1.05,0],[0,1.47,0],[-.19,1.405,0],[-.19,1.125,0],[-.19,.875,0],[.19,1.405,0],[.19,1.125,0],[.19,.875,0],[-.095,.93,0],[-.095,.5,0],[-.095,.08,0],[.095,.93,0],[.095,.5,0],[.095,.08,0],[-.19,.805,.012],[.19,.805,.012]];
+var HK3C={jack:[.60,.15,.10],jackD:[.42,.10,.07],jackT:[.85,.80,.74],pant:[.22,.24,.28],pantK:[.17,.19,.22],gait:[.20,.22,.22],boot:[.30,.20,.12],bootL:[.40,.28,.17],sole:[.07,.07,.07],pack:[.18,.26,.31],packD:[.12,.17,.21],packA:[.14,.20,.24],strap:[.09,.10,.11],beanie:[.19,.21,.24],beanieB:[.28,.30,.34],skin:[.80,.60,.47],hair:[.17,.13,.10],glass:[.05,.09,.13],gaiter:[.20,.42,.46],glove:[.10,.11,.12],pad:[.36,.42,.30],bottle:[.75,.78,.80],pole:[.55,.57,.60],grip:[.06,.06,.06],buckle:[.05,.05,.05]};
+function hk3V(a,b,c){return [a,b,c]}
+function hk3sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]}function hk3cr(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}function hk3dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}function hk3nz(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]}
+function hk3ss(e0,e1,x){var t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
+// 通用格點網格：f(i,j) 回傳 {p,o(朝外參考點),c,m,b0,b1,w}；法線用相鄰點計算，繞向自動修正
+function hk3Grid(O,nu,nv,f,closeU){var G=[];for(var i=0;i<=nu;i++){G[i]=[];for(var j=0;j<=nv;j++)G[i][j]=f(closeU&&i===nu?0:i,j)}
+ var N=[];for(i=0;i<=nu;i++){N[i]=[];for(j=0;j<=nv;j++){var ia=closeU?(i-1+nu)%nu:Math.max(0,i-1),ib=closeU?(i+1)%nu:Math.min(nu,i+1),ja=Math.max(0,j-1),jb=Math.min(nv,j+1);
+  var du=hk3sub(G[ib][j].p,G[ia][j].p),dv=hk3sub(G[i][jb].p,G[i][ja].p),n=hk3cr(du,dv),out=hk3sub(G[i][j].p,G[i][j].o);if(Math.hypot(n[0],n[1],n[2])<1e-9)n=out;n=hk3nz(n);if(hk3dot(n,out)<0)n=[-n[0],-n[1],-n[2]];N[i][j]=n}}
+ function put(i,j){var g=G[i][j],n=N[i][j];O.push(g.p[0],g.p[1],g.p[2],n[0],n[1],n[2],g.c[0],g.c[1],g.c[2],g.b0,g.b1==null?g.b0:g.b1,g.w==null?1:g.w,g.m||0)}
+ for(i=0;i<nu;i++)for(j=0;j<nv;j++){var q=[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]];for(var t=0;t<6;t+=3){var A=G[q[t][0]][q[t][1]].p,B=G[q[t+1][0]][q[t+1][1]].p,C=G[q[t+2][0]][q[t+2][1]].p,fn=hk3cr(hk3sub(B,A),hk3sub(C,A));if(Math.hypot(fn[0],fn[1],fn[2])<1e-12)continue;
+  var nn=N[q[t][0]][q[t][1]],nb=N[q[t+1][0]][q[t+1][1]],nc=N[q[t+2][0]][q[t+2][1]],avg=[nn[0]+nb[0]+nc[0],nn[1]+nb[1]+nc[1],nn[2]+nb[2]+nc[2]];
+  if(hk3dot(fn,avg)>=0){put(q[t][0],q[t][1]);put(q[t+1][0],q[t+1][1]);put(q[t+2][0],q[t+2][1])}else{put(q[t][0],q[t][1]);put(q[t+2][0],q[t+2][1]);put(q[t+1][0],q[t+1][1])}}}}
+// 沿折線掃出的管狀體：prof(v) 回傳 {rx,rz,dz,e(超橢圓指數)}；兩端自動做圓頂
+function hk3Sweep(O,pts,prof,skin,col,opt){opt=opt||{};var L=[0];for(var k=1;k<pts.length;k++)L.push(L[k-1]+Math.hypot.apply(null,hk3sub(pts[k],pts[k-1])));var TL=L[L.length-1];
+ function at(v){var s=v*TL,k=1;while(k<pts.length-1&&L[k]<s)k++;var f=(s-L[k-1])/((L[k]-L[k-1])||1);f=Math.max(0,Math.min(1,f));var a=pts[k-1],b=pts[k];return {c:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f],t:hk3nz(hk3sub(b,a))}}
+ var nv=opt.nv||28,nu=opt.nu||22,capN=opt.cap===false?0:4,rows=[];
+ for(var r=0;r<=capN;r++)rows.push({v:0,k:-1+r/capN*1,cap:-1+r/capN});for(r=1;r<nv;r++)rows.push({v:r/nv});for(r=0;r<=capN;r++)rows.push({v:1,cap:r/capN});
+ if(!capN){rows=[];for(r=0;r<=nv;r++)rows.push({v:r/nv})}
+ hk3Grid(O,nu,rows.length-1,function(i,j){var R=rows[j],v=R.v,A=at(Math.min(.9999,Math.max(1e-4,v))),P=prof(v),t=A.t;
+  var side=hk3nz(hk3sub([1,0,0],[t[0]*t[0],t[0]*t[1],t[0]*t[2]]));if(Math.abs(t[0])>.85)side=hk3nz(hk3sub([0,1,0],[t[1]*t[0],t[1]*t[1],t[1]*t[2]]));var fwd=hk3nz(hk3cr(t,side));if(fwd[2]<0&&Math.abs(t[1])<.5||(Math.abs(t[1])>=.5&&fwd[2]<0))fwd=[-fwd[0],-fwd[1],-fwd[2]];
+  var sc=1,off=0;if(R.cap!=null){var th=Math.abs(R.cap)*Math.PI/2;sc=Math.cos(th);off=Math.sin(th)*Math.min(P.rx,P.rz)*(opt.capK||.9)*(R.cap<0?-1:1)}
+  var a=i/nu*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),e=P.e||2,x=Math.sign(ca)*Math.pow(Math.abs(ca),2/e),z=Math.sign(sa)*Math.pow(Math.abs(sa),2/e);
+  var rz=P.rz*(z<0&&P.bk?P.bk:1),c0=[A.c[0]+t[0]*off+fwd[0]*(P.dz||0),A.c[1]+t[1]*off+fwd[1]*(P.dz||0),A.c[2]+t[2]*off+fwd[2]*(P.dz||0)];
+  var p=[c0[0]+(side[0]*P.rx*x+fwd[0]*rz*z)*sc,c0[1]+(side[1]*P.rx*x+fwd[1]*rz*z)*sc,c0[2]+(side[2]*P.rx*x+fwd[2]*rz*z)*sc];
+  var S=skin(v,p),C=col(v,a,p);return {p:p,o:[A.c[0]+t[0]*off*.3,A.c[1]+t[1]*off*.3,A.c[2]+t[2]*off*.3],c:C[0],m:C[1],b0:S[0],b1:S[1],w:S[2]}},true)}
+// 超橢球（圓角方塊）
+function hk3Blob(O,c,r,e,bone,col,mat,opt){opt=opt||{};var nu=opt.nu||24,nv=opt.nv||16;
+ hk3Grid(O,nu,nv,function(i,j){var u=i/nu*Math.PI*2,v=-Math.PI/2+j/nv*Math.PI,cv=Math.cos(v),sv=Math.sin(v),cu=Math.cos(u),su=Math.sin(u),pw=function(x,k){return Math.sign(x)*Math.pow(Math.abs(x),2/k)};
+  var x=pw(cv,e[1])*pw(cu,e[0]),y=pw(sv,e[1]),z=pw(cv,e[1])*pw(su,e[0]);var q=[x*r[0],y*r[1],z*r[2]];if(opt.def)q=opt.def(q,x,y,z);
+  if(opt.rx){var cr=Math.cos(opt.rx),sr=Math.sin(opt.rx);q=[q[0],q[1]*cr-q[2]*sr,q[1]*sr+q[2]*cr]}
+  var p=[c[0]+q[0],c[1]+q[1],c[2]+q[2]],C=typeof col==='function'?col(x,y,z,p):[col,mat];return {p:p,o:c,c:C[0],m:C[1],b0:bone,w:1}},true)}
+// 頭（臉部收窄、下巴、後腦）＋鼻子耳朵
+function hk3Head(O){var c=[0,1.615,.012],K=HK3C;
+ hk3Blob(O,c,[.084,.108,.099],[2,2],2,function(x,y,z,p){var t=hk3ss(-.1,-.5,z)*hk3ss(-.62,-.38,y)*(.35+.65*hk3ss(.95,.55,Math.abs(x)));return [[K.skin[0]+(K.hair[0]-K.skin[0])*t,K.skin[1]+(K.hair[1]-K.skin[1])*t,K.skin[2]+(K.hair[2]-K.skin[2])*t],t>.5?0:1]},1,{nu:30,nv:22,def:function(q,x,y,z){var lo=Math.max(0,-y);q[0]*=1-.18*lo*lo-(z>0?.06*Math.max(0,-y)*z:0);q[2]*=1+(z<0?.06:-.02)*(1-Math.abs(y));if(y<-.2&&z>0)q[2]*=1-.12*(-y-.2);return q}});
+ hk3Blob(O,[0,1.598,.106],[.014,.02,.018],[2,2],2,K.skin,1,{nu:10,nv:8});
+ [-1,1].forEach(function(s){hk3Blob(O,[s*.083,1.61,.0],[.012,.026,.02],[2,2],2,K.skin,1,{nu:10,nv:8})});
+ // 毛帽：帽身＋反折帽緣（針織紋路由著色器處理）
+ hk3Blob(O,[0,1.655,.004],[.095,.082,.104],[2,2],2,function(x,y,z){return [K.beanie,3]},3,{nu:30,nv:16,def:function(q,x,y,z){if(y<0)q[1]*=.25;return q}});
+ hk3Sweep(O,[[0,1.632,.004],[0,1.668,.004]],function(v){return {rx:.1,rz:.109,e:2}},function(){return [2,2,1]},function(){return [K.beanieB,3]},{nv:4,nu:30,cap:false});
+ // 太陽眼鏡：包覆式鏡片
+ (function(){var nu=24,nv=4;hk3Grid(O,nu,nv,function(i,j){var a=-1.05+i/nu*2.1,y=1.618+(j/nv-.5)*.024*(1-.35*Math.pow(Math.sin(a*3),2)),r=.104-.004*Math.pow(j/nv-.5,2);return {p:[Math.sin(a)*r*.9,y,.012+Math.cos(a)*r],o:[0,y,.012],c:K.glass,m:2,b0:2,w:1}},false)})()}
+function hk3Build(){var O=[],K=HK3C,J=HK3J;
+ // ---- 軀幹（腰以下是褲子，以上是外套；外套下擺略寬）----
+ var TK=[[.84,.135,.11],[.9,.162,.118],[.93,.168,.122],[.955,.165,.12],[1.0,.152,.112],[1.08,.148,.108],[1.18,.165,.118],[1.3,.17,.124],[1.38,.168,.118],[1.43,.15,.104],[1.47,.11,.08],[1.5,.062,.058]];
+ function tk(y){for(var k=1;k<TK.length;k++)if(y<=TK[k][0]){var f=hk3ss(TK[k-1][0],TK[k][0],y);return [TK[k-1][1]+(TK[k][1]-TK[k-1][1])*f,TK[k-1][2]+(TK[k][2]-TK[k-1][2])*f]}return [TK[TK.length-1][1],TK[TK.length-1][2]]}
+ hk3Sweep(O,[[0,.84,0],[0,1.5,0]],function(v){var y=.84+v*.66,r=tk(y),hem=Math.exp(-Math.pow((y-.935)/.012,2))*.006;return {rx:r[0]+hem,rz:r[1]+hem,e:y>1.05&&y<1.44?2.35:2.1,bk:y>1.1&&y<1.42?.96:1}},
+  function(v,p){var w=hk3ss(.98,1.16,p[1]);return [1,0,w]},
+  function(v,a,p){var y=p[1],z=Math.sin(a);if(y<.93)return [K.pant,0];if(Math.abs(Math.cos(a)+0)<.03&&z>0&&y<1.44)return [K.jackD,0];if(y>1.43)return [K.jackD,0];var yk=Math.abs(y-1.29)<.012?K.jackD:K.jack;return [yk,0]},{nv:44,nu:30});
+ // 頸部保暖圍脖＋脖子
+ hk3Sweep(O,[[0,1.44,.005],[0,1.545,.012]],function(v){return {rx:.064-.008*v,rz:.062-.008*v,e:2}},function(){return [2,1,.75]},function(v){return [K.gaiter,0]},{nv:8,nu:22});
+ // ---- 手臂（袖子）＋袖口＋手套 ----
+ [-1,1].forEach(function(s){var u=s<0?3:6,f=s<0?4:7,h=s<0?5:8,x=s*.185;
+  hk3Sweep(O,[[s*.15,1.43,0],[x,1.395,0],[x+s*.012,1.26,0],[x,1.125,.002],[x,.89,.008]],function(v){var y=1.43-v*.54,r=y>1.4?.056:y>1.2?.058-(1.4-y)*.035:y>1.11?.05:.048-(1.11-y)*.045;return {rx:r,rz:r*.95,e:2,bk:y>1.13&&y<1.35?1.06:1}},
+   function(v,p){var y=p[1];if(y>1.34){return [1,u,hk3ss(1.43,1.34,y)]}if(y>1.17)return [u,u,1];if(y>1.08)return [u,f,hk3ss(1.17,1.08,y)];return [f,f,1]},
+   function(v,a,p){return [p[1]<.93?K.jackD:K.jack,0]},{nv:30,nu:20});
+  // 手套（連指型）＋拇指
+  hk3Blob(O,[x,.815,.01],[.034,.068,.047],[2.4,2],h,K.glove,0,{nu:18,nv:12});
+  hk3Blob(O,[x-s*.018,.835,.045],[.016,.034,.017],[2,2],h,K.glove,0,{nu:10,nv:8,rx:-.4});
+ });
+ // ---- 腿（褲子）＋綁腿＋登山鞋 ----
+ [-1,1].forEach(function(s){var th=s<0?9:12,sh=s<0?10:13,ft=s<0?11:14,x=s*.095;
+  hk3Sweep(O,[[x,1.0,0],[x,.93,0],[x+s*.006,.72,.005],[x,.5,.012],[x,.3,-.004],[x,.11,0]],function(v){var y=1.0-v*.89,r;if(y>.93)r=.09;else if(y>.55)r=.088-(.93-y)*.07;else if(y>.45)r=.062;else if(y>.3){r=.058+.006*Math.sin((y-.3)/.15*Math.PI)}else r=.058-(.3-y)*.06;return {rx:r,rz:r*1.02,e:2,bk:y<.48&&y>.25?1.12:1,dz:y<.48&&y>.25?-.004:0}},
+   function(v,p){var y=p[1];if(y>.9)return [0,th,hk3ss(1.0,.88,y)];if(y>.56)return [th,th,1];if(y>.45)return [th,sh,hk3ss(.56,.45,y)];if(y>.16)return [sh,sh,1];return [sh,ft,hk3ss(.16,.1,y)]},
+   function(v,a,p){var y=p[1];if(y<.27)return [K.gait,0];if(Math.abs(y-.52)<.035&&Math.sin(a)>0)return [K.pantK,0];return [K.pant,0]},{nv:40,nu:20});
+  // 登山鞋：鞋身、鞋頭護片、鞋底、鞋口
+  hk3Blob(O,[x,.062,.035],[.056,.058,.128],[2.6,2.4],ft,function(X,Y,Z){return [Z>.55&&Y<.2?K.bootL:K.boot,0]},0,{nu:26,nv:14,def:function(q,X,Y,Z){if(Y<0)q[1]*=.55;if(Z<0)q[1]+=.012*(1+Y);q[1]+=Z>0?-.018*Z*Z:0;return q}});
+  hk3Blob(O,[x,.016,.036],[.06,.017,.135],[3.2,3.2],ft,K.sole,0,{nu:24,nv:8});
+  hk3Sweep(O,[[x,.095,-.004],[x,.135,-.004]],function(v){return {rx:.06,rz:.064,e:2.2}},function(){return [ft,ft,1]},function(){return [K.boot,0]},{nv:4,nu:20,cap:false});
+ });
+ // ---- 背包：主袋、頂袋、前袋、側邊水壺、底部睡墊、肩帶、腰帶 ----
+ var PZ=-.198;
+ hk3Blob(O,[0,1.205,PZ],[.155,.24,.1],[3.4,3.0],1,function(X,Y,Z){return [Z<-.6&&Math.abs(X)<.75&&Y<.55&&Y>-.5?K.packD:K.pack,0]},0,{nu:30,nv:20,def:function(q,X,Y,Z){if(Z>0)q[2]*=.55;q[0]*=1-.08*Y;return q}});
+ hk3Blob(O,[0,1.455,PZ-.01],[.128,.038,.09],[3,2.4],1,function(X,Y,Z){return [Math.abs(Y)<.18?[.80,.42,.12]:K.packA,0]},0,{nu:26,nv:12});
+ hk3Blob(O,[0,1.17,PZ-.1],[.11,.14,.04],[3,3],1,K.packD,0,{nu:20,nv:14});
+ hk3Sweep(O,[[0,1.08,PZ-.098],[0,1.32,PZ-.098]],function(v){return {rx:.004,rz:.004,e:2}},function(){return [1,1,1]},function(){return [K.packA,0]},{nv:6,nu:8});
+ hk3Sweep(O,[[-.175,.955,PZ+.01],[.175,.955,PZ+.01]],function(v){return {rx:.057,rz:.057,e:2}},function(){return [1,1,1]},function(v,a){return [Math.abs(v-.2)<.025||Math.abs(v-.8)<.025?K.strap:K.pad,0]},{nv:20,nu:22,capK:.25});
+ hk3Sweep(O,[[.172,1.04,PZ+.02],[.172,1.24,PZ+.02]],function(v){return {rx:.033,rz:.033,e:2}},function(){return [1,1,1]},function(v){return [v>.86?K.strap:K.bottle,2]},{nv:10,nu:16,capK:.5});
+ [-1,1].forEach(function(s){
+  hk3Sweep(O,[[s*.075,1.42,-.115],[s*.1,1.465,-.04],[s*.108,1.462,.04],[s*.112,1.4,.118],[s*.118,1.28,.132],[s*.128,1.14,.122],[s*.15,1.06,.06],[s*.165,1.02,-.06],[s*.15,1.02,-.12]],function(v){return {rx:.03,rz:.009,e:3}},function(v,p){return [1,1,1]},function(v){return [Math.abs(v-.6)<.02?K.buckle:K.strap,0]},{nv:40,nu:10});
+ });
+ hk3Sweep(O,[[-.12,1.24,.136],[.12,1.24,.136]],function(v){return {rx:.008,rz:.005,e:2}},function(){return [1,1,1]},function(){return [K.strap,0]},{nv:8,nu:8});
+ (function(){var nu=36,nv=4;hk3Grid(O,nu,nv,function(i,j){var a=-2.55+i/nu*5.1,y=.955+(j/nv-.5)*.07,rx=.178,rz=.134;return {p:[Math.sin(a)*rx,y,Math.cos(a)*rz-.005],o:[0,y,-.005],c:Math.abs(a)<.12?K.buckle:K.strap,m:0,b0:0,w:1}},false)})();
+ hk3Head(O);
+ // ---- 登山杖 ----
+ [-1,1].forEach(function(s){var pb=s<0?15:16,J0=J[pb];
+  hk3Sweep(O,[[J0[0],J0[1]+.06,J0[2]],[J0[0],J0[1]-.09,J0[2]]],function(v){return {rx:.019,rz:.019,e:2}},function(){return [pb,pb,1]},function(){return [K.grip,0]},{nv:6,nu:12});
+  hk3Sweep(O,[[J0[0],J0[1]-.09,J0[2]],[J0[0],J0[1]-.6,J0[2]],[J0[0],J0[1]-1.12,J0[2]]],function(v){return {rx:.011-.003*v,rz:.011-.003*v,e:2}},function(){return [pb,pb,1]},function(v){return [Math.abs(v-.47)<.02?K.grip:K.pole,2]},{nv:10,nu:10,capK:.3});
+  hk3Sweep(O,[[J0[0],J0[1]-1.0,J0[2]],[J0[0],J0[1]-1.012,J0[2]]],function(v){return {rx:.03,rz:.03,e:2}},function(){return [pb,pb,1]},function(){return [K.grip,0]},{nv:2,nu:14,capK:.2});
+ });
+ return new Float32Array(O)}
+var SIM_HK3_VS='attribute vec3 aP,aN,aC;attribute vec4 aX;uniform mat4 uM,uW;uniform mat4 uB[17];varying vec3 vN,vW,vC,vL;varying float vMt;'
+ +'void main(){mat4 k=uB[int(aX.x+.5)]*aX.z+uB[int(aX.y+.5)]*(1.-aX.z);vec4 w=uW*(k*vec4(aP,1.));vW=w.xyz;vN=normalize((uW*(k*vec4(aN,0.))).xyz);vC=aC;vMt=aX.w;vL=aP;gl_Position=uM*w;}';
+var SIM_HK3_FS='precision highp float;varying vec3 vN,vW,vC,vL;varying float vMt;uniform vec3 uCam,uAmb,uLd;uniform float uDay,uSh,uFog,uEx,uHead,uBase;'+'$COM$'+'$AF$'
+ +'void main(){float skin=step(.5,vMt)*step(vMt,1.5),gl=step(1.5,vMt)*step(vMt,2.5),knit=step(2.5,vMt),cloth=1.-skin-gl-knit;'
+ +'vec3 n=normalize(vN),v=normalize(uCam-vW);'
+ +'float nz=n2(vL.xy*190.+vL.z*90.)-.5,nz2=n2(vec2(vL.x+vL.z,vL.y)*520.)-.5;'
+ +'n=normalize(n+cloth*vec3(nz*.07,nz2*.05,-nz*.05)+knit*vec3(0.,sin(vL.y*900.)*.16,0.));'
+ +'float ndl=dot(n,uLd),wrap=mix(.25,.55,skin),d=clamp((ndl+wrap)/(1.+wrap),0.,1.)*uSh;'
+ +'float ao=.62+.38*smoothstep(0.,1.75,vW.y-uBase);ao*=1.-.18*knit*(.5+.5*sin(vL.y*900.));'
+ +'float fr=pow(1.-max(dot(n,v),0.),4.);vec3 h=normalize(uLd+v);'
+ +'float sp=pow(max(dot(n,h),0.),mix(mix(18.,40.,skin),140.,gl))*mix(mix(.10,.18,skin),1.1,gl)*uSh*step(0.,ndl);'
+ +'vec3 c=vC*(1.+cloth*(nz*.10+nz2*.05)+knit*(.06*sin(vL.y*900.)));'
+ +'vec3 sss=skin*vec3(.35,.12,.06)*clamp(1.-abs(ndl),0.,1.)*uSh;'
+ +'vec3 amb=uAmb*(.42+.30*max(n.y,0.))*ao+skyc(vec3(n.x,max(n.y,.1),n.z))*.18*ao;'
+ +'vec3 lit=(c*(amb+uSunC*(d*1.02+sss))+uSunC*sp+skyc(reflect(-v,n))*fr*mix(mix(.10,.05,skin),.45,gl)*ao+c*fr*cloth*.35*uSunC*uSh)*uDay;'
+ +'if(uHead>0.)lit+=c*.25*uHead;'
+ +'float dist=length(vW-uCam);gl_FragColor=vec4(tm(mix(lit,fcol(vW),af(vW,dist))),1.);}';
+function simHikerInit(S){var gl=S.gl;if(S.hk3)return;var A=hk3Build(),b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW);
+ S.hk3={b:b,n:A.length/13,M:new Float32Array(17*16)};S.pHk3=simProg(gl,SIM_HK3_VS,SIM_HK3_FS.replace('$COM$',SIM_COM).replace('$AF$',SIM_AF));S.hk=S.hk2=S.hk3}
+function simHikerDraw(S,M,C,U){if(!S.hk3)return;var gl=S.gl,me=C.me,X=me[0],Z=me[2],h=simH(S.g,X,Z),ex=C.ex,hd=S.hd||0,yaw=-hd+Math.PI/2,J=HK3J;
+ var tgt=S.play&&!S.orbit?1:0;S.wk=(S.wk==null?tgt:S.wk)+(tgt-(S.wk||0))*.12;var wk=S.wk,now=performance.now()/1000;
+ var ph=S.s/1.35*Math.PI*2,br=Math.sin(now*1.6)*.006*(1-wk);
+ var gr=0;try{gr=(simProfE(S.m,Math.min(S.path.len,S.s+8))-simProfE(S.m,Math.max(0,S.s-8)))/16}catch(e){}var lean=Math.max(-.12,Math.min(.34,gr*.55))*.9+.05;
+ if(S.hkShT==null||Math.abs(S.hkShS-S.s)>8||S.hkShK!==S.shKey){S.hkSh=simPtShadow(S,X,Z,U.alt,U.az);S.hkShS=S.s;S.hkShK=S.shKey}S.hkShT=1;
+ var bob=Math.abs(Math.cos(ph))*.026*wk,py=Math.sin(ph)*.07*wk,roll=Math.sin(ph)*.035*wk,W=[];
+ W[0]=m4mul(m4T(0,.95-bob*.6+br,0),m4mul(m4RY(py),m4RZ(roll)));
+ W[1]=m4mul(W[0],m4mul(m4RY(-py*.75),m4mul(m4T(0,.10,0),m4mul(m4RX(lean+.04*wk),m4RZ(-roll*1.4)))));
+ W[2]=m4mul(W[1],m4mul(m4T(0,.42,0),m4mul(m4RX(-lean*.6),m4mul(m4RY(py*.5),m4RZ(roll*.8)))));
+ [[-1,ph],[1,ph+Math.PI]].forEach(function(q){var sg=q[0],p=q[1],o=sg<0?9:12,th=-Math.sin(p)*.38*wk+lean*.25,kn=.08+(.82*Math.max(0,Math.cos(p))*wk)+lean*.35*(1-wk*.5);
+  W[o]=m4mul(W[0],m4mul(m4T(sg*.095,-.02,0),m4mul(m4RX(th),m4RZ(-sg*.03-roll))));W[o+1]=m4mul(W[o],m4mul(m4T(0,-.43,0),m4RX(kn)));W[o+2]=m4mul(W[o+1],m4mul(m4T(0,-.42,0),m4RX(-(th+kn)*.85)))});
+ [[-1,ph+Math.PI],[1,ph]].forEach(function(q){var sg=q[0],p=q[1],o=sg<0?3:6,sw=Math.sin(p)*.42*wk;
+  W[o]=m4mul(W[1],m4mul(m4T(sg*.19,.355,0),m4mul(m4RX(sw-.12-lean*.3),m4RZ(sg*.08))));W[o+1]=m4mul(W[o],m4mul(m4T(0,-.28,0),m4RX(-.62-wk*.1)));
+  W[o+2]=m4mul(W[o+1],m4mul(m4T(0,-.25,0),m4RX(.12)));W[sg<0?15:16]=m4mul(W[o+2],m4mul(m4T(0,-.07,.012),m4RX(.5+lean*.4-sw*.35)))});
+ var B=S.hk3.M;for(var b=0;b<17;b++){var sk=m4mul(W[b],m4T(-J[b][0],-J[b][1],-J[b][2]));for(var k=0;k<16;k++)B[b*16+k]=sk[k]}
+ var pr=S.pHk3;gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u.uM,false,M);gl.uniformMatrix4fv(pr.u.uW,false,m4mul(m4T(X,h*ex,Z),m4RY(yaw)));gl.uniformMatrix4fv(pr.u['uB[0]'],false,B);
+ simAtmU(gl,pr.u,U.A);gl.uniform3fv(pr.u.uCam,C.eye);gl.uniform3fv(pr.u.uAmb,U.amb);gl.uniform3fv(pr.u.uLd,U.ld);gl.uniform1f(pr.u.uDay,U.day);gl.uniform1f(pr.u.uFog,C.fog);gl.uniform1f(pr.u.uEx,C.ex);gl.uniform1f(pr.u.uHead,U.head||0);gl.uniform1f(pr.u.uSh,S.hkSh==null?1:S.hkSh);gl.uniform1f(pr.u.uBase,h*ex);
+ var L=['aP','aN','aC','aX'].map(function(n){return gl.getAttribLocation(pr.p,n)});gl.bindBuffer(gl.ARRAY_BUFFER,S.hk3.b);
+ L.forEach(function(l,i){if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,i===3?4:3,gl.FLOAT,false,52,[0,12,24,36][i])});
+ gl.drawArrays(gl.TRIANGLES,0,S.hk3.n);L.forEach(function(l){if(l>=0)gl.disableVertexAttribArray(l)})}
 
 var SIMOPEN_REAL=simOpen;
