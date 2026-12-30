@@ -252,7 +252,7 @@ function simOpen(m){
  if(!gl){$('#smloadt').innerHTML='這台裝置不支援 3D 繪圖，無法顯示模擬。<br><button class="btn s tap" style="margin-top:14px" onclick="simClose()">返回路線</button>';$('#smload .spin').hidden=true;return}
  var uint=!!gl.getExtension('OES_element_index_uint');
  var pl=PLANS.filter(function(p){return p.route===m.id&&!p.done&&parseYmd(p.date)>=new Date(new Date().toDateString())}).sort(function(a,b){return a.date<b.date?-1:1})[0];
- SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:'tp',mode:SIMV.some(function(v){return v.k===loadKV('simview4','over')})?loadKV('simview4','over'):'over',wxOn:loadKV('simwx',false)===true,meOn:loadKV('simme',true)!==false,orbDone:{},s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
+ SIM={m:m,gl:gl,cv:cv,ov:$('#smov'),view:'tp',mode:SIMV.some(function(v){return v.k===loadKV('simview5','drone')})?loadKV('simview5','drone'):'drone',wxOn:loadKV('simwx',false)===true,meOn:loadKV('simme',true)!==false,orbDone:{},s:0,play:false,spd:loadKV('simspd',8),dep:loadKV('simdep','05:30'),timeOn:loadKV('simtime2',false)===true,fxCloud:true,q:simAutoQ(),fxTree:true,last:0,raf:0,passed:{},date:pl?parseYmd(pl.date):new Date(),plan:!!pl,token:{}};
  var tok=SIM.token;SIM.view=SIM.mode==='cine'?'tp':SIM.mode;simCamReset(SIM,true);simUI();simGeoStart(SIM);if(SIM.wxOn)simWxLoad(SIM);
  simBuild(m,uint,function(t){$('#smloadt').textContent=t}).then(function(g){if(!SIM||SIM.token!==tok)return;
   SIM.g=g;SIM.path=simPath(m,g);SIM.A=simAnchors(m);SIM.days=simDays(m,SIM.A);
@@ -637,7 +637,7 @@ document.addEventListener('click',function(e){if(!SIM)return;var b=e.target.clos
  if(b.dataset.sms){SIM.spd=+b.dataset.sms;saveKV('simspd',SIM.spd);simMenuSync();haptic(4);return}
  if(b.id==='smtime'){SIM.timeOn=!SIM.timeOn;saveKV('simtime2',SIM.timeOn);SIM.nh='';simMenuSync();simFrame();haptic(6);return}
  if(b.id==='smdep'){var i0=(SIM_DEP.indexOf(SIM.dep)+1)%SIM_DEP.length;SIM.dep=SIM_DEP[i0];saveKV('simdep',SIM.dep);simMenuSync();simFrame();return}
- if(b.dataset.smv){var k=b.dataset.smv;SIM.mode=k;SIM.cn=null;SIM.orbit=null;SIM.view=k==='cine'?'tp':k;simCamReset(SIM,true);saveKV('simview4',k);simMenuSync();haptic(6);simKick();simFrame();return}
+ if(b.dataset.smv){var k=b.dataset.smv;SIM.mode=k;SIM.cn=null;SIM.orbit=null;SIM.view=k==='cine'?'tp':k;simCamReset(SIM,true);saveKV('simview5',k);simMenuSync();haptic(6);simKick();simFrame();return}
  if(b.id!=='smmn'&&!$('#smmp').hidden)simMenu(false);
  if(b.id==='smx'){simClose();return}
  if(b.id==='smplay'){simSetPlay(!SIM.play);haptic(6);return}
