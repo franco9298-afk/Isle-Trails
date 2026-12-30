@@ -13,6 +13,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install osmium requests
+      - name: 下載臺灣 OSM 資料
+        run: |
+          for u in https://download.geofabrik.de/asia/taiwan-latest.osm.pbf https://download.openstreetmap.fr/extracts/asia/taiwan-latest.osm.pbf https://osm-internal.download.geofabrik.de/asia/taiwan-latest.osm.pbf; do
+            echo "try $u"; curl -4 -fL --retry 4 --retry-delay 15 --connect-timeout 30 -o /tmp/taiwan.osm.pbf "$u" && break
+            curl -fL --retry 2 --connect-timeout 30 -o /tmp/taiwan.osm.pbf "$u" && break
+          done
+          ls -la /tmp/taiwan.osm.pbf
       - run: python3 tools/build_poi.py
       - name: 提交
         run: |
