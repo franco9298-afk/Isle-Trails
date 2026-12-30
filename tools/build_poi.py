@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """每條路線周邊的設施（登山口廁所、停車場；沿線水源、涼亭、山屋、展望點）與可下撤到道路的位置。
 輸入 tools/routes_meta.json 與 routes/r_<id>.json；輸出 routes/poi.json。資料 © OpenStreetMap 貢獻者（ODbL）。"""
-import json, os, math, glob, time, requests
+import json, os, math, glob, time, socket, requests
+import urllib3.util.connection as _uc
+_uc.allowed_gai_family = lambda: socket.AF_INET  # 只走 IPv4，避免執行環境 IPv6 不通
 PBF_URL = os.environ.get('OSM_PBF', 'https://download.geofabrik.de/asia/taiwan-latest.osm.pbf')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = 0.01  # 格網大小（度）
@@ -66,11 +68,16 @@ def main():
                 out[ri] = (d, (r['cum'][i-1]+(r['cum'][i]-r['cum'][i-1])*t)/1000)
         return out, th
     path = '/tmp/taiwan.osm.pbf'
-    if not os.path.exists(path):
-        with requests.get(PBF_URL, timeout=900, stream=True, headers={'User-Agent': 'isle-trails/1.0'}) as rq:
+    for _try in range(4):
+        if os.path.exists(path): break
+        try:
+          with requests.get(PBF_URL, timeout=900, stream=True, headers={'User-Agent': 'isle-trails/1.0'}) as rq:
             rq.raise_for_status()
-            with open(path, 'wb') as f:
+            with open(path+'.part', 'wb') as f:
                 for ch in rq.iter_content(1 << 20): f.write(ch)
+          os.rename(path+'.part', path)
+        except Exception as e:
+          print('下載失敗，重試', e, flush=True); time.sleep(20)
     def add_poi(c, name, la, lo):
         out, th = near(la, lo, 120)
         for ri, d in th.items():
