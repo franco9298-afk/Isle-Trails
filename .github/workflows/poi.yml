@@ -1,0 +1,24 @@
+name: 路線周邊設施（廁所、停車、水源、下撤點）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  poi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium requests
+      - run: python3 tools/build_poi.py
+      - name: 提交
+        run: |
+          git config user.name "isle-trails-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add routes/poi.json
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "更新路線周邊設施"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push && break; sleep 10; done
