@@ -416,6 +416,8 @@ function simKick(){var S=SIM;if(!S||!S.g||S.loop)return;S.loop=true;S.last=0;
   var mv=simAnim(S,dt);simFrame();
   // 畫質自動：連續很卡就降一級（省電模式不動）
   if(S.last&&S.q!=='lo'&&(S.play||S.drag)){var fr=(ts-(S.pts||ts));S.pts=ts;if(fr>0&&fr<1000){S.slow=(S.slow||0)*.95+(fr>48?1:0)*.05*20;if(S.slow>12){S.q=S.q==='hi'?'mid':'lo';if(loadKV('simsave',false)!==true)saveKV('simautoq',S.q);S.slow=0;S.tr&&(S.tr.sid=null)}}}else S.pts=ts;
+  // 動態解析度：每 40 格看一次平均幀時間，卡就降一點解析度、順就慢慢加回去，維持 60fps
+  if(S.play||S.drag||S.orbit){var ft=S.lts?ts-S.lts:16.7;S.lts=ts;if(ft>0&&ft<250){S.fta=(S.fta||16.7)*.9+ft*.1;S.fn=(S.fn||0)+1;if(S.fn>=40){S.fn=0;var dy=S.dyn||1;if(S.fta>19.5&&dy>.6)S.dyn=Math.max(.6,dy-.1);else if(S.fta<16.2&&dy<1)S.dyn=Math.min(1,dy+.05)}}}else S.lts=0;
   if(S.play&&S.s>=S.path.len)simEnd();
   if(S.play||mv||S.drag||S.orbit||(S.mode==='cine'&&S.cn&&S.cn.bl<1)||simWildBusy(S)){S.raf=requestAnimationFrame(step)}else{S.loop=false}}
  S.raf=requestAnimationFrame(step)}
@@ -425,7 +427,7 @@ function simHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMi
 
 // --- 每幀繪製 ---
 function simAtmU(gl,u,A){gl.uniform3fv(u.uTop,A.top);gl.uniform3fv(u.uHz,A.hz);gl.uniform3fv(u.uSun,A.sun);gl.uniform3fv(u.uSunC,A.sunC);gl.uniform1f(u.uGlow,A.glow);gl.uniform1f(u.uHdr,A.hdr);gl.uniform1f(u.uSkyOn,A.skyOn);gl.uniform1i(u.uSkyL,4)}
-function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.min(window.devicePixelRatio||1,Q.scale),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
+function simFrame(force){var S=SIM;if(!S||!S.g)return;if(S.view!=='over'){simInner(S);simDetail(S);simTrees(S)}var gl=S.gl,cv=S.cv,Q=SIMQ[S.q]||SIMQ.hi,dpr=Math.max(.75,Math.min(window.devicePixelRatio||1,Q.scale)*(S.dyn||1)),odpr=Math.min(window.devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  if(S.ov.width!==Math.round(W*odpr)||S.ov.height!==Math.round(H*odpr)){S.ov.width=Math.round(W*odpr);S.ov.height=Math.round(H*odpr)}
  var PP=simPostSetup(S,cv.width,cv.height);Q=SIMQ[S.q];
